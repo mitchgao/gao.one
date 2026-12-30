@@ -2,7 +2,7 @@ import { mill, gear } from './castle.js'
 import './style.css'
 import { icon, words, scenes, moments, currentPortrait } from './content.js'
 import { breeze, flyPlane, toggleRiver } from './effects.js'
-import { cars, falconDoors } from './cars.js'
+import { cars, setupCars } from './cars.js'
 
 const $ = (selector) => document.querySelector(selector)
 const all = (selector) => [...document.querySelectorAll(selector)]
@@ -21,8 +21,7 @@ let width,
   unit,
   current = -1,
   moment = -1,
-  model = 'y',
-  lit = false
+  model = 'y'
 const t = (key) => words[key][Number(zh)]
 const nodes = all('section')
 const positions = [0, 1, 2, 3, 4, 6, 10]
@@ -35,7 +34,11 @@ const labels = (el, value) => {
 
 const drive = $('#driveway')
 drive.innerHTML = mill + gear + cars
-const doors = falconDoors(drive)
+const vehicles = setupCars(drive, () => still)
+const modelX = $('.car.x'),
+  modelY = $('.car.y'),
+  yard = $('#courtyard')
+const props = [$('.gear'), $('.mill')]
 all('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
 const pictures = [
   'together',
@@ -48,7 +51,8 @@ const pictures = [
   if (i === 1) return $('#base')
   const image = new Image()
   image.alt = ''
-  image.dataset.src = '/' + name + '.webp'
+  image.dataset.src = '/hd/' + name + '-3840.webp'
+  image.fetchPriority = 'low'
   if (today === i) image.src = image.dataset.src
   $('#paintings').append(image)
   return image
@@ -96,8 +100,8 @@ function clock() {
 setInterval(clock, 15000)
 
 function renderCar() {
-  $('.x').classList.toggle('muted', model !== 'x')
-  $('.y').classList.toggle('muted', model !== 'y')
+  labels(modelX, t('wings'))
+  labels(modelY, t('flash'))
   $('#car-title').textContent =
     model === 'y' ? 'Model Y Juniper' : 'Model X Plaid'
   $('#car-info').textContent = t(model)
@@ -105,9 +109,9 @@ function renderCar() {
     '<span>' +
     (model === 'y' ? 'Model X' : 'Model Y') +
     '</span>' +
-    iconWrap('right')
-  $('#lights').setAttribute('aria-pressed', lit)
-  $('#driveway').classList.toggle('lit', lit)
+    iconWrap(model === 'x' ? 'right' : 'left')
+  labels($('#lights'), t(model === 'x' ? 'wings' : 'flash'))
+  $('#lights i').innerHTML = icon(model === 'x' ? 'wings' : 'bulb')
 }
 function iconWrap(name) {
   return '<i>' + icon(name) + '</i>'
@@ -115,19 +119,19 @@ function iconWrap(name) {
 function renderWords() {
   document.documentElement.lang = zh ? 'zh' : 'en'
   $('#lang').textContent = zh ? 'EN' : '中'
-  $('h1').innerHTML = zh ? '一家人，一条心' : 'All of us. <em>As one.</em>'
-  $('#opening p').textContent = zh ? 'All of us. As one.' : '一家人，一条心'
+  $('h1').innerHTML = zh ? '此心安处是吾乡' : 'All of us. <em>As one.</em>'
+  $('#opening p').textContent = zh ? 'All of us. As one.' : '此心安处是吾乡'
   $('#opening p').lang = zh ? 'en' : 'zh'
   all('[data-word]').forEach((el) => (el.textContent = t(el.dataset.word)))
   for (const name of [
     'lang',
     'menu',
-    'lights',
     'close',
     'sound',
     'previous',
     'next',
     'shortcut',
+    'scroll',
   ])
     labels($('#' + name), t(name === 'shortcut' ? 'time' : name))
   $('#dots').setAttribute('aria-label', t('chapters'))
@@ -169,11 +173,6 @@ function update() {
     model = selected
     renderCar()
   }
-  doors(
-    still
-      ? Number(chapter === 4 && model === 'x')
-      : ease(clamp(Math.min((p - 3.61) / 0.39, (4.55 - p) / 0.4))),
-  )
   const album = chapter === 5
   const pose = album ? step : today
   if (p > 0.1 && !pictures.at(-1).src) loadPictures()
@@ -212,8 +211,8 @@ function update() {
         [0.155, 0.51, 1.12],
         [0.45, 0.57, 1.04],
         [0.819, 0.34, 1],
-        [0.814, 0.56, 1.74],
-        [0.94, 0.58, 1.85],
+        [0.814, 0.56, 1.42],
+        [0.89, 0.58, 1.38],
         [0.47, 0.54, 1],
         [0.47, 0.54, 1],
         [0.47, 0.54, 1],
@@ -225,15 +224,15 @@ function update() {
         [0.215, 0.52, 1.87],
         [0.347, 0.65, 1.76],
         [0.705, 0.345, 1.54],
-        [0.755, 0.611, 3.15],
-        [0.875, 0.631, 4.02],
-        [0.47, 0.53, 1.06],
-        [0.47, 0.53, 1.06],
-        [0.47, 0.53, 1.06],
-        [0.47, 0.53, 1.06],
+        [0.755, 0.585, 2.22],
+        [0.815, 0.6, 2.36],
+        [0.47, 0.53, 1],
+        [0.47, 0.53, 1],
+        [0.47, 0.53, 1],
+        [0.47, 0.53, 1],
         home,
       ]
-  let i = still ? Math.round(p) : Math.floor(p)
+  const i = still ? Math.round(p) : Math.floor(p)
   const mix = still ? 0 : ease(clamp((p - i - 0.12) / 0.76))
   const [cx, cy, zoom] = camera[i].map(
     (a, j) => a + (camera[Math.min(10, i + 1)][j] - a) * mix,
@@ -254,15 +253,59 @@ function update() {
     h = tall * z
   const x = clamp(width / 2 - cx * w, width - w, 0)
   const y = clamp(height / 2 - cy * h, height - h, 0)
-  world.style.width = wide + 'px'
-  world.style.height = tall + 'px'
-  world.style.transform =
-    'translate3d(' + x + 'px,' + y + 'px,0) scale(' + z + ')'
+  // Render at the camera's final resolution. Scaling a composited layer
+  // here would keep the browser's low resolution texture as we approach.
+  world.style.width = w + 'px'
+  world.style.height = h + 'px'
+  world.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'
   Object.assign(drive.style, {
     width: w + 'px',
     height: h + 'px',
     transform: 'translate3d(' + x + 'px,' + y + 'px,0)',
   })
+  // Match the wide shot to the separately painted courtyard close-up.
+  const close = still
+    ? Number(chapter === 4)
+    : ease(clamp(Math.min(p - 3.35, 5.65 - p) / 0.45))
+  world.style.visibility = close === 1 ? 'hidden' : 'visible'
+  const pan = still ? Number(model === 'y') : ease(clamp((p - 4.14) / 0.72))
+  yard.style.opacity = close
+  yard.style.transform =
+    'scale(' + (1.12 - 0.09 * close) + ') translateX(' + (0.5 - pan) * 2 + '%)'
+  for (const prop of props) prop.style.opacity = 1 - close
+  const blend = (a, b) => a + (b - a) * close
+  const size = narrow
+    ? Math.min(width * 0.81, height * 0.61)
+    : Math.min(width * 0.455, height * 0.88)
+  const focus = narrow ? width * 0.5 : width * 0.7
+  const gap = focus + size * 0.63
+  const road = height * (narrow ? 0.81 : 0.838)
+  function placeCar(button, left, top, fraction, center, scale, ratio) {
+    const large = size * scale
+    const carWidth = blend(w * fraction, large)
+    const px = blend(w * left, center - large / 2 - x)
+    const py = blend(h * top, road - large * ratio - y)
+    Object.assign(button.style, {
+      left: px + 'px',
+      top: py + 'px',
+      width: carWidth + 'px',
+    })
+    const visibleWidth =
+      Math.min(px + x + carWidth, width) - Math.max(px + x, 0)
+    const visibleHeight =
+      Math.min(py + y + carWidth * ratio, height) - Math.max(py + y, 0)
+    button.inert = visibleWidth < 24 || visibleHeight < 18
+  }
+  placeCar(modelX, 0.745, 0.607, 0.128, focus - gap * pan, 1, 0.49)
+  placeCar(
+    modelY,
+    0.876,
+    0.627,
+    0.116,
+    focus + gap * (1 - pan),
+    0.96,
+    287 / 614,
+  )
   $('#shade').style.setProperty(
     '--side',
     0.88 * ease(clamp(Math.min(p, 6 - p))),
@@ -319,8 +362,8 @@ $('#magic').onclick = () => {
   update()
 }
 $('#lights').onclick = () => {
-  lit = !lit
-  renderCar()
+  if (model === 'x') vehicles.toggle()
+  else vehicles.flash()
 }
 $('#other-car').onclick = () => go(model === 'x' ? 5 : 4)
 $('#previous').onclick = () => go(6 + (moment - 1) * 0.75)

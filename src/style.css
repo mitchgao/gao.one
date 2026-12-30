@@ -2,15 +2,28 @@
 @import '@fontsource/eb-garamond/latin-400.css';
 @import '@fontsource/eb-garamond/latin-400-italic.css';
 
+@font-face {
+  font-family: 'WenKai';
+  src: url('/fonts/lx.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Brush';
+  src: url('/fonts/ms.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
 :root {
   --paper: #fffbee;
   --ink: #213f41;
-  --serif: 'EB Garamond', 'Songti SC', SimSun, serif;
+  --serif: 'EB Garamond', 'Brush', 'WenKai', 'Kaiti SC', serif;
   --pad: clamp(22px, 3.6vw, 76px);
   color: var(--paper);
   background: #418ad5;
   font:
     16px 'DM Sans Variable',
+    'WenKai',
     sans-serif;
   scrollbar-width: none;
 }
@@ -67,54 +80,108 @@ canvas,
 }
 #landscape {
   transform-origin: 0 0;
-  will-change: transform;
 }
 #paintings img {
   opacity: 0;
   transition: opacity 0.5s;
-  mask-image: linear-gradient(to right, black 63.2%, transparent 65.5%);
+}
+#paintings img:not(:last-child) {
+  left: 25%;
+  top: 35%;
+  width: 40%;
+  height: 65%;
+  mask-image:
+    linear-gradient(to right, transparent, black 11%, black 94%, transparent),
+    linear-gradient(transparent, black 11%);
+  mask-composite: intersect;
+}
+#courtyard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
 }
 #paintings img:last-child {
   mask-image: none;
   transition: none;
 }
-.car {
-  position: absolute;
-  width: 12.55%;
-  left: 74.8%;
-  top: 60.2%;
-  overflow: visible;
-  filter: drop-shadow(1px 2px 1px #2b203066);
-}
-.y {
-  width: 11.9%;
-  left: 87.3%;
-  top: 62.6%;
-}
+
 #driveway {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   transform-origin: 0 0;
+}
+.car {
+  display: block;
+  position: absolute;
+  pointer-events: auto;
+  line-height: 0;
+  border-radius: 15%;
+  overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.car[inert] {
   pointer-events: none;
 }
-.led {
-  transition: filter 0.3s;
+.car svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
 }
-.lit .led {
-  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #b0eaff);
+.car svg * {
+  pointer-events: visiblePainted;
+}
+.car::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  min-height: 44px;
+}
+.car.y::after {
+  content: '';
+  position: absolute;
+  top: 34%;
+  left: -10%;
+  width: 68%;
+  height: 38%;
+  background: radial-gradient(
+    ellipse,
+    #fff 3%,
+    #dffaffc4 21%,
+    #99dfff68 36%,
+    transparent 68%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+.y.flashing .led {
   fill: white;
-  stroke: white;
-  stroke-width: 4;
+  stroke: #f1fcff;
+  stroke-width: 6;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px #a6efff);
+  animation: flashes 1.22s ease-in-out;
 }
-.lit .y .led {
-  animation: flash 0.7s ease-out;
+.y.flashing::after {
+  opacity: 0.75;
+  animation: flashes 1.22s ease-in-out;
 }
-@keyframes flash {
-  from {
-    stroke-dasharray: 1 220;
+@keyframes flashes {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
   }
-  to {
-    stroke-dasharray: 220 0;
+  12%,
+  24%,
+  59%,
+  75% {
+    opacity: 1;
   }
 }
 #shade {
@@ -148,6 +215,11 @@ i,
   display: flex;
   align-items: center;
 }
+.brand .wordmark {
+  width: clamp(96px, 8.5vw, 205px);
+  transform: translateY(16%);
+  filter: drop-shadow(0px 1px 4px #15385577);
+}
 .brand {
   gap: 12px;
   font: 500 37px/0.94 var(--serif);
@@ -155,8 +227,8 @@ i,
   text-shadow: 0 2px 9px #19395855;
   padding-bottom: 4px;
 }
-.brand img {
-  width: 43px;
+.brand img:first-child {
+  width: clamp(41px, 3vw, 72px);
   transform: rotate(-3deg) translateY(2px);
   filter: drop-shadow(0 1px 3px #42323024);
 }
@@ -255,8 +327,8 @@ em {
 }
 #opening p,
 #ending p {
-  font: 400 clamp(16px, 1.45vw, 25px) var(--serif);
-  letter-spacing: 0.34em;
+  font: 400 clamp(22px, 2.1vw, 61px)/1.24 var(--serif);
+  letter-spacing: 0.13em;
   margin-top: 2.1vh;
   display: flex;
   align-items: center;
@@ -512,10 +584,11 @@ dialog .round {
 [lang='zh'] h1 {
   letter-spacing: 0.04em;
   line-height: 1.2;
-  font-size: min(5.7vw, 9vh);
+  font-size: min(5.65vw, 9vh);
 }
 [lang='zh'] #opening p {
-  letter-spacing: 0.08em;
+  font: italic clamp(19px, 1.8vw, 54px) var(--serif);
+  letter-spacing: 0;
 }
 [lang='zh'] #lang {
   font: 600 14px 'DM Sans Variable';
@@ -612,7 +685,7 @@ dialog .round {
     font-size: 27px;
     gap: 8px;
   }
-  .brand img {
+  .brand img:first-child {
     width: 33px;
   }
   .round {
@@ -633,7 +706,7 @@ dialog .round {
     top: max(20px, env(safe-area-inset-top));
   }
   #opening p {
-    font-size: 14px;
+    font-size: 21px;
   }
   #opening p::before,
   #opening p::after {
@@ -684,7 +757,7 @@ dialog .round {
     display: none;
   }
 }
-html.still * {
+html.still *, html.still *::before, html.still *::after {
   animation: none !important;
   transition: none !important;
 }
@@ -722,23 +795,17 @@ body:has(dialog[open]) {
 #castle p {
   max-width: 20em;
 }
-#stage:has(#garage:not([inert])) .x,
-#stage:has(#garage:not([inert])) .y {
-  transition: filter 0.5s;
-}
-#stage:has(#garage:not([inert])) .muted {
-  filter: brightness(0.72) blur(1.4px);
-}
 #stage:has(#garage:not([inert])) #shade {
   background:
-    linear-gradient(90deg, #0d273ce0, transparent 64%),
+    linear-gradient(90deg, #10263be8, #10263b88 30%, transparent 65%),
     linear-gradient(#13293454, transparent 18%, transparent 78%, #14262595);
 }
 @media (max-aspect-ratio: 1/1) {
   #garage h2 {
     max-width: none;
   }
-  #stage:has(.chapter:not([inert])) #shade {
+  #stage:has(.chapter:not([inert])) #shade,
+  #stage:has(#garage:not([inert])) #shade {
     background: linear-gradient(
       #143c6188,
       #132e49a8 27%,
@@ -797,5 +864,314 @@ body:has(dialog[open]) {
   }
   #years {
     top: 8%;
+  }
+}
+
+[lang='zh'] .chapter p,
+[lang='zh'] .kicker,
+[lang='zh'] .pill,
+[lang='zh'] #today,
+[lang='zh'] #clock span {
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.045em;
+}
+[lang='zh'] .chapter p {
+  font-size: clamp(19px, 1.6vw, 41px);
+}
+[lang='zh'] #opening h1 {
+  font-size: min(6.1vw, 10.5vh);
+}
+[lang='zh'] .pill,
+[lang='zh'] #today {
+  font-size: clamp(16px, 1.25vw, 32px);
+}
+[lang='zh'] #garage h2 {
+  font-size: min(5.7vw, 10vh);
+  letter-spacing: -0.03em;
+}
+#ending p {
+  font-size: clamp(18px, 1.8vw, 45px);
+}
+#garage h2 {
+  line-height: 1.06;
+}
+#garage .row {
+  align-items: center;
+}
+@media (min-width: 1900px) and (min-height: 950px) {
+  :root {
+    --pad: 3.6vw;
+  }
+  h1,
+  h2 {
+    font-size: min(7.1vw, 12vh);
+  }
+  #opening p {
+    margin-top: 1.65vh;
+  }
+  #opening p::before,
+  #opening p::after {
+    width: 4vw;
+  }
+  .round,
+  .pill {
+    height: clamp(48px, 2.6vw, 90px);
+  }
+  .round {
+    width: clamp(48px, 2.6vw, 90px);
+  }
+  i svg {
+    width: 1.28vw;
+    height: 1.28vw;
+  }
+  .pill {
+    font-size: 0.95vw;
+    gap: 0.6vw;
+    padding: 0 1.24vw;
+  }
+  .row,
+  .brand {
+    gap: 0.78vw;
+  }
+  #clock {
+    font-size: 0.94vw;
+    gap: 0.7vw;
+  }
+  #clock svg {
+    width: 2vw;
+    height: 2vw;
+  }
+  time {
+    font-size: 0.85vw;
+  }
+  #scroll,
+  .kicker {
+    font-size: 0.76vw;
+  }
+  #lang,
+  [lang='zh'] #lang {
+    font-size: 1.14vw;
+  }
+  .chapter {
+    width: 39%;
+  }
+  .chapter h2 {
+    font-size: min(5.64vw, 10vh);
+  }
+  .chapter p {
+    font-size: 1.26vw;
+  }
+  #years h2 {
+    font-size: min(5vw, 8vh);
+  }
+  #years .round {
+    width: 2.3vw;
+    height: 2.3vw;
+  }
+  #today {
+    font-size: 1vw;
+  }
+  #dots button {
+    height: 1.8vw;
+  }
+  #dots button::before {
+    width: 0.4vw;
+    height: 0.4vw;
+  }
+  #dots button[aria-current='true']::before {
+    outline-offset: 0.25vw;
+  }
+  #stops button {
+    width: 4vw;
+  }
+  #stops button:before {
+    width: 0.5vw;
+    height: 0.5vw;
+  }
+  #chapters button {
+    font-size: 1.75vw;
+  }
+  dialog {
+    width: 23vw;
+    padding: 2.5vw;
+  }
+  dialog .round {
+    width: 2.2vw;
+    height: 2.2vw;
+    top: 1.8vw;
+    right: 1.8vw;
+  }
+  #motion {
+    font-size: 1vw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  [lang='zh'] #opening h1 {
+    font-size: 10vw;
+  }
+  [lang='zh'] .chapter p {
+    font-size: min(4.7vw, 2.45vh);
+  }
+  [lang='zh'] #garage h2 {
+    font-size: 9vw;
+  }
+  #stage:has(#garage:not([inert])) #shade {
+    background: linear-gradient(
+      #07193888,
+      #122038aa 28%,
+      transparent 61%,
+      transparent 78%,
+      #102336bb
+    );
+  }
+  #garage {
+    top: 12%;
+  }
+  #garage p {
+    max-width: 18em;
+  }
+  #garage .row {
+    display: inline-flex;
+  }
+}
+@media (max-width: 650px) {
+  .brand .wordmark {
+    width: 83px;
+  }
+  #opening p {
+    gap: 12px;
+  }
+}
+
+/* Keep the controls and the illustrated car separate on small touch screens. */
+@media (max-width: 320px) {
+  :root {
+    --pad: 10px;
+  }
+  header {
+    top: 10px;
+  }
+  .brand .wordmark,
+  #clock,
+  #dots,
+  #shortcut,
+  #scroll span,
+  .kicker {
+    display: none;
+  }
+  .round {
+    width: 36px;
+    height: 36px;
+  }
+  .brand img:first-child {
+    width: 30px;
+  }
+  h1 {
+    font-size: 11vw;
+  }
+  #opening p {
+    font-size: 7vw;
+    gap: 5px;
+  }
+  #opening,
+  #ending {
+    top: 25%;
+  }
+  .chapter,
+  #years {
+    top: 23%;
+  }
+  #years h2 {
+    font-size: 8vw;
+  }
+  .chapter .row {
+    gap: 5px;
+  }
+  #stops button {
+    width: 10vw;
+    height: 30px;
+  }
+  #years .round {
+    width: 14vw;
+    height: 14vw;
+  }
+  #today {
+    font-size: 11px;
+  }
+  #garage {
+    top: 22%;
+  }
+  #garage p {
+    display: none;
+  }
+  .chapter p,
+  [lang='zh'] .chapter p {
+    font-size: min(4.7vw, 3.6vh);
+  }
+  #garage .row {
+    margin-top: 0;
+  }
+  #garage .pill,
+  .chapter .pill,
+  [lang='zh'] .pill,
+  #back {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  #garage .round {
+    width: 30px;
+    height: 30px;
+  }
+  #scroll {
+    padding: 0 10px;
+  }
+  #castle {
+    bottom: 18%;
+    top: auto;
+  }
+  #ending p {
+    font-size: 6vw;
+  }
+  #chapters {
+    margin: 5px 0;
+  }
+  #chapters button {
+    font-size: 21px;
+  }
+  dialog {
+    padding: 10px;
+  }
+  #close {
+    top: 4px;
+    right: 4px;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 480px) {
+  #garage .row {
+    display: none;
+  }
+}
+
+@media (max-width: 320px) {
+  #years {
+    top: 19%;
+  }
+  #years .row {
+    margin: 0 auto;
+  }
+  #years h2 {
+    margin: 0 auto;
+  }
+  #today {
+    padding: 1px;
+  }
+  #opening p::before,
+  #opening p::after {
+    display: none;
+  }
+  #garage {
+    top: 25%;
   }
 }

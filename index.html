@@ -14,21 +14,40 @@
     />
     <link rel="canonical" href="https://gao.one/" />
     <link rel="icon" href="/seal.svg" />
-    <link rel="preload" as="image" href="/home.webp" />
+    <link
+      rel="preload"
+      as="image"
+      href="/hd/home-3840.webp"
+      imagesrcset="/hd/home-3840.webp 3840w, /hd/home-5760.webp 5760w"
+      imagesizes="max(150vw, 240vh)"
+    />
   </head>
   <body>
     <main>
       <div id="stage">
         <div id="landscape" aria-hidden="true">
-          <img id="base" src="/home.webp" alt="" fetchpriority="high" />
+          <img
+            id="base"
+            src="/hd/home-3840.webp"
+            srcset="/hd/home-3840.webp 3840w, /hd/home-5760.webp 5760w"
+            sizes="max(150vw, 240vh)"
+            alt=""
+            fetchpriority="high"
+          />
           <div id="paintings"></div>
         </div>
-        <div id="driveway" aria-hidden="true"></div>
+        <img
+          id="courtyard"
+          alt=""
+          src="/hd/drive-3840.webp"
+          fetchpriority="low"
+        />
+        <div id="driveway"></div>
         <canvas aria-hidden="true"></canvas>
         <div id="shade"></div>
         <section id="opening">
           <h1>All of us. <em>As one.</em></h1>
-          <p lang="zh">一家人，一条心</p>
+          <p lang="zh">此心安处是吾乡</p>
         </section>
         <section class="chapter" id="journey" inert>
           <div class="kicker" data-word="river"></div>
@@ -84,8 +103,11 @@
         </section>
         <header>
           <a class="brand" href="#home" aria-label="髙 · gao.one"
-            ><img src="/seal.svg" alt="髙" />gao.one</a
-          >
+            ><img src="/seal.svg" alt="髙" /><img
+              src="/wordmark.svg"
+              alt="gao.one"
+              class="wordmark"
+          /></a>
           <div class="row">
             <button class="round" id="sound" aria-pressed="false">
               <i data-icon="mute"></i>

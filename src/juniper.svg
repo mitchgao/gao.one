@@ -1,4 +1,4 @@
-<svg class="car y" viewBox="225 138 614 287" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round">
+<svg viewBox="225 138 614 287" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round">
   <defs>
     <linearGradient id="quicksilver" x2=".22" y2="1">
       <stop stop-color="#fcf4d9"/><stop offset=".29" stop-color="#b2c1d5"/>
@@ -20,7 +20,8 @@
   </defs>
   <path d="M230 380Q236 407 520 413L830 367Q838 353 802 351Z" fill="#352e3d" opacity=".6"/>
   <path d="M249 347L812 311L787 366L563 398L270 382Z" fill="#171e2a"/>
-  <path d="M241 354Q260 417 327 407Q358 405 356 366ZM458 345Q456 424 543 417L549 331ZM708 323Q714 392 782 379L790 335Z" fill="#21202b"/>
+  <path d="M241 354Q260 417 327 407Q358 405 356 366ZM460 345Q456 424 543 417L573 300L591 248L510 245ZM708 323Q714 392 782 379L812 248L755 243Z" fill="#21202b"/>
+  <path fill="#1d202c" d="M470 372L472 277L520 231L592 232L620 294L613 363ZM738 344L738 267L786 229L816 241L824 322Z"/>
   <use href="#aero" transform="translate(548 345) scale(.70 1)"/>
   <use href="#aero" transform="translate(786 320) scale(.52 .82)"/>
   <path fill="url(#quicksilver)" stroke="#343446" stroke-width="3" d="M234 363L235 337L239 308L248 274Q266 244 351 221Q409 157 478 150Q548 139 630 144Q710 148 796 228L811 234L820 263Q836 303 822 343Q824 254 784 255Q750 253 743 351L609 389Q607 253 546 257Q482 261 479 394L249 379Z"/>
@@ -49,5 +50,6 @@
   <path d="M242 329L410 335L481 322L417 341L243 336Z" fill="#eef6ff"/>
   <path d="M238 352L259 340L410 345L441 372L245 364Z" fill="#1c2330"/>
   <path d="M260 350L410 354M266 356L421 361" stroke="#454552" stroke-width="2"/>
+  <path d="M238 372Q361 381 486 388L482 395Q254 390 238 372" fill="#181b29"/>
   <path d="M803 234L819 259L803 253Z" fill="#aa3527"/>
 </svg>
