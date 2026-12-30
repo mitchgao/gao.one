@@ -125,6 +125,11 @@ try {
     await tap('#close')
     assert.equal(await page.locator('#dial').isVisible(), false)
     const rotor = page.locator('#seal-rotor')
+    const eyes = page.locator('#home #gao-eyes')
+    assert.equal(
+      await eyes.evaluate((el) => getComputedStyle(el).animationName),
+      width === 390 ? 'none' : 'gao-blink',
+    )
     if (width === 390) {
       // The badge respects reduced motion.
       assert.equal(await rotor.getAttribute('transform'), null)

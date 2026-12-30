@@ -1,92 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 514" width="960" height="514" stroke-linecap="round" stroke-linejoin="round" font-family="Georgia,serif" fill="#123954">
-  <title>高 · 三款字标与标签页图标</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="532" viewBox="0 0 960 532" stroke-linecap="round" stroke-linejoin="round" font-family="Georgia,serif" fill="#123954">
+  <title>高 · 游戏字标配色与标签页图标</title>
   <defs>
-    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fb8054"/><stop offset=".6" stop-color="#cb452c"/><stop offset="1" stop-color="#8c3124"/></linearGradient>
-    <linearGradient id="jade" x2=".3" y2="1"><stop stop-color="#346d6b"/><stop offset="1" stop-color="#0d3441"/></linearGradient>
-  <g id="house">
-  <g stroke="#452b23" stroke-width="3">
-    <path fill="#d78d43" d="M72 37V12h12v27Z"/><path fill="#ffce76" d="M69 10h18v6H69Z"/>
-    <path fill="url(#jade)" d="M12 45Q52 16 94 43L90 86Q85 99 52 109Q18 99 15 86Z"/>
-    <path fill="none" stroke="#efbd70" d="M18 47L21 85Q33 97 52 102Q73 96 84 85L88 46"/>
-    <path fill="url(#tile)" d="M3 43C27 44 33 18 51 13C72 17 77 45 104 40Q98 52 78 47Q61 35 51 29Q26 44 15 48Z"/>
-    <path fill="none" stroke="#ffda8e" d="M12 44Q26 44 51 22Q82 47 96 43"/>
-    <path fill="#ffda7f" d="M43 17L52 3L60 17L52 25Z"/>
-    <circle cx="52" cy="15" r="3" fill="#c24a30" stroke-width="1"/>
-  </g>
-
-  </g>
-  <g id="windmill">
-  <g transform="translate(97.5 75)" stroke="#452b23" stroke-width="1.8">
-    <path fill="#d88739" d="M-12-7L0-4V4L-12 7Z"/>
-    <circle cx="-9" r="1.8" fill="#fff1a5" stroke="none"/>
-    <g id="seal-rotor">
-      <path fill="#ffbd45" d="M0 0L-9-13L3-21L5-10Z"/>
-      <path fill="#ff7446" d="M0 0L13-9L21 3L10 5Z"/>
-      <path fill="#8adde0" d="M0 0L9 13L-3 21L-5 10Z"/>
-      <path fill="#fff4bf" d="M0 0L-13 9L-21-3L-10-5Z"/>
-      <path fill="#fff" opacity=".46" stroke="none" d="M0 0L-8-13L2-19ZM0 0L13-8L19 2ZM0 0L8 13L-2 19ZM0 0L-13 8L-19-2Z"/>
+    <linearGradient id="gao-coral" x2="0" y2="1">
+      <stop stop-color="#ff9a76"/><stop offset=".6" stop-color="#ff6357"/><stop offset="1" stop-color="#eb3845"/>
+    </linearGradient>
+    <linearGradient id="gao-cream" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".72" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd789"/>
+    </linearGradient>
+    <linearGradient id="gao-honey" x2="0" y2="1">
+      <stop stop-color="#fff78c"/><stop offset=".55" stop-color="#ffcc39"/><stop offset="1" stop-color="#ff8829"/>
+    </linearGradient>
+    <path id="gao-body" d="M35 27Q36 23 34 17Q32 13 39 12L45 11Q52 -2 59 11Q74 10 67 22L68 26L83 27Q97 27 96 36Q96 44 86 45L82 46Q88 61 81 67Q94 68 95 81L96 99Q96 114 84 114Q78 114 74 108H34Q22 120 13 111Q9 108 10 98L11 82Q11 70 24 68Q17 58 22 47Q8 48 8 37Q7 28 20 28Z"/>
+    <path id="gao-blade" d="M0 0Q-9 -6 -12 -14Q-12 -18 -2 -23Q3 -26 5 -21Q9 -11 0 0Z"/>
+    <g id="gao-wheel">
+      <use href="#gao-blade" fill="#ffcf3a"/>
+      <use href="#gao-blade" transform="rotate(90)" fill="#6be4d7"/>
+      <use href="#gao-blade" transform="rotate(180)" fill="#ff8275"/>
+      <use href="#gao-blade" transform="rotate(270)" fill="#fff8d9"/>
     </g>
-    <circle r="5.4" fill="#ffb13f"/>
-    <circle r="2.4" fill="#fff8be" stroke="none"/>
+    <linearGradient id="mint" x2="0" y2="1">
+      <stop stop-color="#99fbcd"/><stop offset=".6" stop-color="#20c5bc"/><stop offset="1" stop-color="#119ba3"/>
+    </linearGradient>
+    <linearGradient id="grape" x2="0" y2="1">
+      <stop stop-color="#ffd8ff"/><stop offset=".6" stop-color="#bc7cfa"/><stop offset="1" stop-color="#9556e4"/>
+    </linearGradient>
+    <linearGradient id="pink" x2="0" y2="1">
+      <stop stop-color="#fff78c"/><stop offset=".55" stop-color="#ffa6bf"/><stop offset="1" stop-color="#ff7795"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#558ebb"/><stop offset="1" stop-color="#a1dce9"/></linearGradient>
+    <g id="tab">
+  <rect width="32" height="32" rx="9" fill="#302345"/>
+  <rect x="3" y="6" width="26" height="3.5" rx="1.75" fill="#ff7164"/>
+  <path fill="#ffce43" d="M16 0.5L18 3L21 3.5L19 6L19 9L16 7.5L13 9V6L11 3.5L14 3Z"/>
+  <rect x="7" y="11" width="18" height="6" rx="2.8" fill="#fff7dc"/>
+  <rect x="11" y="13" width="10" height="2" rx="1" fill="#302345"/>
+  <path fill="none" stroke="#fff7dc" stroke-width="3.6" stroke-linecap="round" d="M5.5 27V22Q5.5 20 8 20H24Q26.5 20 26.5 22V27"/>
+  <rect x="10" y="23" width="12" height="6" rx="2.5" fill="#ffce43"/>
+  <rect x="14" y="25" width="4" height="2" rx="1" fill="#302345"/>
+    </g>
+    <g id="badge">
+  <g id="gao" transform="rotate(-6 52 58)" fill="currentColor" stroke="currentColor">
+    <!-- A die-cut edge keeps the letter readable against the moving scenery. -->
+    <use href="#gao-body" stroke="#fffdf0" stroke-width="12"/>
+    <use href="#gao-body" stroke-width="5"/>
+    <path fill="var(--bar)" stroke-width="3" d="M10 36Q10 31 17 30Q53 25 88 30C98 31 96 44 87 43Q52 40 17 44Q10 44 10 36Z"/>
+    <path fill="none" stroke="var(--shine)" stroke-width="2.8" d="M17 35Q22 34 29 34M34 33.5L36 33.4"/>
+    <!-- The dot above 高 is a small lucky star. -->
+    <path fill="var(--gold)" stroke-width="3.5" d="M48 9Q52 1 56 9L59 14L65 15Q71 16 66 21L62 25L62.5 30Q63 36 57 33L52 30L46 33Q40 35 41.5 29L42 25L37 20Q33 15 40 14L45 13Z"/>
+    <path fill="none" stroke="#fffacf" stroke-width="2.6" d="M51 12L48 17L44 18"/>
+    <!-- Upper counter and the little face. -->
+    <path fill="url(#gao-cream)" stroke-width="3.5" fill-rule="evenodd" d="M22 54Q22 44 32 44H72Q82 44 82 54V59Q82 68 73 68H31Q22 68 22 59ZM34 56Q34 50 41 50H63Q70 50 70 56Q70 62 63 62H41Q34 62 34 56Z"/>
+    <g id="gao-eyes" fill="#fffdf0" stroke="none">
+      <ellipse cx="43" cy="55.5" rx="2.2" ry="3.1"/><ellipse cx="61" cy="55.5" rx="2.2" ry="3.1"/>
+    </g>
+    <path fill="none" stroke="#fffdf0" stroke-width="1.8" d="M49.5 56.5Q52 60 54.5 56.5"/>
+    <path fill="none" stroke="#ff8c93" stroke-width="2" d="M37 58H39M65 58H67"/>
+    <!-- Rounded lower enclosure with a curled right stroke. -->
+    <path fill="url(#gao-cream)" stroke-width="4" d="M13 82Q13 70 26 70H79Q92 70 92 82L93 101Q93 111 84 111Q75 111 72 105Q70 101 78 99V85Q78 81 74 81H32Q27 81 27 86V103Q27 111 19 111Q11 111 12 102Z"/>
+    <path fill="var(--gold)" stroke-width="3" fill-rule="evenodd" d="M32 92Q32 85 40 85H65Q73 85 73 92V98Q73 105 65 105H40Q32 105 32 98ZM45 95Q45 98 48 98H57Q60 98 60 95Q60 92 57 92H48Q45 92 45 95Z"/>
+    <path fill="none" stroke="#fff8bc" stroke-width="2.5" d="M37 92Q37 89 42 89H45"/>
   </g>
-  <g fill="#fffbe1"><path d="M93 15L95 22L102 24L95 26L93 33L91 26L85 24L91 22Z"/><circle cx="29" cy="13" r="3"/></g>
+  <g transform="translate(102 32)" stroke="currentColor" stroke-width="2.8">
+    <g id="seal-rotor">
+      <use href="#gao-wheel" stroke="#fffdf0" stroke-width="8"/>
+      <use href="#gao-wheel"/>
+      <path fill="#fff" opacity=".55" stroke="none" d="M0 -3L-10 -15L1 -21ZM3 0L15 -10L21 1ZM0 3L10 15L-1 21ZM-3 0L-15 10L-21 -1Z"/>
+    </g>
+    <circle r="7" fill="#ffb32d"/><circle r="3.3" fill="#fffbc0" stroke="none"/>
   </g>
-  <linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#558ebb"/><stop offset="1" stop-color="#a1dce9"/></linearGradient>
-  <g id="tab">
-  <rect width="32" height="32" rx="8" fill="#154850"/>
-  <path fill="#ffcc65" d="M12 2H18L20 5H14Z"/>
-  <path fill="#fff5d8" fill-rule="evenodd" d="M4 6H28V8.5H4ZM8 10H24V16H8ZM12 12V14H20V12ZM4 18H28V28H24V20.5H8V28H4ZM10 22H22V28H10ZM14 24V26H18V24Z"/>
-  </g>
-  <g id="option1">
-    <use href="#house"/>
-  <g id="gao" fill="#fff5d8" fill-rule="evenodd">
-    <path fill="#ffcd69" d="M47.5 36Q46.8 34 49 34.6Q57 36 55 40Q53.4 43.5 50.2 41Z"/>
-    <path d="M29 47Q28 45 32 45.5Q47 46 65 43.7Q69 43.5 72 45.5Q75 48.3 71 48Q54 48 34 50Q30 50.5 28 47Z"/>
-    <path d="M36 52Q36 50 41 51.8L61 50.5Q66 49 67.5 53L65 62Q64 65 61 63L42 64Q39 66 38 63ZM42 55.5L42.6 60.5L60 59.5L60.8 54.5Z"/>
-    <path d="M29 68Q27 65 31 65.5L35 66.8L67 65Q71 63.5 74.5 67L73.4 84Q73.5 91 69 91Q66 90 62.5 85Q62 84 63.5 84L67.5 84.7L68 69.5L35 71L35.5 86Q35 91 31 88L29.5 85Q31 77 29 68Z"/>
-    <path d="M40 74Q39 72 43.5 73L58 72Q63 71 62.5 75L61 84Q60 86 57 85L46 85.5Q41.5 88 41 84ZM45.5 76.5L46 81.8L56.2 81L57 76Z"/>
-  </g>
-    <use href="#windmill"/>
-  </g>
-  <g id="option2">
-    <use href="#house"/>
-  <g fill="none" stroke="#fff5d8" stroke-width="4.8">
-    <path stroke="#ffcd69" d="M50 38L53 41"/>
-    <path d="M30 47Q51 45 73 47M40 53H63V61H40ZM32 86V68H71V87H67M44 75H59V84H44Z"/>
-  </g>
-    <use href="#windmill"/>
-  </g>
-  <g id="option3">
-    <use href="#house"/>
-  <g fill="#fff5d8" fill-rule="evenodd">
-    <path fill="#ffcd69" d="M47 41L52 35L57 41L52 44Z"/>
-    <path d="M29 45Q52 48 74 45L70 50H33Z"/>
-    <path d="M37 52H66L64 64H39ZM44 55V60H59V55Z"/>
-    <path d="M29 66H74L73 89L64 86L67 83V70H36V84L30 88Z"/>
-    <path d="M41 86V73H62V86ZM47 82H56V77H47Z"/>
-  </g>
-    <use href="#windmill"/>
-  </g>
+  <path fill="#fff6a3" stroke="#fffef4" stroke-width="2" d="M114 63Q115 72 123 73Q115 75 114 83Q112 75 105 73Q112 72 114 63Z"/>
+    </g>
   </defs>
-  <rect width="960" height="436" fill="url(#sky)"/>
-  <rect y="436" width="960" height="78" fill="#faf3e4"/>
-  <use href="#option1" transform="translate(37.0 38) scale(2.08333)"/>
-  <use href="#option1" transform="translate(57.5 294) scale(0.62500)"/>
-  <use href="#option1" transform="translate(152.5 306) scale(0.40833)"/>
-  <use href="#option1" transform="translate(223.5 313) scale(0.29167)"/>
-  <text text-anchor="middle" x="162" y="406" font-size="20" letter-spacing="2">01　手写</text>
-  <use href="#option2" transform="translate(355.0 38) scale(2.08333)"/>
-  <use href="#option2" transform="translate(375.5 294) scale(0.62500)"/>
-  <use href="#option2" transform="translate(470.5 306) scale(0.40833)"/>
-  <use href="#option2" transform="translate(541.5 313) scale(0.29167)"/>
-  <text text-anchor="middle" x="480" y="406" font-size="20" letter-spacing="2">02　圆体</text>
-  <use href="#option3" transform="translate(673.0 38) scale(2.08333)"/>
-  <use href="#option3" transform="translate(693.5 294) scale(0.62500)"/>
-  <use href="#option3" transform="translate(788.5 306) scale(0.40833)"/>
-  <use href="#option3" transform="translate(859.5 313) scale(0.29167)"/>
-  <text text-anchor="middle" x="798" y="406" font-size="20" letter-spacing="2">03　木刻</text>
-  <use href="#tab" x="267" y="459"/>
-  <text x="316" y="482" font-size="21">GAO · Simply Us</text>
-  <use href="#tab" transform="translate(549 467) scale(.5)"/>
-  <text x="581" y="480" font-size="13">GAO · Simply Us</text>
+  <rect width="960" height="454" fill="url(#sky)"/>
+  <rect y="454" width="960" height="78" fill="#faf3e4"/>
+  <g color="#302345" style="--bar:url(#gao-coral);--gold:url(#gao-honey);--shine:#ffcead">
+    <use href="#badge" transform="translate(37.0 45) scale(1.89394)"/>
+    <use href="#badge" transform="translate(57.5 306) scale(0.56818)"/>
+    <use href="#badge" transform="translate(152.5 318) scale(0.37121)"/>
+    <use href="#badge" transform="translate(223.5 325) scale(0.26515)"/>
+    <text text-anchor="middle" x="162" y="417" font-size="20" letter-spacing="2">01　珊瑚</text>
+  </g>
+  <g color="#143754" style="--bar:url(#mint);--gold:url(#gao-honey);--shine:#e3fff5">
+    <use href="#badge" transform="translate(355.0 45) scale(1.89394)"/>
+    <use href="#badge" transform="translate(375.5 306) scale(0.56818)"/>
+    <use href="#badge" transform="translate(470.5 318) scale(0.37121)"/>
+    <use href="#badge" transform="translate(541.5 325) scale(0.26515)"/>
+    <text text-anchor="middle" x="480" y="417" font-size="20" letter-spacing="2">02　薄荷</text>
+  </g>
+  <g color="#332353" style="--bar:url(#grape);--gold:url(#pink);--shine:#fff5fe">
+    <use href="#badge" transform="translate(673.0 45) scale(1.89394)"/>
+    <use href="#badge" transform="translate(693.5 306) scale(0.56818)"/>
+    <use href="#badge" transform="translate(788.5 318) scale(0.37121)"/>
+    <use href="#badge" transform="translate(859.5 325) scale(0.26515)"/>
+    <text text-anchor="middle" x="798" y="417" font-size="20" letter-spacing="2">03　葡萄</text>
+  </g>
+  <use href="#tab" x="284" y="477"/>
+  <text x="333" y="500" font-size="21">GAO · Simply Us</text>
+  <use href="#tab" transform="translate(540 485) scale(.5)"/>
+  <text x="572" y="498" font-size="13">GAO · Simply Us</text>
 </svg>

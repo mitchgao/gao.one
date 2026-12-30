@@ -1,36 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 132 128" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fb8054"/><stop offset=".6" stop-color="#cb452c"/><stop offset="1" stop-color="#8c3124"/></linearGradient>
-    <linearGradient id="jade" x2=".3" y2="1"><stop stop-color="#346d6b"/><stop offset="1" stop-color="#0d3441"/></linearGradient>
-  </defs>
-  <g stroke="#452b23" stroke-width="3">
-    <path fill="#d78d43" d="M72 37V12h12v27Z"/><path fill="#ffce76" d="M69 10h18v6H69Z"/>
-    <path fill="url(#jade)" d="M12 45Q52 16 94 43L90 86Q85 99 52 109Q18 99 15 86Z"/>
-    <path fill="none" stroke="#efbd70" d="M18 47L21 85Q33 97 52 102Q73 96 84 85L88 46"/>
-    <path fill="url(#tile)" d="M3 43C27 44 33 18 51 13C72 17 77 45 104 40Q98 52 78 47Q61 35 51 29Q26 44 15 48Z"/>
-    <path fill="none" stroke="#ffda8e" d="M12 44Q26 44 51 22Q82 47 96 43"/>
-    <path fill="#ffda7f" d="M43 17L52 3L60 17L52 25Z"/>
-    <circle cx="52" cy="15" r="3" fill="#c24a30" stroke-width="1"/>
-  </g>
-  <g id="gao" fill="#fff5d8" fill-rule="evenodd">
-    <path fill="#ffcd69" d="M47.5 36Q46.8 34 49 34.6Q57 36 55 40Q53.4 43.5 50.2 41Z"/>
-    <path d="M29 47Q28 45 32 45.5Q47 46 65 43.7Q69 43.5 72 45.5Q75 48.3 71 48Q54 48 34 50Q30 50.5 28 47Z"/>
-    <path d="M36 52Q36 50 41 51.8L61 50.5Q66 49 67.5 53L65 62Q64 65 61 63L42 64Q39 66 38 63ZM42 55.5L42.6 60.5L60 59.5L60.8 54.5Z"/>
-    <path d="M29 68Q27 65 31 65.5L35 66.8L67 65Q71 63.5 74.5 67L73.4 84Q73.5 91 69 91Q66 90 62.5 85Q62 84 63.5 84L67.5 84.7L68 69.5L35 71L35.5 86Q35 91 31 88L29.5 85Q31 77 29 68Z"/>
-    <path d="M40 74Q39 72 43.5 73L58 72Q63 71 62.5 75L61 84Q60 86 57 85L46 85.5Q41.5 88 41 84ZM45.5 76.5L46 81.8L56.2 81L57 76Z"/>
-  </g>
-  <g transform="translate(97.5 75)" stroke="#452b23" stroke-width="1.8">
-    <path fill="#d88739" d="M-12-7L0-4V4L-12 7Z"/>
-    <circle cx="-9" r="1.8" fill="#fff1a5" stroke="none"/>
-    <g id="seal-rotor">
-      <path fill="#ffbd45" d="M0 0L-9-13L3-21L5-10Z"/>
-      <path fill="#ff7446" d="M0 0L13-9L21 3L10 5Z"/>
-      <path fill="#8adde0" d="M0 0L9 13L-3 21L-5 10Z"/>
-      <path fill="#fff4bf" d="M0 0L-13 9L-21-3L-10-5Z"/>
-      <path fill="#fff" opacity=".46" stroke="none" d="M0 0L-8-13L2-19ZM0 0L13-8L19 2ZM0 0L8 13L-2 19ZM0 0L-13 8L-19-2Z"/>
+    <linearGradient id="gao-coral" x2="0" y2="1">
+      <stop stop-color="#ff9a76"/><stop offset=".6" stop-color="#ff6357"/><stop offset="1" stop-color="#eb3845"/>
+    </linearGradient>
+    <linearGradient id="gao-cream" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".72" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd789"/>
+    </linearGradient>
+    <linearGradient id="gao-honey" x2="0" y2="1">
+      <stop stop-color="#fff78c"/><stop offset=".55" stop-color="#ffcc39"/><stop offset="1" stop-color="#ff8829"/>
+    </linearGradient>
+    <path id="gao-body" d="M35 27Q36 23 34 17Q32 13 39 12L45 11Q52 -2 59 11Q74 10 67 22L68 26L83 27Q97 27 96 36Q96 44 86 45L82 46Q88 61 81 67Q94 68 95 81L96 99Q96 114 84 114Q78 114 74 108H34Q22 120 13 111Q9 108 10 98L11 82Q11 70 24 68Q17 58 22 47Q8 48 8 37Q7 28 20 28Z"/>
+    <path id="gao-blade" d="M0 0Q-9 -6 -12 -14Q-12 -18 -2 -23Q3 -26 5 -21Q9 -11 0 0Z"/>
+    <g id="gao-wheel">
+      <use href="#gao-blade" fill="#ffcf3a"/>
+      <use href="#gao-blade" transform="rotate(90)" fill="#6be4d7"/>
+      <use href="#gao-blade" transform="rotate(180)" fill="#ff8275"/>
+      <use href="#gao-blade" transform="rotate(270)" fill="#fff8d9"/>
     </g>
-    <circle r="5.4" fill="#ffb13f"/>
-    <circle r="2.4" fill="#fff8be" stroke="none"/>
+  </defs>
+  <g id="gao" transform="rotate(-6 52 58)" fill="#302345" stroke="#302345">
+    <!-- A die-cut edge keeps the letter readable against the moving scenery. -->
+    <use href="#gao-body" stroke="#fffdf0" stroke-width="12"/>
+    <use href="#gao-body" stroke-width="5"/>
+    <path fill="url(#gao-coral)" stroke-width="3" d="M10 36Q10 31 17 30Q53 25 88 30C98 31 96 44 87 43Q52 40 17 44Q10 44 10 36Z"/>
+    <path fill="none" stroke="#ffcead" stroke-width="2.8" d="M17 35Q22 34 29 34M34 33.5L36 33.4"/>
+    <!-- The dot above 高 is a small lucky star. -->
+    <path fill="url(#gao-honey)" stroke-width="3.5" d="M48 9Q52 1 56 9L59 14L65 15Q71 16 66 21L62 25L62.5 30Q63 36 57 33L52 30L46 33Q40 35 41.5 29L42 25L37 20Q33 15 40 14L45 13Z"/>
+    <path fill="none" stroke="#fffacf" stroke-width="2.6" d="M51 12L48 17L44 18"/>
+    <!-- Upper counter and the little face. -->
+    <path fill="url(#gao-cream)" stroke-width="3.5" fill-rule="evenodd" d="M22 54Q22 44 32 44H72Q82 44 82 54V59Q82 68 73 68H31Q22 68 22 59ZM34 56Q34 50 41 50H63Q70 50 70 56Q70 62 63 62H41Q34 62 34 56Z"/>
+    <g id="gao-eyes" fill="#fffdf0" stroke="none">
+      <ellipse cx="43" cy="55.5" rx="2.2" ry="3.1"/><ellipse cx="61" cy="55.5" rx="2.2" ry="3.1"/>
+    </g>
+    <path fill="none" stroke="#fffdf0" stroke-width="1.8" d="M49.5 56.5Q52 60 54.5 56.5"/>
+    <path fill="none" stroke="#ff8c93" stroke-width="2" d="M37 58H39M65 58H67"/>
+    <!-- Rounded lower enclosure with a curled right stroke. -->
+    <path fill="url(#gao-cream)" stroke-width="4" d="M13 82Q13 70 26 70H79Q92 70 92 82L93 101Q93 111 84 111Q75 111 72 105Q70 101 78 99V85Q78 81 74 81H32Q27 81 27 86V103Q27 111 19 111Q11 111 12 102Z"/>
+    <path fill="url(#gao-honey)" stroke-width="3" fill-rule="evenodd" d="M32 92Q32 85 40 85H65Q73 85 73 92V98Q73 105 65 105H40Q32 105 32 98ZM45 95Q45 98 48 98H57Q60 98 60 95Q60 92 57 92H48Q45 92 45 95Z"/>
+    <path fill="none" stroke="#fff8bc" stroke-width="2.5" d="M37 92Q37 89 42 89H45"/>
   </g>
-  <g fill="#fffbe1"><path d="M93 15L95 22L102 24L95 26L93 33L91 26L85 24L91 22Z"/><circle cx="29" cy="13" r="3"/></g>
+  <g transform="translate(102 32)" stroke="#302345" stroke-width="2.8">
+    <g id="seal-rotor">
+      <use href="#gao-wheel" stroke="#fffdf0" stroke-width="8"/>
+      <use href="#gao-wheel"/>
+      <path fill="#fff" opacity=".55" stroke="none" d="M0 -3L-10 -15L1 -21ZM3 0L15 -10L21 1ZM0 3L10 15L-1 21ZM-3 0L-15 10L-21 -1Z"/>
+    </g>
+    <circle r="7" fill="#ffb32d"/><circle r="3.3" fill="#fffbc0" stroke="none"/>
+  </g>
+  <path fill="#fff6a3" stroke="#fffef4" stroke-width="2" d="M114 63Q115 72 123 73Q115 75 114 83Q112 75 105 73Q112 72 114 63Z"/>
 </svg>
