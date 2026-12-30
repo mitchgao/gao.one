@@ -146,7 +146,9 @@ canvas,
 /* Let taps above the Model X hood reach the visible side of the Juniper. */
 .car.x,
 .car.x svg,
-.car.x svg > ellipse {
+.car.x svg > ellipse,
+#xLights,
+#xLights * {
   pointer-events: none;
 }
 .car.x:not([inert])::before {

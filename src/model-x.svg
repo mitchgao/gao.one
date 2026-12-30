@@ -33,6 +33,16 @@
     <radialGradient id="xTire">
       <stop offset=".76" stop-color="#1d1e27"/><stop offset=".87" stop-color="#373844"/><stop offset="1" stop-color="#1a1c25"/>
     </radialGradient>
+    <radialGradient id="xBeam">
+      <stop stop-color="white"/>
+      <stop offset=".23" stop-color="#e7faff" stop-opacity=".92"/>
+      <stop offset=".52" stop-color="#a5e4ff" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#85ceff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="xTailGlow">
+      <stop stop-color="#ff5946" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ff4735" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="xShadow">
       <stop stop-color="#141228" stop-opacity=".94"/><stop offset=".65" stop-color="#241f37" stop-opacity=".78"/><stop offset="1" stop-color="#31223b" stop-opacity="0"/>
     </radialGradient>
@@ -109,7 +119,7 @@
   <path fill="#e8edf3" d="M203 404Q268 423 376 416L485 409L389 429Q366 438 326 433L207 421Z"/>
   <path fill="#8797ac" opacity=".64" d="M350 371L382 364Q396 381 474 376L450 388L380 390Z"/>
   <path fill="#222c39" d="M209 360Q215 338 232 323L223 349Z"/>
-  <path fill="#fff8cf" d="M210 361Q216 340 228 330L221 349Z"/>
+  <path id="xFarLed" fill="#fff8cf" d="M210 361Q216 340 228 330L221 349Z"/>
   <path fill="#151e2d" stroke="#404858" stroke-width="2" d="M214 363Q218 354 232 354Q303 353 347 369L349 372L282 371L270 386L259 370Z"/>
   <path fill="#788391" d="M218 360L252 361L259 365ZM284 363L333 369L285 368Z"/>
   <path fill="#eef4f5" d="M260 359Q271 356 281 361L277 364L273 363L270 379L268 362L264 363Z"/>
@@ -117,7 +127,7 @@
   <path fill="#6d839d" d="M392 356Q434 342 492 337L477 344Z"/>
   <path fill="#344052" d="M409 356L486 346L511 338L489 360L424 364Z"/>
   <path stroke="#91a2b6" stroke-width="3" d="M443 354L460 352M469 352L481 350"/>
-  <path class="led" fill="#fffef2" stroke="#e0f6ff" stroke-width="2" d="M380 357Q397 366 410 366L465 364Q496 364 514 337L535 337Q518 364 497 367L410 372Q396 372 380 357Z"/>
+  <path id="xNearLed" class="led" fill="#fffef2" stroke="#e0f6ff" stroke-width="2" d="M380 357Q397 366 410 366L465 364Q496 364 514 337L535 337Q518 364 497 367L410 372Q396 372 380 357Z"/>
   <path fill="#3a4351" d="M197 450L210 458Q349 490 519 487L517 516Q350 506 212 476L192 464Z"/>
   <path fill="#202836" d="M204 460Q201 430 211 430Q259 441 344 442Q366 444 387 484Q274 476 204 460Z"/>
   <path fill="none" stroke="#434d5c" stroke-width="3" d="M221 443L350 455M218 451L360 465M231 461L365 474"/>
@@ -137,6 +147,20 @@
   <path fill="url(#lunar)" stroke="#364052" stroke-width="3" d="M695 296Q704 259 724 262Q762 261 766 273L770 289L757 294Z"/>
   <path fill="#f9f2e1" d="M704 278Q717 253 759 268L726 267Z"/>
   <path fill="#1d2635" d="M696 290L770 286Q772 294 747 295L694 297Z"/>
+
+  <g id="xLights" opacity="0" fill="url(#xBeam)">
+    <ellipse cx="218" cy="347" rx="59" ry="45"/>
+    <ellipse cx="457" cy="354" rx="131" ry="66" transform="rotate(-6 457 354)"/>
+    <ellipse cx="457" cy="354" rx="146" ry="11" opacity=".65"/>
+    <ellipse cx="453" cy="423" rx="61" ry="19" opacity=".58"/>
+    <g stroke="white" stroke-width="3">
+      <use href="#xFarLed"/>
+      <use href="#xNearLed"/>
+      <path d="M440 354L461 352M469 352L483 350M422 426L475 421"/>
+    </g>
+    <ellipse cx="1049" cy="316" rx="38" ry="28" fill="url(#xTailGlow)"/>
+    <path stroke="#ffb095" stroke-width="4" d="M1051 312L1042 319L1052 318"/>
+  </g>
 
   <g id="cabin" clip-path="url(#doorClip)">
     <use href="#xDoor" fill="#151c28" stroke="#494e58" stroke-width="12"/>

@@ -79,6 +79,7 @@ export function setupCars(root, isStill) {
   const near = hinge(x.querySelector('#near'), 1)
   const far = hinge(x.querySelector('#far'), -1)
   const cabin = x.querySelector('#cabin')
+  const lights = x.querySelector('#xLights')
   let amount,
     frame,
     destination = false,
@@ -88,6 +89,7 @@ export function setupCars(root, isStill) {
     near(value)
     far(value)
     cabin.style.opacity = Math.min(1, value * 10)
+    lights.style.opacity = Math.min(1, value * 3)
   }
   paint(0)
   function toggle() {
