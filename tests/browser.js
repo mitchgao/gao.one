@@ -52,7 +52,8 @@ try {
             },
           }),
     )
-    await page.goto(server.resolvedUrls.local[0])
+    const fromUs = width === 390
+    await page.goto(server.resolvedUrls.local[0] + (fromUs ? '#us' : ''))
     await page.waitForFunction(
       () =>
         document.querySelector('#report').textContent.length > 0 &&
@@ -67,6 +68,24 @@ try {
       )
     await page.screenshot({ path: `.preview/${width}-home.png` })
     const tap = (selector) => page.locator(selector).tap({ timeout: 12000 })
+    if (!fromUs) await tap('#home')
+    assert.equal(
+      await page.locator('#hint.signed.on #signature em').innerText(),
+      'All of us, as one.',
+    )
+    const rotor = page.locator('#seal-rotor')
+    if (width === 390) {
+      // Reduced motion still shows the signature without spinning the blades.
+      assert.equal(await rotor.getAttribute('transform'), null)
+    } else {
+      const before = await rotor.getAttribute('transform')
+      await page.waitForFunction(
+        (angle) =>
+          document.querySelector('#seal-rotor').getAttribute('transform') !==
+          angle,
+        before,
+      )
+    }
     for (const selector of [
       '[data-style=satchel]',
       '.walker[data-style=bag]',

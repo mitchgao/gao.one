@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#15394b" />
-    <title>髙 · A Day by the River</title>
+    <title>髙 · All of us, as one.</title>
     <meta
       name="description"
       content="An illustrated world by the water. Scroll through a day, change the seasons and discover little surprises."
@@ -32,7 +32,7 @@
         <button id="west" class="round"></button
         ><button id="east" class="round"></button>
         <header>
-          <button id="home"><img src="/seal.svg" alt="髙" /></button>
+          <button id="home" aria-describedby="signature"></button>
           <div class="row">
             <button id="season" class="capsule"><i></i><span></span></button>
             <button id="weather" class="round"></button>
@@ -59,7 +59,14 @@
           </div>
           <button id="focus" class="round"></button>
         </footer>
-        <div id="hint" aria-live="polite"></div>
+        <div id="hint" aria-live="polite">
+          <span id="message"></span>
+          <div id="signature" lang="en" hidden>
+            <span>gao.<b>us</b></span>
+            <span>gao.<b>one</b></span>
+            <em>All of <strong>us</strong>, as <strong>one</strong>.</em>
+          </div>
+        </div>
       </div>
     </main>
     <dialog aria-labelledby="panel-title">

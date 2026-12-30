@@ -1,5 +1,6 @@
 import './style.css'
 import './people.css'
+import seal from '/seal.svg?raw'
 import { stops } from './world/discover.ts'
 import { world } from './world/stage.ts'
 import { cars, setupCars } from './cars.js'
@@ -26,6 +27,10 @@ const menu = $('dialog'),
   slider = $('#scrub')
 const fromUs = location.hash === '#us'
 if (fromUs) history.replaceState(null, '', location.pathname + location.search)
+const badge = $('#home')
+badge.innerHTML = seal
+badge.querySelector('svg').setAttribute('aria-hidden', 'true')
+const rotor = badge.querySelector('#seal-rotor')
 let today = newYorkNow()
 let season = today.season,
   mode = 'auto',
@@ -63,11 +68,19 @@ function button(id, key, name = key) {
   label(el, t(key))
   el.innerHTML = symbol(name)
 }
-function hint(text) {
+function hint(text, signature = false) {
   clearTimeout(hintTimer)
-  $('#hint').textContent = text
+  $('#message').textContent = text
+  $('#signature').hidden = !signature
+  $('#hint').classList.toggle('signed', signature)
   $('#hint').classList.add('on')
-  hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3600)
+  hintTimer = setTimeout(
+    () => $('#hint').classList.remove('on'),
+    signature ? 4600 : 3600,
+  )
+}
+function showSignature() {
+  hint('', true)
 }
 const draw = world($('#sky'), $('#garden'), $('#front'))
 const player = { x: -346, y: 0, facing: 1 }
@@ -220,7 +233,7 @@ function render() {
   document.documentElement.lang = zh ? 'zh' : 'en'
   document.documentElement.classList.toggle('still', still)
   $('#controls').textContent = t('controls')
-  label($('#home'), t('home'))
+  badge.setAttribute('aria-label', '髙 · ' + t('home'))
   label(slider, t('scrub'))
   label($('#quest'), t('quest'))
   label(modelX, t('wings'))
@@ -314,7 +327,17 @@ function step(direction) {
 }
 $('#west').onclick = () => step(-1)
 $('#east').onclick = () => step(1)
-$('#home').onclick = () => go(0)
+badge.onpointerenter = (event) => {
+  if (event.pointerType === 'mouse') showSignature()
+}
+badge.onfocus = () => {
+  if (badge.matches(':focus-visible')) showSignature()
+}
+badge.onclick = () => {
+  go(0)
+  if (!still) boost = 4
+  showSignature()
+}
 $('#menu').onclick = () => show(false)
 $('#quest').onclick = () => show(true)
 $('#close').onclick = () => menu.close()
@@ -357,6 +380,7 @@ $('#now').onclick = () => {
 $('#release').onclick = () => {
   menu.close()
   magic('lantern', stage, still)
+  showSignature()
 }
 $('#focus').onclick = () => go(close > 0.5 ? 0 : 1340)
 $('#season').onclick = () => selectSeason((season + 1) % 4)
@@ -620,6 +644,9 @@ function loop(time) {
     (7 + weather.speed * 0.8) *
     Math.sin((weather.direction * Math.PI) / 180)
   spin += delta * (0.17 + weather.speed * 0.019 + boost)
+  // The little pinwheel shares the house windmill's gusts, at twice its speed.
+  if (delta)
+    rotor.setAttribute('transform', `rotate(${((spin * 360) / Math.PI) % 360})`)
   boost = Math.max(0, boost - dt * 3)
   const open = Number($('#door').getAttribute('aria-pressed') === 'true')
   door = still ? open : door + clamp(open - door, -dt * 2.8, dt * 2.8)
@@ -666,4 +693,5 @@ syncWeather((data, source) => {
   if (mode === 'auto') selectWeather(mode)
 })
 requestAnimationFrame(loop)
-if (width > 320 && collected.size === 0) hint(t('welcome'))
+if (fromUs) showSignature()
+else if (width > 320 && collected.size === 0) hint(t('welcome'))
