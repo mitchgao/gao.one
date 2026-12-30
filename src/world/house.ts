@@ -1,10 +1,17 @@
-import { Brush, Frame, random, tau, mod } from './brush'
+import { smokeRings } from './wishes'
+import { Brush, Frame, random, tau, mod, clamp } from './brush'
 const ink = '#452b34',
   dark = '#613836',
   trim = '#ac5730',
   brass = '#f1ac49',
   gold = '#ffdf86',
   ivory = '#fff0b6'
+export const rooms = [
+  { x: -119, y: -43 },
+  { x: 108, y: -43 },
+  { x: -111, y: -156 },
+  { x: 111, y: -156 },
+]
 const panes: number[][] = []
 export const cottage = 356,
   mill = [cottage - 150, -405],
@@ -191,8 +198,8 @@ export function drawHouse(b: Brush, snow: boolean) {
     b.line(u, -135, u + (u > 0 ? 65 : -65), -200, dark, 9)
   }
   timber(b, -165, -137, 325, 15)
-  for (const x of [-111, 111]) windowAt(b, x, -156, 36, 50)
-  for (const x of [-119, 108]) windowAt(b, x, -43, 39, 58)
+  for (const { x, y } of rooms)
+    windowAt(b, x, y, y === -43 ? 39 : 36, y === -43 ? 58 : 50)
   b.oval(0, -187, 61, 61, '#234651', ink, 6)
   b.oval(0, -187, 55, 55, brass, dark, 3)
   b.oval(0, -187, 46, 46, ivory, dark, 5)
@@ -289,6 +296,7 @@ function gear(b: Brush, x: number, y: number, r: number, t: number) {
 }
 export function mechanisms(b: Brush, f: Frame) {
   const { time: t, spin, hour, night, lights } = f
+  smokeRings(b, f)
   for (let i = 0; i < 13; i++) {
     const p = mod(i / 13 + t * 0.18, 1)
     b.oval(
@@ -320,15 +328,34 @@ export function mechanisms(b: Brush, f: Frame) {
     )
   }
   b.c.save()
-  b.c.globalAlpha = lights ? 1 : 0
   for (const [x, y, w, h] of panes)
     b.at(x, y, () => {
+      const room = rooms.findIndex((p) => p.x === x && p.y === y)
+      b.c.globalAlpha = room < 0 ? f.hall : f.rooms[room]
+      if (!b.c.globalAlpha) return
       b.path(arch(w, h), b.grad(0, -h, 0, h, '#ff9b32', '#fff8a5'), brass, 2)
       b.line(0, 0, 0, -h, dark, 3)
       b.line(-w / 2, -h * 0.48, w / 2, -h * 0.48, dark, 3)
       b.glow(0, -h * 0.5, 58 + Math.sin(t + x) * 5, '#ffac335e')
     })
   b.c.restore()
+  if (f.garland) {
+    for (const side of [-1, 1])
+      b.at(0, 0, () => {
+        b.c.scale(side, 1)
+        b.path('M57 -141 Q101 -80 161 -134', undefined, ink, 2)
+        for (let j = 0; j < 8; j++) {
+          const p = (j + 0.5) / 8
+          const x = 57 + 88 * p + 16 * p * p,
+            y = -141 + 122 * p - 115 * p * p
+          const color = ['#ffab59', '#ff6943', '#75eee4', '#fff2a1'][j % 4]
+          b.line(x, y, x, y + 6, ink, 3)
+          b.oval(x, y + 10, 4.8, 6.3, color, ink, 1.5)
+          b.glow(x, y + 10, 17 + 5 * Math.sin(t * 4 + j), color + 'cc')
+          b.oval(x - 1, y + 8, 1.5, 2, '#fff')
+        }
+      })
+  }
   if (f.door > 0)
     b.at(0, -8, () => {
       b.c.clip(new Path2D(arch(72, 88)))

@@ -60,7 +60,7 @@ export function plaid({ wheels, petals, wipers }) {
       <circle r="47" fill="#292a32" stroke="#646371"/>
       <path fill="#bd3027" d="M37-32Q52-35 56-19L55 21Q49 33 36 28L32 12V-19Z"/>
       <path fill="none" stroke="#ff7558" stroke-width="2" d="M42-29L48-26L50-13"/>
-      <use href="#xSpoke"/>${petals}
+      <g class="spokes">${petals}</g>
       <circle r="18" fill="#282a34" stroke="#626470" stroke-width="2"/>
       <circle r="13" fill="#343540"/>
       <path fill="#c0c6cf" d="M-8-5Q0-8 8-5L3-3L0 9L-2-3Z"/>

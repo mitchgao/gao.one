@@ -120,5 +120,12 @@ export function setupCars(root, isStill) {
   }
   x.onclick = toggle
   y.onclick = flash
-  return { toggle, flash }
+  return {
+    close() {
+      if (destination) toggle()
+    },
+    get closed() {
+      return amount === 0
+    },
+  }
 }

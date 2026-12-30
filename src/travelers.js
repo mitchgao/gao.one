@@ -260,7 +260,7 @@ export function travelers(root, year, interact) {
       }
     }
   }
-  function tick(dt, { hour, season, weather, night, still }) {
+  function tick(dt, { hour, season, weather, night, still, passing }) {
     const rain = weather.kind === 'rain'
     const cold = season === 3 || weather.temp < 7 || weather.kind === 'flurry'
     const rest = hour >= 21 || hour < 6
@@ -305,7 +305,7 @@ export function travelers(root, year, interact) {
             ? a.mood
             : 'idle'
       const state =
-        a.reaction > 0
+        a.reaction > 0 || passing
           ? a.size < 0.75
             ? 'hop'
             : 'wave'

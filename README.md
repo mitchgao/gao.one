@@ -11,13 +11,14 @@ npm ci
 npm run dev
 ```
 
-The default entrance starts at the house on New York time. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
+The default entrance starts at the house on New York time. The default tab title is “髙 · As one”. The optional `/#us` entrance uses “髙 · All of us” and pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
 
 ## Exploring
 
 - Drag horizontally or use the side arrows to travel. Tap the sky to fly. A/D and the arrow keys move the bird, Space makes it jump and E activates a nearby object.
-- Scroll vertically to move through one day, use the slider for a specific time, or press play. Choose **NYC time** in the menu to resume local time, season and weather.
-- Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to collect eleven lights. Tap the star counter for hints. The house door is an extra interaction.
+- Scroll vertically to move through one day. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
+- Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to collect eleven lights. Tap the star counter for hints. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
+- At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
 - The sound control starts synthesized river and bird sounds. The motion control overrides the system's reduced motion preference.
 
 ## Rendering and extension points
@@ -25,13 +26,13 @@ The default entrance starts at the house on New York time. The optional `/#us` e
 - `src/world/sky.ts` runs a Three.js orthographic shader for clouds, light, stars and water. `manhattan.ts` draws seeded facade and window textures shared by the skyline and reflections. A simpler Canvas path handles browsers without WebGL2.
 - `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts.
 - `src/travelers.js` contains the cast, generated SVG limbs and behavior logic. Add an entry with a unique ID, appearance and action. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.
-- `src/vehicles.js` assembles vector panels, wheels and wipers using a shared axle projection. `src/cars.js` controls both Falcon Wing hinges, lighting and the Juniper flash sequence.
+- `src/vehicles.js` assembles vector panels, wheels and wipers using a shared axle projection. `src/cars.js` controls both Falcon Wing hinges, lighting and the Juniper flash sequence. `src/drive.js` tracks the loop, tunnel transition and wheel rotation.
 - `src/content.js` contains English and Chinese labels, destinations and missions. Update the local Chinese font subsets when adding glyphs. Font licenses are in `public/fonts`.
 
 ## Data and deployment
 
 Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed public NYC coordinates. A visible tab checks for updates every 15 minutes. A recent reading may be reused for up to an hour on errors. Offline mode uses simulated conditions. The site does not request device location. Only discovery IDs are stored in local storage.
 
-`npm test` checks weather, growth and vehicle projection. `npm run test:browser` builds the site, starts a temporary preview and exercises the controls in local Chrome using Playwright. Set `BROWSER_CHANNEL=chromium` to use an installed Playwright Chromium browser. Test screenshots stay under `.preview/`.
+`npm test` checks weather, growth, vehicle projection and the driving route. `npm run test:browser` builds the site, starts a temporary preview and exercises the controls in local Chrome using Playwright. Set `BROWSER_CHANNEL=chromium` to use an installed Playwright Chromium browser. Test screenshots stay under `.preview/`.
 
 `npm run build` type-checks the TypeScript renderer and builds `dist/`. The Pages workflow publishes that directory on pushes to main or master, or on manual dispatch. The domain is copied from `public/CNAME`.

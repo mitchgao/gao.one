@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { conditions } from '../src/weather.js'
 import { cast, sizeAt } from '../src/travelers.js'
+import { route } from '../src/drive.js'
 import { vehicle } from '../src/vehicles.js'
 
 const reading = {
@@ -61,4 +62,24 @@ test('Both wheelbases use one projection', () => {
     return (rear[2] - front[2]) / (rear[1] - front[1])
   })
   assert.ok(Math.abs(angles[1] - angles[0]) < 1e-6)
+})
+
+test('Cars travel forward through the hidden loop and return to their own bay', () => {
+  let last = route(0)
+  assert.equal(Math.abs(last.offset), 0)
+  let wraps = 0
+  for (let i = 1; i <= 1000; i++) {
+    const next = route(i / 1000)
+    assert.ok(next.distance >= last.distance)
+    if (next.offset > last.offset) {
+      wraps++
+      assert.equal(next.tunnel, 1)
+    }
+    last = next
+  }
+  assert.equal(wraps, 1)
+  assert.equal(last.offset, 0)
+  assert.equal(last.lane, 0)
+  assert.equal(last.tunnel, 0)
+  assert.ok(Math.abs(route(1, true).offset) < 0.001)
 })

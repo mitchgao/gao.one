@@ -50,7 +50,7 @@ export function premium({ wheels, petals, wipers }) {
       <circle r="69" fill="#151b26" stroke="#9ba2af" stroke-width="2"/>
       <circle r="52" fill="#393c48" stroke="#565965" stroke-width="3"/>
       <circle r="45" fill="#242631"/>
-      <use href="#blade"/>${petals}
+      <g class="spokes">${petals}</g>
       <circle r="16" fill="#525666" stroke="#9299a8" stroke-width="2"/>
       <circle r="12" fill="#303440"/>
       <path fill="#cfd5df" d="M-8-5Q0-8 8-5L3-3L0 9L-2-3Z"/>

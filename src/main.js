@@ -2,7 +2,9 @@ import './style.css'
 import './people.css'
 import seal from '/seal.svg?raw'
 import { stops } from './world/discover.ts'
+import { rooms, cottage } from './world/house.ts'
 import { world } from './world/stage.ts'
+import { roadTrip } from './drive.js'
 import { cars, setupCars } from './cars.js'
 import {
   icon,
@@ -26,7 +28,10 @@ const menu = $('dialog'),
   clock = $('time'),
   slider = $('#scrub')
 const fromUs = location.hash === '#us'
-if (fromUs) history.replaceState(null, '', location.pathname + location.search)
+if (fromUs) {
+  document.title = '髙 · All of us'
+  history.replaceState(null, '', location.pathname + location.search)
+}
 const badge = $('#home')
 badge.innerHTML = seal
 badge.querySelector('svg').setAttribute('aria-hidden', 'true')
@@ -68,19 +73,11 @@ function button(id, key, name = key) {
   label(el, t(key))
   el.innerHTML = symbol(name)
 }
-function hint(text, signature = false) {
+function hint(text) {
   clearTimeout(hintTimer)
-  $('#message').textContent = text
-  $('#signature').hidden = !signature
-  $('#hint').classList.toggle('signed', signature)
+  $('#hint').textContent = text
   $('#hint').classList.add('on')
-  hintTimer = setTimeout(
-    () => $('#hint').classList.remove('on'),
-    signature ? 4600 : 3600,
-  )
-}
-function showSignature() {
-  hint('', true)
+  hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3600)
 }
 const draw = world($('#sky'), $('#garden'), $('#front'))
 const player = { x: -346, y: 0, facing: 1 }
@@ -105,6 +102,80 @@ $('#door').onclick = () => {
   party.notice(1)
   dirty = true
 }
+// Positions share the world coordinates used by the cottage canvas.
+let sighting = -10,
+  steam = -10,
+  timeJump = null
+const switches = new Map()
+function resetLights() {
+  switches.clear()
+  lightOverride = null
+}
+const houseActions = {
+  tower: [
+    356,
+    -247,
+    122,
+    () => {
+      const { hour, rise, set } = scene
+      const moments = [rise + 0.15, 12, set - 0.45, set + 0.7, 23.9]
+      const next = moments.find((v) => v > hour + 0.1) ?? moments[0] + 24
+      stop()
+      resetLights()
+      if (still) setHour(next)
+      else timeJump = { start: hour, distance: next - hour, progress: 0 }
+    },
+  ],
+  chimney: [
+    305,
+    -533,
+    78,
+    () => {
+      steam = elapsed
+    },
+  ],
+  scope: [
+    566,
+    -467,
+    98,
+    () => {
+      sighting = elapsed
+    },
+  ],
+}
+rooms.forEach(({ x, y }, i) => {
+  houseActions['window' + i] = [
+    cottage + x,
+    y - 87,
+    64,
+    () => {
+      switches.set(i, Number(scene.rooms[i] < 0.5))
+      update()
+    },
+  ]
+})
+const mechanisms = Object.entries(houseActions).map(
+  ([key, [x, y, size, action]]) => {
+    const button = document.createElement('button')
+    button.id = key
+    button.className = 'secret'
+    button.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`
+    button.onclick = () => {
+      $('#hint').classList.remove('on')
+      action()
+      if (still && (key === 'scope' || key === 'chimney'))
+        setTimeout(() => {
+          if (key === 'chimney') steam = -10
+          if (key === 'scope') sighting = -10
+          dirty = true
+        }, 3500)
+      party.notice(1)
+      dirty = true
+    }
+    layer.append(button)
+    return button
+  },
+)
 const active = new Set()
 const secrets = Object.entries(stops).map(([key, { x, y, size }]) => {
   const button = document.createElement('button')
@@ -135,7 +206,21 @@ const secrets = Object.entries(stops).map(([key, { x, y, size }]) => {
 drive.innerHTML = cars
 const modelX = $('.car.x'),
   modelY = $('.car.y')
-setupCars(drive, () => still)
+const trip = roadTrip(
+  stage,
+  setupCars(drive, () => still),
+)
+function startRide(car) {
+  if (trip.active) return
+  move = 0
+  walkTo = null
+  velocity = 0
+  trip.start(car, still)
+  dirty = true
+}
+$('#driveX').onclick = () => startRide(modelX)
+$('#driveY').onclick = () => startRide(modelY)
+$('#park').onclick = () => go(1340)
 modelX.addEventListener('click', () => {
   party.notice(1)
   find('wings')
@@ -157,6 +242,7 @@ $('#mill').onclick = () => {
   find('mill')
 }
 $('#lamp').onclick = () => {
+  switches.clear()
   lightOverride = !(lightOverride ?? scene.night > 0.35)
   update()
   magic('spark', $('#lamp'), still)
@@ -236,10 +322,25 @@ function render() {
   badge.setAttribute('aria-label', '髙 · ' + t('home'))
   label(slider, t('scrub'))
   label($('#quest'), t('quest'))
+  for (const id of ['driveY', 'driveX', 'park']) {
+    $('#' + id).innerHTML =
+      icon(id === 'park' ? 'return' : 'wheel') + '<span>' + t(id) + '</span>'
+  }
   label(modelX, t('wings'))
   label(modelY, t('flash'))
-  for (const key of ['mill', 'lamp', 'door', ...Object.keys(stops)])
-    label($('#' + key), t(key))
+  for (const key of [
+    'mill',
+    'lamp',
+    'door',
+    ...Object.keys(houseActions),
+    ...Object.keys(stops),
+  ])
+    label(
+      $('#' + key),
+      key.startsWith('window')
+        ? t('window') + ' ' + (Number(key.slice(-1)) + 1)
+        : t(key),
+    )
   for (const a of party.actors) label(a.button, t(a.action))
   button(
     'sound',
@@ -264,7 +365,7 @@ function render() {
   weatherUI()
   refreshQuest()
   choices('#places', Object.keys(destinations), null, (key) =>
-    go(destinations[key]),
+    go(key === 'house' ? cottage : destinations[key]),
   )
   if (menu.open) show(!$('#discover').hidden)
 }
@@ -300,6 +401,7 @@ function show(discover) {
   if (!menu.open) menu.showModal()
 }
 function stop() {
+  timeJump = null
   if (playing) {
     playing = false
     button('play', 'play')
@@ -307,11 +409,17 @@ function stop() {
   }
 }
 function go(x) {
+  if (trip.active) {
+    trip.park()
+    player.y = 0
+    player.facing = 1
+  }
   stop()
   menu.close()
   target = x === 0 ? home() : x
   walkTo = null
-  player.x = x === 0 ? homeBird() : x - 150
+  player.x =
+    x === 0 ? homeBird() : x === 1340 ? 1340 - 669 * carScale - 75 : x - 150
   dirty = true
 }
 function homeBird() {
@@ -327,17 +435,7 @@ function step(direction) {
 }
 $('#west').onclick = () => step(-1)
 $('#east').onclick = () => step(1)
-badge.onpointerenter = (event) => {
-  if (event.pointerType === 'mouse') showSignature()
-}
-badge.onfocus = () => {
-  if (badge.matches(':focus-visible')) showSignature()
-}
-badge.onclick = () => {
-  go(0)
-  if (!still) boost = 4
-  showSignature()
-}
+badge.onclick = () => go(0)
 $('#menu').onclick = () => show(false)
 $('#quest').onclick = () => show(true)
 $('#close').onclick = () => menu.close()
@@ -357,6 +455,13 @@ $('#lang').onclick = () => {
   render()
 }
 $('#motion').onclick = () => {
+  if (trip.active) {
+    trip.park()
+    player.y = 0
+    player.facing = 1
+    camera = target = 1340
+  }
+  sighting = steam = -10
   still = !still
   stop()
   render()
@@ -371,6 +476,7 @@ $('#now').onclick = () => {
   menu.close()
   stop()
   today = newYorkNow()
+  resetLights()
   live = true
   selectSeason(today.season)
   selectWeather('auto')
@@ -380,21 +486,25 @@ $('#now').onclick = () => {
 $('#release').onclick = () => {
   menu.close()
   magic('lantern', stage, still)
-  showSignature()
 }
 $('#focus').onclick = () => go(close > 0.5 ? 0 : 1340)
 $('#season').onclick = () => selectSeason((season + 1) % 4)
 $('#weather').onclick = () =>
   selectWeather(skies[(skies.indexOf(mode) + 1) % skies.length])
-$('#next').onclick = () => setHour((Math.floor(scene.hour / 3) * 3 + 3) % 24)
+$('#next').onclick = () => {
+  stop()
+  setHour((Math.floor(scene.hour / 3) * 3 + 3) % 24)
+}
 $('#play').onclick = () => {
   if (playing) {
     stop()
     return
   }
+  timeJump = null
   playing = true
   live = false
   autopos = scene.hour
+  menu.close()
   button('play', 'pause')
   $('#play').setAttribute('aria-pressed', 'true')
 }
@@ -411,7 +521,7 @@ for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
   window.addEventListener(
     type,
     (e) => {
-      if (!$('#play').contains(e.target)) stop()
+      if (!menu.contains(e.target) && !$('#menu').contains(e.target)) stop()
     },
     { passive: true },
   )
@@ -420,11 +530,17 @@ for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
 function compose() {
   const { scale, width: w, baseline } = view
   layer.style.transform = `translate3d(${width / 2 - camera * scale}px,${baseline * scale}px,0) scale(${scale})`
-  const near = Math.abs(camera - 1340) < 475
+  const near = Math.abs(camera - 1340) < 320 && Math.abs(target - 1340) < 320
+  $('#trips').hidden = !trip.active && !near
+  $('#driveY').hidden = $('#driveX').hidden = trip.active
+  $('#park').hidden = !trip.active
+  layer.inert = trip.active
   if (near !== Boolean(close)) {
     close = Number(near)
     button('focus', near ? 'wide' : 'focus', near ? 'return' : 'lens')
   }
+  for (const el of mechanisms)
+    el.inert = Math.abs(houseActions[el.id][0] - camera) > w / 2 + 20
   for (const el of secrets)
     el.inert = Math.abs(stops[el.id].x - camera) > w / 2 + 25
   const away = camera - w / 2 > 60 || camera + w / 2 < -350
@@ -439,7 +555,7 @@ function compose() {
   ]) {
     el.inert = Math.abs(camera - x) > w / 2 + 30
   }
-  drive.hidden = Math.abs(camera - 1340) > w / 2 + 530
+  drive.hidden = !trip.active && Math.abs(camera - 1340) > w / 2 + 530
 }
 function update() {
   if (!view) return
@@ -476,7 +592,24 @@ function update() {
   stage.style.setProperty('--people', 1 - night * 0.18 - weather.cover * 0.05)
   const lights = lightOverride ?? night > 0.35
   $('#lamp').setAttribute('aria-pressed', String(lights))
+  const evening = hour < 6 ? hour + 24 : hour
+  const levels = rooms.map((_, i) => {
+    // The four windows warm up and go dark at slightly different times.
+    const auto =
+      clamp((night - 0.15 - i * 0.12) * 6) *
+      clamp((22.5 + i * 0.36 - evening) * 5)
+    const level =
+      switches.get(i) ?? (lightOverride === null ? auto : Number(lightOverride))
+    $('#window' + i).setAttribute('aria-pressed', level >= 0.5)
+    return level
+  })
   scene = {
+    rooms: levels,
+    garland: switches.size > 0 && levels.every((level) => level >= 0.5),
+    hall:
+      lightOverride === null
+        ? clamp((night - 0.52) * 5) * clamp((22 - evening) * 4)
+        : Number(lightOverride),
     hour,
     season: weather.kind === 'flurry' ? 3 : season,
     weather:
@@ -488,6 +621,8 @@ function update() {
     sun,
     lights,
     phase: hour,
+    rise,
+    set,
   }
   compose()
 }
@@ -513,7 +648,7 @@ function resize() {
   maxScroll = $('main').offsetHeight - height
   air.resize(width, height)
   party.layout(w)
-  carScale = Math.min(0.73, (w * 0.91) / 1338)
+  carScale = Math.min(0.5, (w * 0.74) / 1338)
   for (const [el, dx, lift, depth] of [
     [modelY, -669, 51, 0.87],
     [modelX, -219, 0, 1],
@@ -527,7 +662,7 @@ function resize() {
 }
 let drag
 stage.addEventListener('pointerdown', (e) => {
-  if (e.target !== stage || e.button !== 0) return
+  if (trip.active || e.target !== stage || e.button !== 0) return
   document.activeElement.blur()
   drag = { x: e.clientX, y: e.clientY, start: camera }
   stage.setPointerCapture(e.pointerId)
@@ -562,6 +697,10 @@ stage.addEventListener('pointerup', (e) => {
   drag = null
 })
 window.addEventListener('keydown', (e) => {
+  if (trip.active) {
+    if (e.key === 'Escape' && !menu.open) go(1340)
+    return
+  }
   if (menu.open || e.target === slider || e.metaKey || e.altKey || e.ctrlKey)
     return
   const key = e.key.toLowerCase()
@@ -576,6 +715,7 @@ window.addEventListener('keydown', (e) => {
   } else if (key === 'e' && !e.repeat) {
     const candidates = [
       ...secrets,
+      ...mechanisms,
       modelX,
       modelY,
       $('#lamp'),
@@ -605,12 +745,26 @@ window.addEventListener('blur', () => {
 })
 function loop(time) {
   requestAnimationFrame(loop)
-  if (document.hidden || menu.open || time - lastFrame < 15) return
+  if (document.hidden || time - lastFrame < 15) return
   const dt = clamp((time - lastFrame) / 1000, 0, 0.08)
   lastFrame = time
+  if (timeJump) {
+    const jump = timeJump
+    jump.progress = clamp(jump.progress + dt / 1.65)
+    setHour(jump.start + jump.distance * ease(jump.progress))
+    if (jump.progress === 1) timeJump = null
+  }
   if (playing) {
     autopos = (autopos + dt * 0.25) % 24
     setHour(autopos)
+  }
+  if (trip.active && !menu.open) {
+    camera = target = 1340 + trip.step(dt, carScale)
+    const flight = ease(trip.flight)
+    player.x = camera - (669 * carScale + 75) * (1 - flight) - 238 * flight
+    player.y = 240 * flight
+    player.facing = trip.active ? -1 : 1
+    dirty = true
   }
   if (move || walkTo !== null) {
     const dx = move
@@ -623,7 +777,7 @@ function loop(time) {
       target = player.x
     dirty = true
   }
-  if (velocity > 0 || player.y > 0) {
+  if (!trip.active && (velocity > 0 || player.y > 0)) {
     velocity -= dt * 1100
     player.y = clamp(player.y + velocity * dt, 0, view.baseline - 126)
     dirty = true
@@ -651,11 +805,21 @@ function loop(time) {
   const open = Number($('#door').getAttribute('aria-pressed') === 'true')
   door = still ? open : door + clamp(open - door, -dt * 2.8, dt * 2.8)
   draw(
-    { ...view, ...scene, time: elapsed, wind, camera, spin, door },
+    {
+      ...view,
+      ...scene,
+      time: elapsed,
+      wind,
+      camera,
+      spin,
+      door,
+      watch: elapsed - sighting + (still ? 2 : 0),
+      puff: elapsed - steam + (still ? 1.6 : 0),
+    },
     player,
     active,
   )
-  if (!$('#cast').hidden) party.tick(delta, scene)
+  if (!$('#cast').hidden) party.tick(delta, { ...scene, passing: trip.active })
   air.draw(delta, scene)
   dirty = false
 }
@@ -663,6 +827,7 @@ window.addEventListener(
   'scroll',
   () => {
     if (live && scrollY === 0) return
+    stop()
     if (live) clockOffset = today.hour
     live = false
     update()
@@ -693,5 +858,4 @@ syncWeather((data, source) => {
   if (mode === 'auto') selectWeather(mode)
 })
 requestAnimationFrame(loop)
-if (fromUs) showSignature()
-else if (width > 320 && collected.size === 0) hint(t('welcome'))
+if (width > 320 && collected.size === 0) hint(t('welcome'))

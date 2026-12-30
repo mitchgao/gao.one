@@ -101,7 +101,7 @@ function fence(b: Brush, x: number, w: number, snow: boolean) {
     )
     if (snow) b.rect(x, y - 3, w, 6, '#fff9ee')
   }
-  for (let i = x; i < x + w; i += 96)
+  for (let i = x + 48; i < x + w; i += 96)
     b.at(
       i,
       -78,

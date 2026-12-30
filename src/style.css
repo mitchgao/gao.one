@@ -1,6 +1,5 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource/eb-garamond/latin-400.css';
-@import '@fontsource/eb-garamond/latin-400-italic.css';
 
 @font-face {
   font-family: 'WenKai';
@@ -320,9 +319,9 @@ i,
   fill: #ffdc66;
 }
 #dial {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
+  margin: 1em 0;
+  width: 100%;
+  color: var(--paper);
   gap: 0.6em;
   padding: 0.32em 0.45em;
   background: #132e3cdb;
@@ -347,7 +346,9 @@ i,
   padding: 0 0.36em;
 }
 input[type='range'] {
-  width: clamp(175px, 21vw, 660px);
+  flex: 1;
+  min-width: 0;
+  width: 0;
   height: 2.4em;
   appearance: none;
   background: none;
@@ -397,60 +398,6 @@ input[type='range']::-moz-range-thumb {
 }
 #hint.on {
   opacity: 1;
-}
-#hint.signed {
-  background: linear-gradient(165deg, #23545af7, #102f3ff7);
-  border: 1px solid #ffe391;
-  border-radius: 1.25em;
-  box-shadow:
-    inset 0 0 0 3px #163438,
-    inset 0 0 0 4px #edbb6359,
-    0 6px 22px #122b4259;
-  padding: 0.9em 1.5em 0.77em;
-}
-#signature {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  text-align: center;
-  position: relative;
-  row-gap: 0.24em;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-#signature span {
-  font-size: 0.92em;
-  color: #fff5d8;
-}
-#signature::before {
-  content: '';
-  position: absolute;
-  top: 0.4em;
-  left: 50%;
-  translate: -50% 0;
-  rotate: 45deg;
-  width: 0.46em;
-  height: 0.46em;
-  background: #ffdb81;
-  box-shadow: 0 0 0.7em #ffbd50;
-}
-#signature em {
-  grid-column: 1 / -1;
-  font: italic 400 2.18em/1.1 var(--serif);
-  letter-spacing: normal;
-}
-#signature b,
-#signature strong {
-  color: #ffda82;
-  font-weight: inherit;
-}
-#hint.signed.on #signature {
-  animation: unfold 0.46s ease-out;
-}
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: translateY(-0.32em);
-  }
 }
 dialog {
   width: min(94vw, 33em);
@@ -608,10 +555,6 @@ dialog .row,
     padding: 0 0.72em;
     gap: 0.38em;
   }
-  input[type='range'] {
-    width: 19vw;
-    min-width: 48px;
-  }
   #quest {
     padding: 0 0.68em;
     gap: 0.36em;
@@ -624,19 +567,6 @@ dialog .row,
   }
 }
 @media (max-width: 530px) {
-  #dial {
-    left: auto;
-    right: 0;
-    translate: none;
-  }
-  #focus {
-    position: fixed;
-    right: var(--pad);
-    top: calc(max(16px, env(safe-area-inset-top)) + 55px);
-  }
-  input[type='range'] {
-    width: 31vw;
-  }
   #hint {
     top: calc(max(16px, env(safe-area-inset-top)) + 115px);
   }
@@ -653,9 +583,6 @@ dialog .row,
   }
   #weather {
     width: var(--size);
-  }
-  input[type='range'] {
-    width: 22vw;
   }
 }
 @media (max-height: 540px) {
@@ -681,22 +608,16 @@ dialog .row,
   #home {
     width: 35px;
   }
-  #focus {
-    top: 48px;
-  }
-  #quest span,
-  #dial #next {
+  #quest span {
     display: none;
   }
   #dial {
     gap: 0;
+    font-size: 0.82em;
   }
   #hint {
     font-size: 10px;
     top: 32%;
-  }
-  input[type='range'] {
-    width: 29vw;
   }
   dialog {
     font-size: 12px;
@@ -791,4 +712,80 @@ html.still *::after {
 }
 #hint {
   width: max-content;
+}
+
+#trips {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+#trips button {
+  white-space: nowrap;
+  padding: 0 0.92em;
+  gap: 0.46em;
+}
+#trips svg {
+  color: #ffda82;
+}
+#tunnel {
+  background: radial-gradient(ellipse at 48% 80%, #142d38, #04111e);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.touring #cast {
+  translate: 0 -86px;
+}
+.touring #driveway {
+  filter: none;
+}
+.driving .led {
+  fill: white;
+  filter: drop-shadow(0 0 7px #b4f2ff);
+}
+.driving #xLights {
+  opacity: 0.94 !important;
+}
+.driving.y::after {
+  opacity: 0.82;
+}
+#driveway .driving::before {
+  pointer-events: none;
+  top: 40%;
+  left: -56%;
+  width: 88%;
+  height: 56%;
+  background: linear-gradient(95deg, transparent, #fffacb55);
+  clip-path: polygon(0 70%, 92% 22%, 96% 29%, 20% 98%, 0 99%);
+}
+@media (max-width: 465px) {
+  #trips {
+    font-size: 0.93em;
+    gap: 0.3em;
+  }
+  #trips button {
+    padding: 0 0.7em;
+  }
+  #trips:not([hidden]) ~ #focus {
+    position: fixed;
+    right: var(--pad);
+    top: calc(env(safe-area-inset-top) + 75px);
+  }
+}
+@media (max-width: 320px) {
+  #trips {
+    left: auto;
+    right: 0;
+    translate: 0 0;
+  }
+  #trips button {
+    padding: 0 0.62em;
+  }
+  #trips:not([hidden]) ~ #focus {
+    top: 48px;
+  }
+  #trips svg {
+    display: none;
+  }
 }

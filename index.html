@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#15394b" />
-    <title>髙 · All of us, as one.</title>
+    <title>髙 · As one</title>
     <meta
       name="description"
       content="An illustrated world by the water. Scroll through a day, change the seasons and discover little surprises."
@@ -28,11 +28,12 @@
           <div id="driveway"></div>
         </div>
         <canvas id="air" aria-hidden="true"></canvas>
+        <div id="tunnel"></div>
         <div id="shade"></div>
         <button id="west" class="round"></button
         ><button id="east" class="round"></button>
         <header>
-          <button id="home" aria-describedby="signature"></button>
+          <button id="home"></button>
           <div class="row">
             <button id="season" class="capsule"><i></i><span></span></button>
             <button id="weather" class="round"></button>
@@ -44,29 +45,14 @@
           <button id="quest" class="capsule" aria-haspopup="dialog">
             <i></i><span></span>
           </button>
-          <div id="dial">
-            <button id="play" aria-pressed="false"></button>
-            <time>08:00</time>
-            <input
-              id="scrub"
-              type="range"
-              min="0"
-              max="1439"
-              step="1"
-              value="0"
-            />
-            <button id="next"></button>
+          <div id="trips" class="row" hidden>
+            <button class="capsule" id="driveY"></button>
+            <button class="capsule" id="driveX"></button>
+            <button class="capsule" id="park" hidden></button>
           </div>
           <button id="focus" class="round"></button>
         </footer>
-        <div id="hint" aria-live="polite">
-          <span id="message"></span>
-          <div id="signature" lang="en" hidden>
-            <span>gao.<b>us</b></span>
-            <span>gao.<b>one</b></span>
-            <em>All of <strong>us</strong>, as <strong>one</strong>.</em>
-          </div>
-        </div>
+        <div id="hint" aria-live="polite"></div>
       </div>
     </main>
     <dialog aria-labelledby="panel-title">
@@ -74,6 +60,19 @@
       <h1 id="panel-title"></h1>
       <div id="settings">
         <p id="report"></p>
+        <div id="dial">
+          <button id="play" aria-pressed="false"></button>
+          <time>08:00</time>
+          <input
+            id="scrub"
+            type="range"
+            min="0"
+            max="1439"
+            step="1"
+            value="0"
+          />
+          <button id="next"></button>
+        </div>
         <p id="controls"></p>
         <div class="options" id="seasons"></div>
         <div class="options" id="skies"></div>

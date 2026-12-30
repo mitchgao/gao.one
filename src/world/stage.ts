@@ -2,6 +2,7 @@ import { Brush, Frame, surface, mod, clamp } from './brush'
 import { cottage, drawHouse, mechanisms } from './house'
 import { ferry, tree, ground, wildflowers, cluster, lampPost } from './garden'
 import { discoveries, sailboats } from './discover'
+import { constellation } from './wishes'
 import { sky } from './sky'
 
 function bird(b: Brush, t: number, facing: number) {
@@ -112,6 +113,7 @@ export function world(
       c.lineCap = 'round'
       c.translate(w / 2, y)
     }
+    constellation(a, f)
     const plane = mod(t * 42 + 215 - x * 0.11, w + 560) - w / 2 - 150
     b.at(
       plane,

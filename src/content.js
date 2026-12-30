@@ -18,6 +18,8 @@ const paths = {
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
   history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
+  wheel:
+    'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 11Q12 7 22 11M12 22V14M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   menu: 'M3 9h18M3 15h18',
   plane: 'M2 10l20-8-8 20-3-9zM11 13 22 2',
   return: 'M4 10a8 8 0 1 1 2 8M4 4v6h6',
@@ -31,9 +33,16 @@ export const icon = (name) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 
 export const words = {
+  window: ['Window light', '窗灯'],
+  driveX: ['Drive X', '开 X'],
+  driveY: ['Drive Y', '开 Y'],
+  park: ['Park', '回车位'],
+  tower: ['Advance the clock', '拨动时钟'],
+  scope: ['Look for shooting stars', '看流星'],
+  chimney: ['Send smoke rings into the sky', '吹烟圈'],
   controls: [
-    'Drag sideways to explore. Tap the sky to fly. Use A or D to move, Space to jump and E to interact.',
-    '左右拖动画面，轻点天空让小鸟起飞。键盘 A、D 移动，空格跳跃，E 与身旁的物件互动。',
+    'Drag sideways to explore. Tap the sky to fly. Use A or D to move, Space to jump and E to interact. Try the house clock, windows, chimney and telescope.',
+    '左右拖动画面，轻点天空让小鸟起飞。键盘 A、D 移动，空格跳跃，E 与身旁的物件互动。试试点钟面、窗户、烟囱和望远镜。',
   ],
   bell: ['Ring the harbor bell', '敲响码头的钟'],
   balloon: ['Launch the balloon', '放飞气球'],
@@ -77,7 +86,7 @@ export const words = {
   rain: ['Rain', '雨'],
   flurry: ['Snow', '雪'],
   meadow: ['Meadow', '山野'],
-  house: ['Windmill', '风车'],
+  house: ['House', '小屋'],
   drive: ['Courtyard', '庭院'],
   stars: ['Starry night', '星夜'],
   quest: ['Little lights', '拾星光'],
