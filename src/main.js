@@ -274,16 +274,27 @@ function update() {
     'scale(' + (1.12 - 0.09 * close) + ') translateX(' + (0.5 - pan) * 2 + '%)'
   for (const prop of props) prop.style.opacity = 1 - close
   const blend = (a, b) => a + (b - a) * close
-  const size = narrow
-    ? Math.min(width * 0.81, height * 0.61)
-    : Math.min(width * 0.455, height * 0.88)
-  const focus = narrow ? width * 0.5 : width * 0.7
-  const gap = focus + size * 0.63
-  const road = height * (narrow ? 0.81 : 0.838)
-  function placeCar(button, left, top, fraction, center, scale, ratio) {
-    const large = size * scale
+  // Keep both cars in frame. The Juniper sits a little nearer the viewer.
+  const unitWidth = narrow
+    ? Math.min(width * 0.72, height * 0.395)
+    : Math.min(width * 0.38, height * 0.76)
+  const xWidth = unitWidth * (1 - 0.15 * pan)
+  const yWidth = unitWidth * (0.8 + 0.16 * pan)
+  const pairWidth = xWidth + yWidth - unitWidth * (0.08 - 0.028 * pan)
+  const offset = Math.min(width * 0.215, unitWidth * 0.39)
+  const xLeft = narrow
+    ? (width - xWidth - offset) / 2
+    : width * 0.65 - pairWidth / 2
+  const yLeft = narrow
+    ? (width - yWidth + offset) / 2
+    : xLeft + pairWidth - yWidth
+  const yRoad = height * (narrow ? 0.84 : 0.85)
+  const xRoad = yRoad - unitWidth * (narrow ? 0.355 + 0.057 * pan : 0.105)
+  function placeCar(button, left, top, fraction, targetLeft, road, large) {
+    const box = button.querySelector('svg').viewBox.baseVal
+    const ratio = box.height / box.width
     const carWidth = blend(w * fraction, large)
-    const px = blend(w * left, center - large / 2 - x)
+    const px = blend(w * left, targetLeft - x)
     const py = blend(h * top, road - large * ratio - y)
     Object.assign(button.style, {
       left: px + 'px',
@@ -296,16 +307,8 @@ function update() {
       Math.min(py + y + carWidth * ratio, height) - Math.max(py + y, 0)
     button.inert = visibleWidth < 24 || visibleHeight < 18
   }
-  placeCar(modelX, 0.745, 0.607, 0.128, focus - gap * pan, 1, 0.49)
-  placeCar(
-    modelY,
-    0.876,
-    0.627,
-    0.116,
-    focus + gap * (1 - pan),
-    0.96,
-    287 / 614,
-  )
+  placeCar(modelX, 0.748, 0.61, 0.132, xLeft, xRoad, xWidth)
+  placeCar(modelY, 0.872, 0.631, 0.118, yLeft, yRoad, yWidth)
   $('#shade').style.setProperty(
     '--side',
     0.88 * ease(clamp(Math.min(p, 6 - p))),

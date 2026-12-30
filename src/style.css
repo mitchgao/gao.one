@@ -797,7 +797,7 @@ body:has(dialog[open]) {
 }
 #stage:has(#garage:not([inert])) #shade {
   background:
-    linear-gradient(90deg, #10263be8, #10263b88 30%, transparent 65%),
+    linear-gradient(90deg, #10263be8, #10263b88 27%, transparent 47%),
     linear-gradient(#13293454, transparent 18%, transparent 78%, #14262595);
 }
 @media (max-aspect-ratio: 1/1) {
@@ -1173,5 +1173,17 @@ body:has(dialog[open]) {
   }
   #garage {
     top: 25%;
+  }
+}
+
+@media (aspect-ratio > 1/1) {
+  #garage {
+    left: 5%;
+    width: 27%;
+  }
+  #garage h2,
+  [lang='zh'] #garage h2 {
+    font-size: min(5.15vw, 9vh);
+    text-wrap: balance;
   }
 }

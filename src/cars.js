@@ -1,68 +1,75 @@
 import modelX from './model-x.svg?raw'
 import juniper from './juniper.svg?raw'
 
-// The outer panel is drawn in its own coordinate system with the hinge at
-// (0,0). Render the painted skin and the dark interior on opposite sides.
-const wing = `
-  <path class="hinge" fill="#1b2330" stroke="#121823" stroke-width="5"/>
-  <path class="rail" fill="none" stroke="#b3b8c1" stroke-width="5"/>
-  <g class="panel">
-    <path d="M0 0Q64 13 145 110L134 172Q98 209 91 289L15 319L11 147Z"
-      fill="url(#side)" stroke="#515968" stroke-width="3"/>
-    <path d="M4 5Q74 30 140 113L15 143Z" fill="url(#glass)" stroke="#1a212d" stroke-width="5"/>
-    <path d="M15 25L70 70L25 125Z" fill="#7f99ac" opacity=".5"/>
-    <path d="M14 154L137 130L129 147Z" fill="#f5f3ea"/>
-    <path d="M18 310L92 280L103 241Z" fill="#e3d5c3"/>
-    <path d="M71 171L107 166" stroke="#323c4b" stroke-width="8"/>
-    <g class="liner">
-      <path d="M6 4Q78 31 144 108L133 176Q99 245 93 290L17 320Q-8 261 0 152Z" fill="#262837" stroke="#111722" stroke-width="5"/>
-      <path d="M15 18L32 132L116 109Q74 47 15 18Z" fill="#3e4757"/>
-      <path d="M29 165L122 149L87 263L39 286Z" fill="#151924"/>
-      <path d="M4 5Q-11 119 14 312" stroke="#090e19" fill="none" stroke-width="15"/>
-      <path d="M3 6Q-10 120 12 306" stroke="#c3d1dd" fill="none" stroke-width="4"/>
-      <path d="M15 64Q28 166 43 294L24 309Q8 174 15 64" fill="#10141c"/>
-      <path d="M111 120L121 161L89 267" fill="none" stroke="#5c6272" stroke-width="4"/>
-      <path d="M9 58L15 105" stroke="#fff0c9" stroke-width="5"/>
-      <path d="M30 181L81 171" stroke="#999eab" stroke-width="6"/>
-    </g>
-  </g>`
-
 export const cars = `
   <button class="car x" type="button" aria-pressed="false">${modelX}</button>
   <button class="car y" type="button">${juniper}</button>`
 
-// The body and tyres never move. Project two linked panels on each side
-// of the roof, keeping the long panel attached to the end of the short one.
+// A short roof panel lifts the upper pivot. The long edge follows it
+// outwards while the other axis stays aligned with the length of the car.
 function hinge(group, side) {
-  group.innerHTML = wing
-  const roof = group.querySelector('.hinge')
-  const rail = group.querySelector('.rail')
-  const panel = group.querySelector('.panel')
-  const liner = group.querySelector('.liner')
-  const base = side > 0 ? 670 : 610
+  const near = side === 1
+  const door = group.ownerSVGElement.querySelector('#outerDoor').cloneNode(true)
+  door.removeAttribute('id')
+  const part = (color, width) => {
+    const path = document.createElementNS(group.namespaceURI, 'path')
+    path.setAttribute('fill', color)
+    path.setAttribute('stroke', '#161d29')
+    path.setAttribute('stroke-width', width)
+    group.append(path)
+    return path
+  }
+  const roof = part('#242c3a', 5)
+  const glass = part('url(#xGlass)', 4)
+  group.append(door)
+  const panel = door.querySelector('.panel')
+  const liner = door.querySelector('.liner')
+  const edge = door.querySelector('.edge')
+  const trim = door.querySelector('.trim')
+  const pivot = door.querySelector('.pivot')
+  const base = near ? 729 : 655
+  const depth = near ? 93 : 77
   return (open) => {
-    const angle = (open * Math.PI) / 2
-    const rise = Math.sin(angle)
-    const x = base + side * (75 - 39 * rise)
-    const y = 46 - 172 * rise
-    const depth = 40 + rise * 35
+    group.style.visibility = open ? 'visible' : 'hidden'
+    const lift = Math.sin((open * Math.PI) / 2)
+    const x = base + side * (93 - 73 * lift)
+    const y = 177 - (near ? 136 : 111) * lift
+    const span = depth * (1 + lift * 0.18)
+    const slope = near ? 18 : 9
     roof.setAttribute(
       'd',
-      `M${base} 24 L${x} ${y} l${side * depth} 14 L${base + side * 39} 34 Z`,
+      `M${base} 177L${x} ${y}l${span} ${slope}L${base + depth} 184Z`,
     )
-    rail.setAttribute(
+    glass.setAttribute(
       'd',
-      `M${base + side * 4} 22 L${x} ${y} l${side * depth} 14`,
+      `M${base + 13} 162L${x + 14} ${y + 19}l${span - 30} ${slope}L${base + depth - 14} 169Z`,
     )
-    const swing = Math.pow(open, 1.3) * 1.43
-    const cos = Math.cos(swing),
-      sin = Math.sin(swing)
-    const s = 1 - 0.46 * rise
-    panel.setAttribute(
-      'transform',
-      `matrix(${side * s * cos} ${-s * sin} ${side * sin} ${cos} ${x} ${y})`,
+    // The roof link is edge-on at rest.
+    roof.style.opacity = glass.style.opacity = Math.min(1, lift * 4)
+    const swing = (open ** 1.5 * Math.PI) / 2
+    const reach = Math.sin(swing)
+    const a = near ? 1 - 0.17 * reach : 0.65
+    const b = (near ? 0.16 : 0.11) * reach
+    const c = side * reach * (near ? 0.91 : 0.72)
+    const d = Math.cos(swing) - 0.018 * reach
+    panel.setAttribute('transform', `matrix(${a} ${b} ${c} ${d} ${x} ${y})`)
+    liner.style.opacity = Math.min(1, 1.7 * open)
+    // Paint the thickness of the curved edge even when the panel is edge-on.
+    const tipX = 287 * c + 13 * a
+    const tipY = 287 * d + 13 * b
+    const rim = `M${x} ${y}q${tipX * 0.45} ${tipY * 0.5 - 49 * reach} ${tipX} ${tipY}`
+    edge.setAttribute(
+      'd',
+      `${rim}l${side * 6 * reach} ${7 * reach}q${-tipX * 0.36} ${-tipY * 0.5 + 23 * reach} ${-tipX - side * 6 * reach} ${-tipY + 8 * reach}Z`,
     )
-    liner.style.opacity = Math.min(1, open * 2.2)
+    trim.setAttribute('d', rim)
+    trim.setAttribute('transform', `translate(0 ${4 * reach})`)
+    pivot.setAttribute('cx', x)
+    pivot.setAttribute('cy', y + 6)
+    edge.style.opacity =
+      trim.style.opacity =
+      pivot.style.opacity =
+        Math.min(1, 2 * reach)
   }
 }
 

@@ -17,8 +17,13 @@
       <use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
       <circle r="11" fill="#4d515c"/><circle r="6" fill="#9b9fa7"/>
     </g>
+    <radialGradient id="yShadow">
+      <stop stop-color="#141228" stop-opacity=".94"/><stop offset=".65" stop-color="#241f37" stop-opacity=".78"/><stop offset="1" stop-color="#31223b" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <path d="M230 380Q236 407 520 413L830 367Q838 353 802 351Z" fill="#352e3d" opacity=".6"/>
+  <ellipse cx="535" cy="383" rx="336" ry="46" fill="url(#yShadow)" transform="rotate(-3 535 383)"/>
+  <ellipse cx="531" cy="414" rx="100" ry="14" fill="url(#yShadow)"/>
+  <ellipse cx="772" cy="378" rx="69" ry="10" fill="url(#yShadow)"/>
   <path d="M249 347L812 311L787 366L563 398L270 382Z" fill="#171e2a"/>
   <path d="M241 354Q260 417 327 407Q358 405 356 366ZM460 345Q456 424 543 417L573 300L591 248L510 245ZM708 323Q714 392 782 379L812 248L755 243Z" fill="#21202b"/>
   <path fill="#1d202c" d="M470 372L472 277L520 231L592 232L620 294L613 363ZM738 344L738 267L786 229L816 241L824 322Z"/>
