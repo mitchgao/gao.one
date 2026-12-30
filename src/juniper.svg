@@ -1,0 +1,53 @@
+<svg class="car y" viewBox="225 138 614 287" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="quicksilver" x2=".22" y2="1">
+      <stop stop-color="#fcf4d9"/><stop offset=".29" stop-color="#b2c1d5"/>
+      <stop offset=".46" stop-color="#d7e3eb"/><stop offset=".51" stop-color="#edf5ff"/>
+      <stop offset=".59" stop-color="#929baa"/><stop offset=".72" stop-color="#747986"/>
+      <stop offset=".89" stop-color="#beb7a6"/><stop offset="1" stop-color="#726f77"/>
+    </linearGradient>
+    <linearGradient id="windshield" x2=".6" y2="1">
+      <stop stop-color="#222d40"/><stop offset=".46" stop-color="#536c88"/><stop offset="1" stop-color="#17263b"/>
+    </linearGradient>
+    <g id="aero">
+      <circle r="74" fill="#1c1f28"/><circle r="66" fill="#32303a" stroke="#494650" stroke-width="3"/>
+      <circle r="56" fill="#222632" stroke="#707582" stroke-width="3"/>
+      <path id="blade" d="M-6-10L-24-48Q-2-57 21-48L10-14L3-7Z" fill="#9396a2" stroke="#cdd2db" stroke-width="2"/>
+      <use href="#blade" transform="rotate(72)"/><use href="#blade" transform="rotate(144)"/>
+      <use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
+      <circle r="11" fill="#4d515c"/><circle r="6" fill="#9b9fa7"/>
+    </g>
+  </defs>
+  <path d="M230 380Q236 407 520 413L830 367Q838 353 802 351Z" fill="#352e3d" opacity=".6"/>
+  <path d="M249 347L812 311L787 366L563 398L270 382Z" fill="#171e2a"/>
+  <path d="M241 354Q260 417 327 407Q358 405 356 366ZM458 345Q456 424 543 417L549 331ZM708 323Q714 392 782 379L790 335Z" fill="#21202b"/>
+  <use href="#aero" transform="translate(548 345) scale(.70 1)"/>
+  <use href="#aero" transform="translate(786 320) scale(.52 .82)"/>
+  <path fill="url(#quicksilver)" stroke="#343446" stroke-width="3" d="M234 363L235 337L239 308L248 274Q266 244 351 221Q409 157 478 150Q548 139 630 144Q710 148 796 228L811 234L820 263Q836 303 822 343Q824 254 784 255Q750 253 743 351L609 389Q607 253 546 257Q482 261 479 394L249 379Z"/>
+  <path d="M243 367L476 380Q485 249 549 251Q605 249 612 371L737 340Q743 250 784 248Q830 248 824 337L819 353Q825 258 784 261Q753 266 747 353L604 392Q604 265 547 265Q491 267 484 396L263 382Z" fill="#353645"/>
+  <path d="M246 278Q253 247 353 222L590 227L425 282Z" fill="#adbacc"/>
+  <path d="M265 267Q314 234 363 226L501 228L448 253L416 278Z" fill="#cdd6e1"/>
+  <path d="M278 272L356 229L324 255ZM424 277L509 233L586 231L507 240Z" fill="#eff8ff"/>
+  <path d="M352 223Q430 143 504 150L620 147Q651 147 678 157L595 231Z" fill="#151e2d"/>
+  <path d="M367 219Q438 149 508 153L610 152Q560 164 523 225Z" fill="url(#windshield)"/>
+  <path d="M381 218L445 172L415 204L402 220M434 220L484 161L516 156L462 223M477 219L520 160L493 222Z" fill="#abc9dd" opacity=".4"/>
+  <path d="M527 226Q612 88 779 222L768 238L603 232Z" fill="#d4e1ed"/>
+  <path d="M596 228Q638 99 778 221Q777 230 759 233Z" fill="url(#windshield)" stroke="#1d2535" stroke-width="6"/>
+  <path d="M614 220Q636 158 675 178L643 226ZM703 193L717 200L702 225Z" fill="#bacee2" opacity=".42"/>
+  <path d="M689 173L696 230" stroke="#182230" stroke-width="14"/>
+  <path d="M611 233L620 266L615 333M694 233L702 265L703 347M768 236L768 256L748 278" stroke="#515766" stroke-width="2" fill="none"/>
+  <path d="M683 264L654 265M755 258L736 259" stroke="#343845" stroke-width="5"/>
+  <path d="M601 227L606 209Q617 196 649 207Q658 216 658 229L621 233L627 242L610 237Z" stroke="#2b3140" fill="#c7d1dd" stroke-width="3"/>
+  <path d="M620 351L731 305L725 326Z" fill="#ddd3bc"/>
+  <path d="M243 287L425 290L480 286L458 318L247 307Z" fill="#77899d"/>
+  <path d="M244 275L265 279L424 282L519 269L508 282L430 289L255 285Z" fill="#202b3a"/>
+  <path class="led" d="M249 278L266 281L424 284L514 272L507 278L425 286L264 283Z" fill="#ecf9ff" stroke="white" stroke-width="2"/>
+  <path d="M444 305L512 301L505 317L464 315Z" fill="#1f2b3b"/>
+  <path class="led" d="M469 310L502 306L497 312Z" fill="#dae4fa"/>
+  <path d="M459 311L468 309" stroke="#f6af57" stroke-width="3"/>
+  <path d="M505 317L495 357L450 359L490 353Z" fill="#445269"/>
+  <path d="M242 329L410 335L481 322L417 341L243 336Z" fill="#eef6ff"/>
+  <path d="M238 352L259 340L410 345L441 372L245 364Z" fill="#1c2330"/>
+  <path d="M260 350L410 354M266 356L421 361" stroke="#454552" stroke-width="2"/>
+  <path d="M803 234L819 259L803 253Z" fill="#aa3527"/>
+</svg>

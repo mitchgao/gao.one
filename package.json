@@ -1,0 +1,17 @@
+{
+  "name": "gao-one",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource/eb-garamond": "^6.0.1"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}
