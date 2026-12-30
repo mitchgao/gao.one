@@ -2,150 +2,74 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#337eca" />
-    <title>髙 · Gao.one — All of us. As one.</title>
-    <meta
-      name="description"
-      content="An illustrated family story from China to the banks of the Hudson."
-    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#15394b" />
+    <title>髙 · A Day by the River</title>
+    <meta name="description" content="An illustrated world by the water. Scroll through a day, change the seasons and discover little surprises." />
     <link rel="canonical" href="https://gao.one/" />
     <link rel="icon" href="/seal.svg" />
-    <link
-      rel="preload"
-      as="image"
-      href="/hd/home-3840.webp"
-      imagesrcset="/hd/home-3840.webp 3840w, /hd/home-5760.webp 5760w"
-      imagesizes="max(150vw, 240vh)"
-    />
   </head>
   <body>
     <main>
       <div id="stage">
-        <div id="landscape" aria-hidden="true">
-          <img
-            id="base"
-            src="/hd/home-3840.webp"
-            srcset="/hd/home-3840.webp 3840w, /hd/home-5760.webp 5760w"
-            sizes="max(150vw, 240vh)"
-            alt=""
-            fetchpriority="high"
-          />
-          <div id="paintings"></div>
+        <div id="landscape">
+          <img id="base" alt="" fetchpriority="high"/>
+          <img id="night" alt="" src="/hd/night-3840.webp" fetchpriority="low"/>
+          <div id="winter-ground"></div>
+          <div id="tint"></div>
+          <div id="orb"></div>
+          <div id="sky"></div>
+          <div id="river"></div>
+          <div id="cottage"></div>
+          <div id="cast"></div>
         </div>
-        <img
-          id="courtyard"
-          alt=""
-          src="/hd/drive-3840.webp"
-          fetchpriority="low"
-        />
+        <img id="courtyard" alt="" fetchpriority="low"/>
         <div id="driveway"></div>
         <canvas aria-hidden="true"></canvas>
         <div id="shade"></div>
-        <section id="opening">
-          <h1>All of us. <em>As one.</em></h1>
-          <p lang="zh">此心安处是吾乡</p>
-        </section>
-        <section class="chapter" id="journey" inert>
-          <div class="kicker" data-word="river"></div>
-          <h2 data-word="crossing"></h2>
-          <p data-word="across"></p>
-          <button class="pill" id="fly">
-            <i data-icon="plane"></i><span data-word="fly"></span>
-          </button>
-        </section>
-        <section class="chapter" id="family" inert>
-          <div class="kicker" data-word="family"></div>
-          <h2 data-word="four"></h2>
-          <p data-word="hands"></p>
-          <button class="pill" id="jump">
-            <i data-icon="history"></i><span data-word="time"></span>
-          </button>
-        </section>
-        <section class="chapter" id="castle" inert>
-          <div class="kicker" data-word="castle"></div>
-          <h2 data-word="lanterns"></h2>
-          <p data-word="welcome"></p>
-          <button class="pill" id="magic" aria-pressed="false">
-            <i data-icon="moon"></i><span data-word="light"></span>
-          </button>
-        </section>
-        <section class="chapter" id="garage" inert>
-          <div class="kicker" data-word="garage"></div>
-          <h2 id="car-title"></h2>
-          <p id="car-info"></p>
-          <div class="row">
-            <button id="other-car" class="pill"></button>
-            <button id="lights" class="round"><i data-icon="bulb"></i></button>
-          </div>
-        </section>
-        <section class="chapter" id="years" inert>
-          <div class="kicker" data-word="time"></div>
-          <h2 id="moment" aria-live="polite"></h2>
-          <div class="row">
-            <button class="round" id="previous">
-              <i data-icon="left"></i>
-            </button>
-            <div id="stops"></div>
-            <button class="round" id="next"><i data-icon="right"></i></button>
-          </div>
-          <button id="today" data-word="today"></button>
-        </section>
-        <section id="ending" inert>
-          <h2 data-word="one"></h2>
-          <p data-word="story"></p>
-          <button class="pill" id="back">
-            <i data-icon="return"></i><span data-word="return"></span>
-          </button>
-        </section>
         <header>
-          <a class="brand" href="#home" aria-label="髙 · gao.one"
-            ><img src="/seal.svg" alt="髙" /><img
-              src="/wordmark.svg"
-              alt="gao.one"
-              class="wordmark"
-          /></a>
+          <button id="home"><img src="/seal.svg" alt="髙"/></button>
           <div class="row">
-            <button class="round" id="sound" aria-pressed="false">
-              <i data-icon="mute"></i>
-            </button>
-            <button class="round" id="lang">中</button>
-            <button class="round" id="menu" aria-haspopup="dialog">
-              <i data-icon="menu"></i>
-            </button>
+            <button id="season" class="capsule"><i></i><span></span></button>
+            <button id="weather" class="round"></button>
+            <button id="sound" class="round" aria-pressed="false"></button>
+            <button id="menu" class="round" aria-haspopup="dialog"></button>
           </div>
         </header>
-        <nav id="dots"></nav>
         <footer>
-          <div id="clock">
-            <i data-icon="sun"></i>
-            <div><span data-word="place"></span><time></time></div>
+          <button id="quest" class="capsule" aria-haspopup="dialog"><i></i><span></span></button>
+          <div id="dial">
+            <button id="play" aria-pressed="false"></button>
+            <time>08:00</time>
+            <input id="scrub" type="range" min="0" max="1440" step="1" value="0"/>
+            <button id="next"></button>
           </div>
-          <button id="scroll">
-            <span data-word="scroll"></span><i data-icon="down"></i>
-          </button>
-          <button id="shortcut" class="pill">
-            <i data-icon="history"></i><span data-word="time"></span>
-          </button>
+          <button id="focus" class="round"></button>
         </footer>
+        <div id="hint" aria-live="polite"></div>
       </div>
     </main>
-    <dialog>
-      <button class="round" id="close" autofocus>
-        <i data-icon="close"></i>
-      </button>
-      <div class="kicker" data-word="chapters"></div>
-      <nav id="chapters"></nav>
-      <button id="motion" aria-pressed="true">
-        <i data-icon="pause"></i><span></span>
-      </button>
+    <dialog aria-labelledby="panel-title">
+      <button class="round" id="close" autofocus></button>
+      <h1 id="panel-title"></h1>
+      <div id="settings">
+        <p id="report"></p>
+        <div class="options" id="seasons"></div>
+        <div class="options" id="skies"></div>
+        <div class="options" id="places"></div>
+        <div class="row">
+          <button class="capsule" id="now"></button>
+          <button class="capsule" id="motion"></button>
+          <button class="capsule" id="lang"></button>
+        </div>
+      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" id="credit">Weather by Open-Meteo ↗</a></div>
+      <div id="discover">
+        <p></p>
+        <div id="tasks"></div>
+        <button id="release" class="capsule" hidden></button>
+      </div>
     </dialog>
-    <noscript
-      >Please enable JavaScript to explore the illustrated story.</noscript
-    >
+    <noscript>Please enable JavaScript to explore the river.</noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

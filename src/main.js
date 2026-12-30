@@ -1,279 +1,278 @@
-import { mill, gear } from './castle.js'
 import './style.css'
-import { icon, words, scenes, moments, currentPortrait } from './content.js'
-import { breeze, flyPlane, toggleRiver } from './effects.js'
-import { cars, setupCars } from './cars.js'
+import './people.css'
+import {mill,gear} from './castle.js'
+import {cars,setupCars} from './cars.js'
+import {icon,words,missions,seasons,skies,destinations} from './content.js'
+import {atmosphere,flyPlane,magic,toggleRiver} from './effects.js'
+import {cloudBanks,newYorkNow,simulate,syncWeather} from './weather.js'
+import {travelers} from './travelers.js'
 
-const $ = (selector) => document.querySelector(selector)
-const all = (selector) => [...document.querySelectorAll(selector)]
-const view = $('#stage'),
-  world = $('#landscape'),
-  menu = $('dialog')
-const wind = breeze($('canvas'))
-const today = currentPortrait()
-const fromUs = location.hash === '#us'
-if (fromUs) history.replaceState(null, '', location.pathname + location.search)
-let zh = false,
-  still = matchMedia('(prefers-reduced-motion: reduce)').matches
-let glowing = false
-let width,
-  height,
-  unit,
-  current = -1,
-  moment = -1,
-  model = 'y'
-const t = (key) => words[key][Number(zh)]
-const nodes = all('section')
-const positions = [0, 1, 2, 3, 4, 6, 10]
-const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x))
-const ease = (x) => x * x * (3 - 2 * x)
-const labels = (el, value) => {
-  el.setAttribute('aria-label', value)
-  el.title = value
+const $=s=>document.querySelector(s)
+const clamp=(n,l=0,h=1)=>Math.max(l,Math.min(h,n))
+const ease=x=>clamp(x)**2*(3-2*clamp(x))
+const stage=$('#stage'),world=$('#landscape'),yard=$('#courtyard'),drive=$('#driveway')
+const menu=$('dialog'),clock=$('time'),slider=$('#scrub')
+const fromUs=location.hash==='#us'
+if(fromUs)history.replaceState(null,'',location.pathname+location.search)
+let today=newYorkNow()
+let season=today.season, mode='auto', weather=simulate(mode), current=null,status='loading'
+let still=matchMedia('(prefers-reduced-motion: reduce)').matches,zh=false,playing=false
+let hours=0, maxScroll, width,height, close=0, lightOverride=null
+let scene, lastFrame=0, hintTimer, autopos=0
+const collected=new Set()
+const t=k=>words[k][Number(zh)]
+const symbol=k=>icon(({clear:'sun',flurry:'snow'})[k]||k)
+function label(el,text){
+ el.title=text; el.setAttribute('aria-label',text)
+}
+function button(id,key,name=key){
+ const el=$('#'+id)
+ label(el,t(key))
+ el.innerHTML=symbol(name)
+}
+function hint(text){
+ clearTimeout(hintTimer)
+ $('#hint').textContent=text
+ $('#hint').classList.add('on')
+ hintTimer=setTimeout(()=>$('#hint').classList.remove('on'),3600)
+}
+const cottage=$('#cottage')
+cottage.innerHTML=`<button id="mill">${mill}</button>${gear}<button id="lamp"></button><div class="smoke"></div>`
+for(const [left,top] of [[69.5,45],[75,39.4],[78.7,31],[83.9,38],[87.2,47.4],[92.6,46],[78,60]]){
+ const glow=document.createElement('div')
+ glow.className='pane'
+ glow.style.cssText=`left:${left}%;top:${top}%;animation-delay:-${left}s`
+ cottage.append(glow)
+}
+drive.innerHTML=cars
+const modelX=$('.car.x'),modelY=$('.car.y')
+setupCars(drive,()=>still)
+modelX.addEventListener('click',()=>{party.notice(1);find('wings')})
+modelY.addEventListener('click',()=>{party.notice(1);find('flash')})
+const clouds=cloudBanks($('#sky'))
+const air=atmosphere($('canvas'))
+let party=travelers($('#cast'),today.year,interact)
+function interact(action,origin){
+ if(action==='plane')flyPlane(still,origin)
+ else magic(action,origin,still)
+ find(action)
+}
+$('#mill').onclick=()=>{
+ if(!still)$('#mill').animate([{transform:'rotate(0)'},{transform:'rotate(1080deg)'}],{duration:3200,easing:'ease-out'})
+ magic('spark',$('#mill'),still)
+ find('mill')
+}
+$('#lamp').onclick=()=>{
+ lightOverride=!(lightOverride??scene.night>.35)
+ update()
+ magic('spark',$('#lamp'),still)
+ find('lamp')
+}
+function find(key){
+ if(collected.has(key))return
+ collected.add(key)
+ refreshQuest()
+ const full=collected.size===Object.keys(missions).length
+ hint(full?t('finish'):t(key)+'  ✦ '+$('#quest span').textContent)
+ if(full)magic('lantern',stage,still)
+}
+function refreshQuest(){
+ $('#quest span').textContent=collected.size+' / '+Object.keys(missions).length
+ $('#quest i').innerHTML=icon('star')
+ $('#release').hidden=collected.size!==Object.keys(missions).length
+ $('#quest').classList.toggle('full',!$('#release').hidden)
+}
+function choices(selector,keys,active,select){
+ $(selector).replaceChildren(...keys.map(key=>{
+   const item=document.createElement('button')
+   item.textContent=t(key)
+   item.onclick=()=>select(key)
+   item.setAttribute('aria-pressed',String(active===key))
+   return item
+ }))
+}
+function weatherUI(){
+ const live=mode==='auto'
+ const summary=live?t(status)+(current?' · '+Math.round(current.temp)+'°C':''):t(mode)
+ $('#weather').innerHTML=symbol(weather.kind)+'<span>'+summary+'</span>'
+ label($('#weather'),t('weather')+' · '+summary+' · '+t(weather.kind))
+ $('#report').textContent=live&&current?
+  `${t(status)} · ${current.observed} ET · ${t(current.kind)} · ${Math.round(current.temp)}°C · ${Math.round(current.speed)} km/h`:
+  live?t(status):t(mode)
+ choices('#skies',skies,mode,selectWeather)
+ $('#season i').innerHTML=symbol(seasons[season])
+ $('#season span').textContent=t(seasons[season])
+ label($('#season'),t('season')+' · '+t(seasons[season]))
+ choices('#seasons',seasons,seasons[season],key=>selectSeason(seasons.indexOf(key)))
+}
+function selectWeather(next){
+ mode=next
+ weather=mode==='auto'&&current?current:simulate(mode)
+ weatherUI()
+ applyClimate()
+}
+function selectSeason(index){
+ season=index
+ weatherUI()
+ applyClimate()
+}
+function applyClimate(){
+ stage.dataset.season=seasons[season]
+ stage.dataset.weather=weather.kind
+ const snow=season===3||weather.kind==='flurry'
+ const art=snow?'snow':['spring','meadow','autumn'][season]
+ const courtyard=snow?'frost':'drive'
+ if(yard.dataset.art!==courtyard){
+   yard.dataset.art=courtyard
+   yard.src='/hd/'+courtyard+'-3840.webp'
+ }
+ const base=$('#base')
+ if(base.dataset.art!==art){
+   base.dataset.art=art
+   base.sizes='max(145vw, 212vh)'
+   base.srcset=`/hd/${art}-3840.webp 3840w, /hd/${art}-5760.webp 5760w`
+   base.src='/hd/'+art+'-3840.webp'
+ }
+ $('#winter-ground').hidden=!snow
+ stage.style.setProperty('--gust',Math.max(2,22-weather.speed*.45)+'s')
+ stage.style.setProperty('--mist',weather.kind==='fog'?.67:weather.cover*.17)
+ stage.style.setProperty('--cover',weather.cover)
+ stage.style.setProperty('--storm',weather.kind==='rain'?.42:weather.cover*.11)
+ update()
+}
+function render(){
+ document.documentElement.lang=zh?'zh':'en'
+ document.documentElement.classList.toggle('still',still)
+ label($('#home'),t('home'))
+ label(slider,t('scrub'))
+ label($('#quest'),t('quest'))
+ label(modelX,t('wings'));label(modelY,t('flash'))
+ for(const key of ['mill','lamp'])label($('#'+key),t(key))
+ for(const a of party.actors)label(a.button,t(a.action))
+ button('sound','sound',$('#sound').getAttribute('aria-pressed')==='true'?'sound':'mute')
+ button('menu','menu');button('close','close');button('next','next','right')
+ button('play',playing?'pause':'play')
+ $('#play').setAttribute('aria-pressed',playing)
+ button('focus',close>.5?'wide':'focus',close>.5?'return':'lens')
+ $('#motion').textContent=t(still?'animate':'motion')
+ $('#now').textContent=t('now')
+ $('#lang').textContent=t('lang')
+ weatherUI()
+ refreshQuest()
+ choices('#places',Object.keys(destinations),null,key=>go(destinations[key]))
+ if(menu.open)show(!$('#discover').hidden)
+}
+function show(discover){
+ $('#settings').hidden=discover
+ $('#discover').hidden=!discover
+ $('h1').textContent=t(discover?'quest':'menu')
+ if(discover){
+   $('#discover p').textContent=t($('#release').hidden?'guide':'complete')
+   $('#release').textContent=t('release')
+   $('#tasks').replaceChildren(...Object.entries(missions).map(([key,position])=>{
+     const item=document.createElement('button')
+     item.textContent=(collected.has(key)?'✦  ':'✧  ')+t(key)
+     item.classList.toggle('found',collected.has(key))
+     item.onclick=()=>{
+       go(position)
+       const target=party.actors.find(a=>a.action===key)?.button||({wings:modelX,flash:modelY})[key]||$('#'+key)
+       target.classList.remove('marked')
+       void target.offsetWidth
+       target.classList.add('marked')
+       setTimeout(()=>target.classList.remove('marked'),4600)
+     }
+     return item
+   }))
+ }
+ if(!menu.open)menu.showModal()
+}
+function stop(){
+ if(playing){playing=false;button('play','play');$('#play').setAttribute('aria-pressed','false')}
+}
+function go(h){
+ stop()
+ menu.close()
+ window.scrollTo({top:maxScroll*h/24,behavior:still?'instant':'smooth'})
+}
+$('#home').onclick=()=>go(0)
+$('#menu').onclick=()=>show(false)
+$('#quest').onclick=()=>show(true)
+$('#close').onclick=()=>menu.close()
+menu.onclick=e=>{
+ if(e.target!==menu)return
+ const rect=menu.getBoundingClientRect()
+ if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)menu.close()
+}
+$('#lang').onclick=()=>{zh=!zh;render()}
+$('#motion').onclick=()=>{still=!still;stop();render();update()}
+$('#sound').onclick=async()=>{
+ const on=await toggleRiver()
+ $('#sound').setAttribute('aria-pressed',on)
+ button('sound','sound',on?'sound':'mute')
+}
+$('#now').onclick=()=>go((newYorkNow().hour+16)%24)
+$('#release').onclick=()=>{menu.close();magic('lantern',stage,still)}
+$('#focus').onclick=()=>go(close>.5?0:6)
+$('#season').onclick=()=>selectSeason((season+1)%4)
+$('#weather').onclick=()=>selectWeather(skies[(skies.indexOf(mode)+1)%skies.length])
+$('#next').onclick=()=>go([1,4,6,9,11,14,17,22,24].find(p=>p>hours+.02)??0)
+$('#play').onclick=()=>{
+ if(playing){stop();return}
+ playing=true;autopos=hours
+ button('play','pause')
+ $('#play').setAttribute('aria-pressed','true')
+}
+slider.oninput=()=>{
+ stop()
+ window.scrollTo({top:maxScroll*Number(slider.value)/1440,behavior:'instant'})
+}
+for(const type of ['wheel','touchstart','pointerdown','keydown']){
+ window.addEventListener(type,e=>{if(!$('#play').contains(e.target))stop()},{passive:true})
 }
 
-const drive = $('#driveway')
-drive.innerHTML = mill + gear + cars
-const vehicles = setupCars(drive, () => still)
-const modelX = $('.car.x'),
-  modelY = $('.car.y'),
-  yard = $('#courtyard')
-const props = [$('.gear'), $('.mill')]
-all('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
-const pictures = [
-  'together',
-  'home',
-  'wander',
-  'explore',
-  'someday',
-  'dusk',
-].map((name, i) => {
-  if (i === 1) return $('#base')
-  const image = new Image()
-  image.alt = ''
-  image.dataset.src = '/hd/' + name + '-3840.webp'
-  image.fetchPriority = 'low'
-  if (today === i) image.src = image.dataset.src
-  $('#paintings').append(image)
-  return image
-})
-function loadPictures() {
-  for (const image of pictures) if (!image.src) image.src = image.dataset.src
-}
-window.addEventListener('load', loadPictures)
-function go(position) {
-  menu.close()
-  window.scrollTo({
-    top: position * unit,
-    behavior: still ? 'instant' : 'smooth',
-  })
-}
-function fillNav(id, items, click) {
-  return items.map((_, i) => {
-    const btn = document.createElement('button')
-    btn.onclick = () => click(i)
-    $(id).append(btn)
-    return btn
-  })
-}
-const dots = fillNav('#dots', scenes, (i) => go(positions[i]))
-const chapters = fillNav('#chapters', scenes, (i) => go(positions[i]))
-const stops = fillNav('#stops', moments, (i) => go(6 + i * 0.75))
-function clock() {
-  const date = new Date(),
-    timeZone = 'America/New_York'
-  $('time').textContent = date.toLocaleTimeString(zh ? 'zh-CN' : 'en-US', {
-    timeZone,
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-  })
-  const hour = Number(
-    date.toLocaleString('en-GB', {
-      timeZone,
-      hour: '2-digit',
-      hourCycle: 'h23',
-    }),
-  )
-  $('#clock i').innerHTML = icon(hour < 6 || hour >= 19 ? 'moon' : 'sun')
-}
-setInterval(clock, 15000)
+// Camera keys are elapsed hours, focus in painting coordinates, zoom.
+const shots=[
+ [0,.455,.5,1],[1,.455,.69,1.45],[2.4,.24,.55,1.24],
+ [4,.79,.477,1.32],[5.5,.84,.62,1.64],[7,.874,.63,1.7],
+ [8.7,.555,.52,1.04],[11,.455,.54,1],[13,.765,.473,1.31],
+ [14,.455,.5,1],[16,.35,.36,1.26],[19,.455,.47,1],
+ [21,.29,.56,1.22],[24,.455,.5,1]
+]
+function compose(){
+ const narrow=width<=height
+ const k=Math.max(1,shots.findIndex(s=>s[0]>=hours))
+ const a=shots[k-1],b=shots[k]
+ const t=(hours-a[0])/(b[0]-a[0])
+ const mix=still?Number(t>.5):ease(t)
+ const [_,cx,cy,zoom]=a.map((v,i)=>v+(b[i]-v)*mix)
+ const wide=Math.max(width, height*(narrow?Math.min(1.7,width/height*3.12):1.54))
+ const tall=Math.max(height,width/2.18)
+ const z=narrow?1+(zoom-1)*.51:zoom
+ const w=wide*z,h=tall*z
+ const towerFocus=ease(Math.min(hours-2.4, 5.6-hours)/1.4)+ease((1.6-Math.abs(hours-13))/.95)
+ const focusX=narrow?cx+(.838-cx)*towerFocus:cx
+ const x=clamp(width/2-focusX*w,width-w,0)
+ const y=clamp(height/2-cy*h,height-h,0)
+ for(const layer of [world,drive]){
+   layer.style.width=w+'px'
+   layer.style.height=h+'px'
+   layer.style.transform=`translate3d(${x}px,${y}px,0)`
+ }
+ party.layout(w,h,width)
+ const cast=$('#cast')
+ const away=ease((cx-.55)/.18)
+ cast.style.opacity=1-away
+ cast.inert=away>.6
+ const old=close
+ close=still?Number(hours>=5&&hours<7.2):ease(Math.min(hours-4.6,7.68-hours)/.85)
+ const pan=ease((hours-5.4)/1.4)
+ world.style.visibility=close===1?'hidden':'visible'
+ world.inert=close>.5
+ if((old>.5)!==(close>.5))button('focus',close>.5?'wide':'focus',close>.5?'return':'lens')
+ yard.style.opacity=close
+ yard.style.transform=`scale(${1.12-.09*close}) translateX(${(0.5-pan)*2}%)`
+ const blend=(a,b)=>a+(b-a)*close
 
-function renderCar() {
-  labels(modelX, t('wings'))
-  labels(modelY, t('flash'))
-  $('#car-title').textContent =
-    model === 'y' ? 'Model Y Juniper' : 'Model X Plaid'
-  $('#car-info').textContent = t(model)
-  $('#other-car').innerHTML =
-    '<span>' +
-    (model === 'y' ? 'Model X' : 'Model Y') +
-    '</span>' +
-    iconWrap(model === 'x' ? 'right' : 'left')
-  labels($('#lights'), t(model === 'x' ? 'wings' : 'flash'))
-  $('#lights i').innerHTML = icon(model === 'x' ? 'wings' : 'bulb')
-}
-function iconWrap(name) {
-  return '<i>' + icon(name) + '</i>'
-}
-function renderWords() {
-  document.documentElement.lang = zh ? 'zh' : 'en'
-  $('#lang').textContent = zh ? 'EN' : '中'
-  $('h1').innerHTML = zh ? '此心安处是吾乡' : 'All of us. <em>As one.</em>'
-  $('#opening p').textContent = zh ? 'All of us. As one.' : '此心安处是吾乡'
-  $('#opening p').lang = zh ? 'en' : 'zh'
-  all('[data-word]').forEach((el) => (el.textContent = t(el.dataset.word)))
-  for (const name of [
-    'lang',
-    'menu',
-    'close',
-    'sound',
-    'previous',
-    'next',
-    'shortcut',
-    'scroll',
-  ])
-    labels($('#' + name), t(name === 'shortcut' ? 'time' : name))
-  $('#dots').setAttribute('aria-label', t('chapters'))
-  menu.setAttribute('aria-label', t('chapters'))
-  scenes.forEach((key, i) => {
-    dots[i].setAttribute('aria-label', t(key))
-    chapters[i].textContent = t(key)
-  })
-  stops.forEach((btn, i) => labels(btn, t(moments[i])))
-  $('#moment').textContent = t(moments[Math.max(0, moment)])
-  $('#motion span').textContent = t(still ? 'play' : 'pause')
-  $('#motion i').innerHTML = icon(still ? 'play' : 'pause')
-  $('#motion').setAttribute('aria-pressed', !still)
-  $('#magic span').textContent = t(glowing ? 'day' : 'light')
-  clock()
-  renderCar()
-}
-
-// Chapters use viewport distances. Four shorter intervals advance the family album.
-function resize() {
-  width = view.clientWidth
-  height = view.clientHeight
-  unit = ($('main').offsetHeight - height) / positions.at(-1)
-  wind.resize(width, height)
-  update()
-}
-function update() {
-  const p = clamp(scrollY / unit, 0, 10)
-  const narrow = width <= height
-  const chapter = p < 3.5 ? Math.round(p) : p < 5.5 ? 4 : p < 9.5 ? 5 : 6
-  const step = clamp(Math.round((p - 6) / 0.75), 0, 4)
-  const dusk = still ? Number(p >= 9.5) : ease(clamp((p - 9.08) / 0.88))
-  const windows = still
-    ? Number(chapter === 3)
-    : ease(clamp((0.96 - Math.abs(p - 3)) / 0.52))
-  const night = Math.max(dusk, glowing ? windows : 0)
-  const selected = p < 4.5 ? 'x' : 'y'
-  if (model !== selected) {
-    model = selected
-    renderCar()
-  }
-  const album = chapter === 5
-  const pose = album ? step : today
-  if (p > 0.1 && !pictures.at(-1).src) loadPictures()
-  pictures.forEach((image, i) => {
-    if (i !== 1) image.style.opacity = i === 5 ? night : Number(i === pose)
-  })
-  drive.style.filter = night ? 'brightness(' + (1 - 0.32 * night) + ')' : 'none'
-  wind.dusk(night)
-  if (chapter !== current) {
-    current = chapter
-    nodes.forEach((el, i) => {
-      el.inert = i !== current
-      dots[i].setAttribute('aria-current', i === current)
-      chapters[i].setAttribute('aria-current', i === current)
-    })
-    $('#scroll').hidden = chapter === 6
-    $('#scroll').style.display = chapter === 6 ? 'none' : ''
-    $('#shortcut').style.visibility = chapter >= 2 ? 'hidden' : ''
-  }
-  if (moment !== step) {
-    moment = step
-    stops.forEach((button, i) =>
-      button.setAttribute('aria-current', i === step),
-    )
-    $('#moment').textContent = t(moments[step])
-    $('#previous').disabled = step === 0
-    $('#next').disabled = step === 4
-  }
-
-  // Each camera is [horizontal focus, vertical focus, magnification].
-  // Interpolate through a wide shot on long moves so the landscape stays legible.
-  const home = [0.465, 0.52, 1]
-  const camera = narrow
-    ? [
-        home,
-        [0.155, 0.51, 1.12],
-        [0.45, 0.57, 1.04],
-        [0.819, 0.34, 1],
-        [0.814, 0.56, 1.42],
-        [0.89, 0.58, 1.38],
-        [0.47, 0.54, 1],
-        [0.47, 0.54, 1],
-        [0.47, 0.54, 1],
-        [0.47, 0.54, 1],
-        home,
-      ]
-    : [
-        home,
-        [0.215, 0.52, 1.87],
-        [0.347, 0.65, 1.76],
-        [0.705, 0.345, 1.54],
-        [0.755, 0.585, 2.22],
-        [0.815, 0.6, 2.36],
-        [0.47, 0.53, 1],
-        [0.47, 0.53, 1],
-        [0.47, 0.53, 1],
-        [0.47, 0.53, 1],
-        home,
-      ]
-  const i = still ? Math.round(p) : Math.floor(p)
-  const mix = still ? 0 : ease(clamp((p - i - 0.12) / 0.76))
-  const [cx, cy, zoom] = camera[i].map(
-    (a, j) => a + (camera[Math.min(10, i + 1)][j] - a) * mix,
-  )
-  const wide = Math.max(
-    width,
-    height * (narrow ? Math.min(1.65, (width / height) * 3.25) : 1.51),
-  )
-  const tall = Math.max(height, width / 2.25)
-  const z = Math.max(
-    1,
-    zoom -
-      (i === 2 || i === 5
-        ? Math.sin(Math.PI * mix) * (narrow ? 0.035 : i === 2 ? 0.48 : 0.85)
-        : 0),
-  )
-  const w = wide * z,
-    h = tall * z
-  const x = clamp(width / 2 - cx * w, width - w, 0)
-  const y = clamp(height / 2 - cy * h, height - h, 0)
-  // Render at the camera's final resolution. Scaling a composited layer
-  // here would keep the browser's low resolution texture as we approach.
-  world.style.width = w + 'px'
-  world.style.height = h + 'px'
-  world.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'
-  Object.assign(drive.style, {
-    width: w + 'px',
-    height: h + 'px',
-    transform: 'translate3d(' + x + 'px,' + y + 'px,0)',
-  })
-  // Match the wide shot to the separately painted courtyard close-up.
-  const close = still
-    ? Number(chapter === 4)
-    : ease(clamp(Math.min(p - 3.35, 5.65 - p) / 0.45))
-  world.style.visibility = close === 1 ? 'hidden' : 'visible'
-  const pan = still ? Number(model === 'y') : ease(clamp((p - 4.14) / 0.72))
-  yard.style.opacity = close
-  yard.style.transform =
-    'scale(' + (1.12 - 0.09 * close) + ') translateX(' + (0.5 - pan) * 2 + '%)'
-  for (const prop of props) prop.style.opacity = 1 - close
-  const blend = (a, b) => a + (b - a) * close
   // The SVGs use the same units per metre and about 10 units of padding
   // below the tyres. Move the pair as one so scrolling preserves perspective.
   const closeWidth = narrow
@@ -305,126 +304,95 @@ function update() {
   // The farther bay reduces the apparent size of the Juniper by 13%.
   placeCar(modelY, -669, 51, 0.87)
   placeCar(modelX, -219, 0, 1)
-  $('#shade').style.setProperty(
-    '--side',
-    0.88 * ease(clamp(Math.min(p, 6 - p))),
-  )
-  nodes.forEach((el, j) => {
-    const d =
-      j === 5
-        ? p - clamp(p, 6, 9)
-        : j === 4
-          ? p - clamp(p, 4, 5)
-          : p - positions[j]
-    const alpha = still
-      ? Number(j === chapter)
-      : 1 - ease(clamp((Math.abs(d) - 0.2) / 0.4))
-    el.style.opacity = alpha
-    el.style.transform = still
-      ? 'none'
-      : 'translateY(' + clamp(-d * 14, -12, 12) + 'vh)'
-  })
 }
-function motion() {
-  document.documentElement.classList.toggle('still', still)
-  wind.enable(!still)
-  renderWords()
-  update()
+function update(){
+ if(!maxScroll)return
+ hours=clamp(scrollY/maxScroll)*24
+ const hour=(8+hours)%24
+ const mins=Math.round(hour*60)%1440
+ const hh=String(Math.floor(mins/60)).padStart(2,'0')
+ clock.textContent=hh+':'+String(mins%60).padStart(2,'0')
+ slider.value=Math.round(hours*60)
+ slider.setAttribute('aria-valuetext',clock.textContent)
+ slider.style.setProperty('--progress',hours/24*100+'%')
+ const local=season===today.season&&mode==='auto'&&current
+ const sunup=local?current.sunrise:[6.2,5.5,6.8,7.2][season]
+ const sundown=local?current.sunset:[19.5,20.4,18,16.65][season]
+ const light=Math.min(hour-sunup,sundown-hour)
+ const night=1-ease((light+1.2)/2)
+ const gold=1-ease(Math.abs(light-.27)/1.98)
+ const lunar=light<0
+ const travel=lunar?((hour-sundown+24)%24)/(24-sundown+sunup):(hour-sunup)/(sundown-sunup)
+ const orb=$('#orb')
+ orb.classList.toggle('moon',lunar)
+ orb.style.left=21+travel*37+'%'
+ orb.style.top=51-36*Math.sin(Math.PI*travel)+'%'
+ orb.style.opacity=(1-weather.cover*.88)*ease(Math.abs(light)*1.65)
+ $('#night').style.opacity=night
+ $('#winter-ground').style.opacity=night*.84
+ stage.style.setProperty('--night',night)
+ stage.style.setProperty('--gold',gold)
+ stage.style.setProperty('--warm',lightOverride==null?night:Number(lightOverride))
+ stage.style.setProperty('--shadow',(lunar?0:52-travel*104)+'deg')
+ stage.style.setProperty('--length',lunar?'7%':(12+Math.abs(50-travel*100))+'%')
+ yard.style.filter='brightness('+(1-weather.cover*.09)+')'
+ const shade=1-.22*night-.068*weather.cover
+ drive.style.filter=`brightness(${shade})`
+ $('#cast').style.filter=`brightness(${shade})`
+ $('#lamp').setAttribute('aria-pressed',String(lightOverride??night>.35))
+ compose()
+ scene={hour,season,weather,night,still,close,gold}
+ paint(0)
 }
-$('#lang').onclick = () => {
-  zh = !zh
-  renderWords()
+function paint(dt){
+ if(close<1){
+  clouds(weather,hours+8,dt,scene.night,scene.gold)
+  party.tick(dt,scene)
+ }
+ air.draw(dt,scene)
 }
-$('#sound').onclick = async () => {
-  const on = await toggleRiver()
-  $('#sound i').innerHTML = icon(on ? 'sound' : 'mute')
-  $('#sound').setAttribute('aria-pressed', on)
+function resize(){
+ width=stage.clientWidth;height=stage.clientHeight
+ maxScroll=$('main').offsetHeight-height
+ air.resize(width,height)
+ update()
 }
-$('#fly').onclick = () => flyPlane(still)
-$('#motion').onclick = () => {
-  still = !still
-  motion()
+function loop(time){
+ requestAnimationFrame(loop)
+ if(document.hidden||menu.open||time-lastFrame<32)return
+ const dt=clamp((time-lastFrame)/1000,0,.08)
+ lastFrame=time
+ if(playing){
+  autopos=(autopos+dt*.25)%24
+  window.scrollTo({top:autopos/24*maxScroll,behavior:'instant'})
+ }
+ if(!still)paint(dt)
 }
-$('#magic').onclick = () => {
-  glowing = !glowing
-  $('#magic').setAttribute('aria-pressed', glowing)
-  $('#magic span').textContent = t(glowing ? 'day' : 'light')
-  $('#magic i').innerHTML = icon(glowing ? 'sun' : 'moon')
-  const night = pictures.at(-1)
-  night.getAnimations().forEach((a) => a.cancel())
-  if (!still) {
-    night.animate(
-      [{ opacity: Number(!glowing) }, { opacity: Number(glowing) }],
-      { duration: 900, easing: 'ease-in-out' },
-    )
-  }
-  update()
-}
-$('#lights').onclick = () => {
-  if (model === 'x') vehicles.toggle()
-  else vehicles.flash()
-}
-$('#other-car').onclick = () => go(model === 'x' ? 5 : 4)
-$('#previous').onclick = () => go(6 + (moment - 1) * 0.75)
-$('#next').onclick = () => go(6 + (moment + 1) * 0.75)
-$('#today').onclick = () => go(6 + today * 0.75)
-$('#scroll').onclick = () =>
-  go(
-    current === 5
-      ? moment === 4
-        ? 10
-        : 6 + (moment + 1) * 0.75
-      : current === 4 && model === 'x'
-        ? 5
-        : positions[current + 1],
-  )
-$('#shortcut').onclick = $('#jump').onclick = () => go(6)
-$('#menu').onclick = () => menu.showModal()
-$('#close').onclick = () => menu.close()
-menu.onclick = (e) => {
-  if (
-    e.target === menu &&
-    (e.offsetX < 0 ||
-      e.offsetX > menu.clientWidth ||
-      e.offsetY < 0 ||
-      e.offsetY > menu.clientHeight)
-  )
-    menu.close()
-}
-$('.brand').onclick = (e) => {
-  e.preventDefault()
-  go(0)
-}
-$('#back').onclick = () => go(0)
-window.addEventListener('resize', resize)
-window.addEventListener('scroll', update, { passive: true })
+window.addEventListener('scroll',update,{passive:true})
+window.addEventListener('resize',resize)
+setInterval(()=>{
+ const now=newYorkNow()
+ if(now.year!==today.year){
+  $('#cast').replaceChildren()
+  party=travelers($('#cast'),now.year,interact)
+  render()
+ }
+ if(now.season!==today.season&&season===today.season)season=now.season
+ today=now
+ if(seasons[season]!==stage.dataset.season||!$('#cast .actor')?.style.width){weatherUI();applyClimate()}
+},60000)
+render()
+applyClimate()
 resize()
-motion()
-if (!still && scrollY === 0) {
-  const duration = fromUs ? 2450 : 1500
-  const target = world.style.transform
-  const near =
-    'translate(' +
-    width * 0.5 +
-    'px,' +
-    height * 0.53 +
-    'px) scale(1.68) translate(-46%,-65%)'
-  for (const layer of [world, drive]) {
-    const animation = layer.animate(
-      [
-        { transform: fromUs ? near : target + ' scale(1.06)' },
-        { transform: target },
-      ],
-      { duration, easing: 'cubic-bezier(.22,.7,.24,1)' },
-    )
-    window.addEventListener('scroll', () => animation.cancel(), { once: true })
-  }
-  const welcome = $('#opening').animate(
-    [
-      { opacity: 0, transform: 'translateY(16px)' },
-      { opacity: 1, transform: 'translateY(0)' },
-    ],
-    { delay: fromUs ? 600 : 100, duration: 1000, fill: 'backwards' },
-  )
-  window.addEventListener('scroll', () => welcome.cancel(), { once: true })
+syncWeather((data,source)=>{
+ current=data
+ status=source
+ if(mode==='auto')selectWeather(mode)
+})
+requestAnimationFrame(loop)
+hint(t('welcome'))
+if(fromUs&&!still&&scrollY===0){
+ const intro=world.animate([{opacity:.55},{opacity:1}],{duration:1300})
+ window.addEventListener('scroll',()=>intro.cancel(),{once:true})
 }
+

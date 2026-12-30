@@ -1,4 +1,14 @@
 const paths = {
+  star:'M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z',
+  cloud:'M6 19a5 5 0 1 1 0-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9Z',
+  fog:'M2 8h14M5 12h17M1 16h17',
+  rain:'M6 15a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1 0 8M9 14l-2 5m6-4-3 7m7-8-2 5',
+  snow:'M12 1v22M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3M3 11l4-2-1-4M21 13l-4 2 1 4M6 19l1-4-4-2M18 5l-1 4 4 2',
+  spring:'M12 7C6-2 0 9 7 11c-9 4-1 13 4 6 2 10 13 3 6-3 10 0 6-12-2-7 2-7-6-6-3 0ZM14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  autumn:'M3 22Q6 14 16 8M6 17C-1 7 12 6 21 2Q22 22 6 17Z',
+  wind:'M2 7h11a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-3-3M3 17h10a3 3 0 1 1-3 3',
+  auto:'M6 4l-3 4h5M3 8a10 10 0 0 1 18 1m-3 11 3-4h-5m5 0a10 10 0 0 1-18-1',
+  lens:'M3 13l4-8h10l4 8 1 5-1 2h-2l-1-3H6l-1 3H3l-1-2zM4 11h16M6 14h2m8 0h2',
   mute: 'M11 4 5 9H2v6h3l6 5zM16 10l5 5m0-5-5 5',
   sound: 'M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',
@@ -20,80 +30,26 @@ export const icon = (name) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 
 export const words = {
-  scroll: ['Scroll to explore', '向下滚动'],
-  place: ['Hudson River', '哈德逊河畔'],
-  home: ['Home', '归处'],
-  river: ['Across the ocean', '越洋'],
-  crossing: ['A river away.', '一水之间'],
-  across: [
-    'We came from China. Now we watch the sun catch the windows of Manhattan from the other side of the Hudson.',
-    '从中国出发，漂洋过海，在哈德逊河畔安了家。傍晚，对岸的窗子一扇扇亮起来。',
-  ],
-  fly: ['Send a paper plane', '放飞纸飞机'],
-  family: ['The Gaos', '髙家'],
-  four: ['Two became four.', '从两人，到四人'],
-  hands: [
-    'One little hand to hold. One little one to carry. And a whole city to show them.',
-    '牵着一个，抱着一个。这座城，够我们慢慢逛上许多年。',
-  ],
-  castle: ['The castle', '河畔的城堡'],
-  lanterns: ['Four lights.', '四盏灯'],
-  welcome: [
-    'Up here, the wind turns the sails. At dusk, we light a window for each of us.',
-    '河风转动屋顶的风车。暮色渐深，窗前的灯一盏接一盏亮了。',
-  ],
-  light: ['Light the windows', '点亮窗户'],
-  day: ['Bring back the sun', '回到白昼'],
-  garage: ['The driveway', '庭前'],
-  x: [
-    'Lunar Silver. Tap the car to open or close its wings.',
-    '月光银。轻触车身，开合鹰翼门。',
-  ],
-  y: [
-    'Quicksilver. Tap the car for a flash of light.',
-    '快银。轻触车身，车灯会闪两下。',
-  ],
-  wings: ['Toggle Model X Falcon Wing doors', '开合 Model X 鹰翼门'],
-  flash: ['Flash Model Y headlights', '闪烁 Model Y 车灯'],
-  time: ['Time machine', '时光册'],
-  together: ['Just the two of us.', '初相伴'],
-  little: ['Our first days as four.', '添了两双小手'],
-  wander: ['Small steps.', '蹒跚学步'],
-  explore: ['Growing taller.', '比肩而立'],
-  someday: ['Someday.', '很多年以后'],
-  today: ['Back to today', '回到今天'],
-  previous: ['Earlier', '上一幕'],
-  next: ['Later', '下一幕'],
-  one: ['As one.', '天涯共此时'],
-  end: ['Nightfall', '夜幕降临'],
-  story: ['Four lights along the Hudson.', '万家灯火里，有一盏是我们的。'],
-  return: ['Back home', '回到家'],
-  chapters: ['Our story', '我们的故事'],
-  menu: ['Open chapters', '打开章节'],
-  close: ['Close', '关闭'],
-  sound: ['River sounds', '河畔的声音'],
-  lang: ['中文', 'English'],
-  pause: ['Reduce motion', '减少动态效果'],
-  play: ['Enable motion', '开启动画'],
+  home:['Back to morning','回到清晨'], sound:['River sounds','河声'], menu:['World settings','小天地'],
+  close:['Close','关闭'], lang:['中文','English'], motion:['Reduce motion','减少动态'], animate:['Enable motion','开启动画'],
+  play:['Play a day','播放一日'],pause:['Pause the clock','暂停时钟'],next:['Skip ahead','下一幕'],
+  scrub:['Time of day','时辰'], focus:['Visit the cars','去车旁'], wide:['Return to the hill','回山坡'],
+  welcome:['Scroll through a day · Tap to play','滑动看昼夜，轻点寻星光'],
+  season:['Change season','换季'],weather:['Change weather','变换天气'],
+  spring:['Spring','春日'],sun:['Summer','盛夏'],autumn:['Autumn','金秋'],snow:['Winter','冬日'],
+  auto:['NYC weather','纽约实况'], cloud:['Cloudy','多云'],fog:['Fog','雾'],cached:['Last update','上次更新'],offline:['Offline · simulated','离线模拟'],loading:['Connecting','连接中'],live:['NYC','纽约'],now:['NYC time','纽约此刻'], winter:['Winter','冬日'], clear:['Clear','晴'],wind:['Wind','风'], rain:['Rain','雨'], flurry:['Snow','雪'],
+  meadow:['Meadow','山野'],house:['Windmill','风车'],drive:['Courtyard','庭院'],stars:['Starry night','星夜'],
+  quest:['Little lights','拾星光'], guide:['Find the lights by tapping the scene. Choose a hint to visit its hiding place.','轻触画中景物，集齐星光就能放飞天灯。点一条线索，去附近看看。'],
+  complete:['The sky is yours.','灯火可亲，星河可渡。'],release:['Send up lanterns','放天灯'],
+  plane:['Launch a paper plane','放飞纸飞机'],kite:['Fly a kite','放风筝'],bloom:['Call the butterflies','唤来蝴蝶'],
+  spark:['Make a wish','许个愿'],mill:['Spin the windmill','转动风车'],lamp:['Ring the red lantern','轻触红灯笼'],
+  wings:['Model X · Falcon Wing doors','Model X 鹰翼门'],flash:['Model Y · Flash lights','Model Y 闪灯'],
+  person:['Tap a little traveler','轻唤旅人'],
+  lit:['Lantern lit','灯火初明'],dim:['Lantern resting','灯火渐息'],
+  snowPlay:['Toss some snow','扬起雪花'], bubbles:['Blow bubbles','吹泡泡'],
+  finish:['A sky full of wishes','一盏灯，一个愿望'],
 }
-export const scenes = [
-  'home',
-  'river',
-  'family',
-  'castle',
-  'garage',
-  'time',
-  'end',
-]
-export const moments = ['together', 'little', 'wander', 'explore', 'someday']
-
-// Broad calendar eras for the illustrations, independent of individual birthdays.
-export function currentPortrait(date = new Date()) {
-  const year = Number(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric',
-    }).format(date),
-  )
-  return year >= 2045 ? 4 : year >= 2035 ? 3 : year >= 2029 ? 2 : 1
-}
+export const seasons=['spring','sun','autumn','snow']
+export const skies=['auto','clear','wind','rain','flurry']
+export const destinations={meadow:1,house:4,drive:6,stars:14}
+export const missions={plane:1,kite:1,bloom:1,spark:1,mill:4,lamp:4,wings:6,flash:6}
