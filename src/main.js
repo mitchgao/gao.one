@@ -611,7 +611,7 @@ function update() {
         ? clamp((night - 0.52) * 5) * clamp((22 - evening) * 4)
         : Number(lightOverride),
     hour,
-    season: weather.kind === 'flurry' ? 3 : season,
+    season,
     weather:
       season === today.season ? weather : { ...weather, temp: undefined },
     night,

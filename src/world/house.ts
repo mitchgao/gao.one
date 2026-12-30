@@ -139,7 +139,13 @@ function pipe(b: Brush, x: number, y: number, w: number, h: number) {
   timber(b, x - 6, y - 6, w + 12, 10)
   b.oval(x + w * 0.5, y - 6, w * 0.5 + 6, 5, ink, brass)
 }
-export function drawHouse(b: Brush, snow: boolean) {
+export function drawHouse(b: Brush, season: number) {
+  const snow = season === 3
+  const vines = [
+    ['#386548', '#70a951', '#acd962', '#e3e883'],
+    ['#264339', '#427359', '#9abd48', '#dcc94b'],
+    ['#762e2c', '#c24925', '#eb832c', '#f5ba42'],
+  ]
   panes.length = 0
   const r = random(493)
   b.oval(0, 1, 286, 26, '#172e4272')
@@ -238,7 +244,8 @@ export function drawHouse(b: Brush, snow: boolean) {
     [205, -152],
     [19, -325],
   ]) {
-    for (let i = 0; i < 42; i++) {
+    if (snow) continue
+    for (let i = 0; i < (season === 1 ? 42 : 30); i++) {
       const xx = x + (r() - 0.5) * 54,
         yy = y - r() * 22
       b.oval(
@@ -246,15 +253,27 @@ export function drawHouse(b: Brush, snow: boolean) {
         yy,
         3 + r() * 4,
         4 + r() * 7,
-        ['#264339', '#427359', '#9abd48', '#dcc94b'][i % 4],
+        vines[season][i % 4],
         undefined,
         1,
         r() * 4,
       )
-      if (i % 4 === 0) b.oval(xx, yy, 3, 3, i % 8 ? '#fa6141' : '#fff3cd')
+      if (season < 2 && i % 4 === 0)
+        b.oval(
+          xx,
+          yy,
+          3,
+          3,
+          i % 8 ? (season === 0 ? '#ffaacc' : '#fa6141') : '#fff3cd',
+        )
     }
   }
-  if (snow)
+  if (snow) {
+    for (const [x, y, w] of panes) {
+      if (y !== -43 && y !== -42 && y !== -65) continue
+      b.oval(x, y + 1, w * 0.64, 5, '#b3d3eb')
+      b.oval(x - 2, y - 2, w * 0.6, 4, '#fffdf5')
+    }
     for (const [x, y, w] of [
       [90, -411, 106],
       [-150, -381, 79],
@@ -268,6 +287,7 @@ export function drawHouse(b: Brush, snow: boolean) {
         b.path(`M${-w} -3Q0 28 ${w} -3`, undefined, '#fffaf3', 10)
       })
     }
+  }
 }
 function gear(b: Brush, x: number, y: number, r: number, t: number) {
   b.at(

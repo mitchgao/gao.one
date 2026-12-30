@@ -69,6 +69,42 @@ try {
     await page.screenshot({ path: `.preview/${width}-home.png` })
     const tap = (selector) => page.locator(selector).tap({ timeout: 12000 })
     assert.equal(await page.title(), fromUs ? '髙 · All of us' : '髙 · As one')
+    if (width === 1440) {
+      // Cycle the same cached roadside tiles back to winter. Sample the garden
+      // layer directly, before the weather filter and the family are composited.
+      for (const expected of ['spring', 'sun', 'autumn', 'snow']) {
+        await tap('#season')
+        assert.equal(await page.getAttribute('#stage', 'data-season'), expected)
+        const colors = await page
+          .locator('#garden')
+          .evaluate(async (canvas) => {
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            )
+            const { data } = canvas
+              .getContext('2d')
+              .getImageData(230, 625, 410, 85)
+            let pink = 0,
+              red = 0,
+              snow = 0
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i],
+                g = data[i + 1],
+                b = data[i + 2]
+              if (r > 230 && b > g + 20 && b > 154) pink++
+              if (r > 240 && g < 130 && b < 105) red++
+              if (b > 218 && g > 205 && r > 172 && b >= r) snow++
+            }
+            return { pink, red, snow }
+          })
+        if (expected === 'spring') assert.ok(colors.pink > 100)
+        if (expected === 'sun') assert.ok(colors.red > 100)
+        if (expected === 'snow') {
+          assert.ok(colors.snow > 5000)
+          assert.ok(colors.pink + colors.red < 15)
+        }
+      }
+    }
     await tap('#home')
     assert.equal(await page.locator('#signature').count(), 0)
     assert.equal(await page.locator('#dial').isVisible(), false)

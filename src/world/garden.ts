@@ -5,6 +5,7 @@ const leaves = [
   ['#722f3a', '#af3625', '#eb6521', '#ffac28', '#ffdf60'],
   ['#163551', '#285775', '#79a1cb', '#c5e3f2', '#fffcf0'],
 ]
+const springHedge = ['#225c46', '#47884b', '#8ebd42', '#bada68', '#e4f59b']
 export function cluster(
   b: Brush,
   x: number,
@@ -13,9 +14,10 @@ export function cluster(
   h: number,
   s: number,
   seed: number,
+  floweringTree = false,
 ) {
   const r = random(seed),
-    colors = leaves[s]
+    colors = s === 0 && !floweringTree ? springHedge : leaves[s]
   b.oval(x, y, w * 0.83, h * 0.9, colors[0])
   for (let j = 0; j < 34; j++) {
     const a = j * 2.4,
@@ -49,6 +51,58 @@ export function cluster(
     }
   }
 }
+// Bare winter branches start at the forks of the same trunk used in leaf.
+function winterBranches(b: Brush, r: () => number) {
+  function fork(
+    x: number,
+    y: number,
+    angle: number,
+    len: number,
+    width: number,
+    depth: number,
+  ) {
+    const dx = Math.sin(angle) * len,
+      dy = -Math.cos(angle) * len
+    const u = x + dx,
+      v = y + dy
+    if (Math.abs(u) > 253 || v < -665) return
+    const bend = (r() - 0.5) * len * 0.37
+    const midX = x + dx * 0.5 + bend,
+      midY = y + dy * 0.5
+    const branch = `M${x} ${y}Q${midX} ${midY} ${u} ${v}`
+    b.path(branch, undefined, '#4a3542', width)
+    if (width > 3) {
+      b.path(branch, undefined, '#895642', width * 0.61)
+      b.at(-width * 0.22, -width * 0.28, () =>
+        b.path(branch, undefined, '#e5f4ff', width * 0.28),
+      )
+    }
+    if (!depth) return
+    const turn = (r() - 0.5) * 0.5
+    fork(u, v, angle * 0.84 + turn, len * 0.78, width * 0.68, depth - 1)
+    for (const side of [-1, 1]) {
+      const k = 0.55 + r() * 0.43
+      fork(
+        x + k * dx + 2 * k * (1 - k) * bend,
+        y + k * dy,
+        angle * 0.73 + side * (0.32 + r() * 0.68),
+        len * (0.54 + r() * 0.24),
+        width * 0.49,
+        depth - 1,
+      )
+    }
+  }
+  for (const [x, y, angle, len, width] of [
+    [-30, -224, -0.14, 114, 24],
+    [-75, -256, -0.8, 92, 16],
+    [35, -259, 0.69, 103, 17],
+    [-4, -237, 0.18, 143, 19],
+    [-32, -216, -1.1, 94, 12],
+    [6, -200, 1.04, 97, 11],
+  ])
+    fork(x, y, angle, len, width, 4)
+}
+
 export function tree(b: Brush, s: number, seed: number) {
   const bark = '#402b34',
     r = random(seed)
@@ -75,6 +129,7 @@ export function tree(b: Brush, s: number, seed: number) {
       '#4f292b6b',
       3,
     )
+  if (s === 3) return winterBranches(b, r)
   for (const [x, y, w] of [
     [-114, -311, 106],
     [119, -299, 91],
@@ -83,7 +138,7 @@ export function tree(b: Brush, s: number, seed: number) {
     [-6, -490, 121],
     [-12, -321, 80],
   ]) {
-    cluster(b, x, y, w, w * 0.8, s, seed + x)
+    cluster(b, x, y, w, w * 0.8, s, seed + x, true)
   }
 }
 function fence(b: Brush, x: number, w: number, snow: boolean) {
@@ -124,7 +179,9 @@ export function ground(b: Brush, x: number, w: number, s: number) {
     ? ['#8db5da', '#ebfcff', '#aecbe1']
     : fall
       ? ['#ad5026', '#ffce49', '#cd6321']
-      : ['#388350', '#bdda4f', '#589831']
+      : s === 0
+        ? ['#6aad5b', '#cde878', '#8bc552']
+        : ['#367849', '#a6ce47', '#4f8837']
   const hill = (u: number) =>
     -108 +
     15 * Math.sin(u / 231) +
@@ -143,21 +200,44 @@ export function ground(b: Brush, x: number, w: number, s: number) {
         v,
         u + r() * 6 - 1,
         v - r() * 14,
-        r() < 0.48 ? '#fffc9559' : '#284f462e',
+        snow
+          ? r() < 0.48
+            ? '#f6fcff99'
+            : '#54759e25'
+          : r() < 0.48
+            ? '#fffc9559'
+            : '#284f462e',
         1 + r() * 3,
       )
     }
     fence(b, x, w, snow)
-    for (let j = 0; j < 200; j++) {
-      const u = x + r() * w,
-        v = hill(u) + 38 + r() * 38
-      b.oval(
-        u,
-        v,
-        3 + r() * 4,
-        2 + r() * 2,
-        ['#ff6765', '#fff8ab', '#fffbed', '#fab736'][j % 4],
-      )
+    // Separate seeds keep the cobblestones in place as the beds change.
+    const scatter = random(x + 2104)
+    for (let j = 0; j < (snow ? 38 : fall ? 70 : 135); j++) {
+      const u = x + scatter() * w,
+        v = hill(u) + 38 + scatter() * 38
+      if (snow) b.oval(u, v, 7 + scatter() * 14, 2, '#ffffffac')
+      else if (fall)
+        b.oval(
+          u,
+          v,
+          7,
+          2.7,
+          j % 2 ? '#a23f27' : '#fcc34b',
+          undefined,
+          0,
+          scatter() * 2 - 1,
+        )
+      else
+        b.oval(
+          u,
+          v,
+          3 + scatter() * 4,
+          2 + scatter() * 2,
+          (s === 0
+            ? ['#fff1f7', '#fcc2ce', '#fff9e3', '#faf3d0']
+            : ['#ff6765', '#fff8ab', '#fffbed', '#fab736'])[j % 4],
+        )
     }
   }
   // Broken-edged cobblestone surface.
@@ -200,7 +280,13 @@ export function ground(b: Brush, x: number, w: number, s: number) {
       -49 + r() * 106,
       1 + r() * 4,
       0.6 + r(),
-      r() < 0.6 ? '#fff5b994' : '#78443533',
+      snow
+        ? r() < 0.6
+          ? '#fffef694'
+          : '#526a9138'
+        : r() < 0.6
+          ? '#fff5b994'
+          : '#78443533',
     )
   b.c.restore()
   if (dock) {
@@ -243,45 +329,137 @@ export function ground(b: Brush, x: number, w: number, s: number) {
     )
   }
 }
-export function wildflowers(b: Brush, s: number, seed: number) {
+// Both the roadside beds and the foreground use the same seasonal cycle.
+export function roadside(b: Brush, s: number, seed: number) {
   const r = random(seed)
-  for (let j = 0; j < 90; j++) {
-    const x = r() * 128 - 64,
-      y = r() * 19,
-      k = r()
+  if (s >= 2) {
+    const winter = s === 3
+    // A few bent stalks stand above the winter snow. In autumn the bed
+    // is still full of grasses, golden seed heads and fallen leaves.
+    for (let i = 0; i < (winter ? 4 : 15); i++) {
+      const x = r() * 126 - 63,
+        y = r() * 12 + 9
+      b.at(
+        x,
+        y,
+        () => {
+          for (let j = 0; j < 6; j++) {
+            const tip = r() * 46 - 23,
+              h = (winter ? 14 : 28) + r() * 27
+            b.path(
+              `M0 0Q${tip * 0.2} -${h * 0.84} ${tip} -${h}`,
+              undefined,
+              winter
+                ? '#926d52'
+                : ['#a5422a', '#c96224', '#ffa931', '#835328'][j % 4],
+              1.5 + r() * 1.6,
+            )
+            if (j === 0 || (!winter && j % 3 === 1)) {
+              b.oval(
+                tip,
+                -h,
+                2.4,
+                7.5,
+                winter ? '#af8052' : '#ffcc54',
+                '#865335',
+                0.9,
+                tip / 29,
+              )
+              if (winter) b.oval(tip, -h - 4, 4, 2.6, '#fffdf7')
+            }
+          }
+        },
+        winter ? 0.54 + r() * 0.35 : 0.74 + r() * 0.36,
+      )
+    }
+    if (winter) {
+      for (let i = 0; i < 7; i++) {
+        const x = -61 + i * 20,
+          y = 7 + r() * 10,
+          w = 16 + r() * 15
+        b.oval(x, y, w, 7, '#7297bd82')
+        b.oval(x, y - 4, w, 8 + r() * 6, '#d3e9fa')
+        b.oval(x - 3, y - 8, w * 0.88, 6 + r() * 5, '#fffefa')
+      }
+    } else {
+      for (let i = 0; i < 40; i++)
+        b.at(
+          r() * 133 - 66,
+          r() * 30 - 9,
+          () => {
+            b.path(
+              'M-11 0L-4 -3L-5 -6L2 -4L9 0L2 4L-6 6L-4 2Z',
+              ['#f7ae26', '#ce4528', '#e77019', '#ffdc68'][i % 4],
+              '#8f3925',
+              0.8,
+            )
+            b.line(-12, 0, 5, 0, '#a44b2b', 0.9)
+          },
+          0.54 + r() * 0.6,
+          r() * 2 - 1,
+        )
+    }
+    return
+  }
+  const spring = s === 0
+  const foliage = spring ? ['#92c853', '#389467'] : ['#539b36', '#1d7053']
+  const petals = spring
+    ? ['#fff9f9', '#fca6bd', '#ffe2e9', '#fffce0']
+    : ['#fffce9', '#ffd433', '#ff684f', '#ffb442']
+  for (let j = 0; j < 85; j++) {
+    const k = r()
     b.oval(
-      x,
-      y,
+      r() * 128 - 64,
+      r() * 19,
       4 + k * 4,
-      10 + k * 15,
-      s === 3 ? (j % 2 ? '#81b9b7' : '#39768d') : j % 2 ? '#539b36' : '#1d7053',
+      (spring ? 7 : 12) + k * 14,
+      foliage[j % 2],
       undefined,
       0,
       r() * 2 - 1,
     )
   }
-  for (let i = 0; i < 17; i++)
+  for (let i = 0; i < (spring ? 12 : 17); i++) {
+    const x = r() * 130 - 65,
+      y = -r() * (spring ? 33 : 47)
+    b.line(x, y, x + 4, 12, '#42653e', 2)
     b.at(
-      r() * 130 - 65,
-      -r() * 47,
+      x,
+      y,
       () => {
-        b.line(0, 0, 4, 36, '#42653e', 2)
-        const petal = ['#fffce9', '#ffd433', '#ff684f', '#f995c3', '#fffce9'][
-          i % 5
-        ]
-        for (let j = 0; j < 5; j++)
+        if (spring && i % 3 === 0) {
+          b.path(
+            'M0 4Q-11 -2 -5 -12L0 -8L4 -13Q11 -4 0 4Z',
+            '#ff92b1',
+            '#9e455c',
+            1,
+          )
+          return
+        }
+        const count = spring ? 5 : 8
+        for (let j = 0; j < count; j++)
           b.at(
             0,
             0,
-            () => b.oval(0, 6, 4, 6, petal, '#87374375', 0.85),
+            () =>
+              b.oval(
+                0,
+                6,
+                spring ? 4.6 : 3.1,
+                6,
+                petals[i % 4],
+                '#87374375',
+                0.85,
+              ),
             1,
-            (j * tau) / 5,
+            (j * tau) / count,
           )
-        b.oval(0, 0, 4, 4, '#ffb423', '#ad4b29', 1)
+        b.oval(0, 0, 4, 4, spring ? '#ffca54' : '#ffad25', '#ad4b29', 1)
       },
-      0.53 + r() * 0.68,
+      0.53 + r() * 0.65,
       r(),
     )
+  }
 }
 export function lampPost(b: Brush, t: number, night: number) {
   const iron = '#213949',

@@ -1,5 +1,7 @@
 varying vec2 vUv;
 uniform vec2 size;
+uniform vec3 gain,air;
+uniform float veil,windowLight;
 uniform float horizon,cityOffset,t,phase,night,gold,cover,fog,solar,drift;
 uniform sampler2D skyline,windows,noiseMap;
 
@@ -72,12 +74,17 @@ void main(){
  vec4 lightMap=texture2D(windows,coord);
  vec3 dots=lightMap.rgb*lightMap.a;
  float schedule=hash(floor(coord*vec2(117.,19.)));
- float lit=smoothstep(.08,.96,night+.22*gold+schedule*.27);
- vec3 buildings=city.rgb*mix(vec3(1.),vec3(.96,.62,.72),gold)*mix(vec3(1.),vec3(.16,.23,.45),night);
+ float lit=smoothstep(.14,1.,windowLight+schedule*.28);
+ // Glass and sunlit upper floors catch more low-angle light than the street.
+ float facing=smoothstep(.40,.91,dot(city.rgb,vec3(.26,.62,.12)));
+ float sunward=1.-smoothstep(0.,.49,abs(pos.x/size.x-(solar-.72)*.81));
+ float sunlight=(1.-cover)*(1.-night)*sunward*facing;
+ vec3 buildings=mix(city.rgb*gain,air,veil);
+ buildings+=vec3(1.,.69,.31)*sunlight*(.085+.28*gold);
  buildings+=dots*lit*(.84+.16*sin(t*.75+schedule*19.));
  if(river<0.){
- if(coord.y<1.)col=mix(col,buildings,city.a*(1.-.16*cover));
- col=mix(col,edge,(1.-smoothstep(0.,.32,alt))*(.16+.5*fog));
+ if(coord.y<1.)col=mix(col,buildings,city.a);
+ col=mix(col,edge,(1.-smoothstep(0.,.32,alt))*(.10+.23*fog));
  }else{
  vec3 sea=pigment(vec3(.07,.61,.82),vec3(.49,.36,.59),vec3(.045,.11,.32));
  float n=fbm(vec2(pos.x*.018+t*.17,river*.37+t*.59));

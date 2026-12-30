@@ -24,9 +24,9 @@ The default entrance starts at the house on New York time. The default tab title
 
 ## Rendering and extension points
 
-- `src/world/sky.ts` runs a Three.js orthographic shader for clouds, light, stars and water. `manhattan.ts` draws seeded facade and window textures shared by the skyline and reflections. A simpler Canvas path handles browsers without WebGL2.
+- `src/world/sky.ts` runs a Three.js orthographic shader for clouds, light, stars and water. `manhattan.ts` draws seeded facade and window textures shared by the skyline and reflections. The WebGL and Canvas paths share the same time and weather lighting model for the buildings and their reflections.
 - `src/world/harbor.ts` draws simulated traffic. Daylight, cloud cover, wind and temperature control recreation on the river. The ferry runs around the clock. Fog and high winds hide the helicopter.
-- `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts.
+- `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts. Spring buds and summer flowers give way to autumn grasses and winter seed heads. Snow covers the beds and eaves without changing the season of the trees.
 - `src/travelers.js` contains the cast, generated SVG limbs and behavior logic. Add an entry with a unique ID, appearance and action. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.
 - `src/vehicles.js` assembles vector panels, wheels and wipers using a shared axle projection. `src/cars.js` controls both Falcon Wing hinges, lighting and the Juniper flash sequence. `src/drive.js` tracks the loop, tunnel transition and wheel rotation.
 - `src/content.js` contains English and Chinese labels, destinations and missions. Update the local Chinese font subsets when adding glyphs. Font licenses are in `public/fonts`.

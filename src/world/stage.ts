@@ -1,7 +1,7 @@
 import { Brush, Frame, surface, mod, clamp } from './brush'
 import { cottage, drawHouse, mechanisms } from './house'
 import { airTraffic, river } from './harbor'
-import { tree, ground, wildflowers, cluster, lampPost } from './garden'
+import { tree, ground, roadside, cluster, lampPost } from './garden'
 import { discoveries, sailboats } from './discover'
 import { constellation } from './wishes'
 import { sky } from './sky'
@@ -82,7 +82,9 @@ export function world(
       night,
       season: s,
     } = f
-    const key = [s, p].join(',')
+    // Snow can cover the ground in any season without changing deciduous trees.
+    const coverSeason = f.weather.kind === 'flurry' ? 3 : s
+    const key = [s, coverSeason, p].join(',')
     if (key !== prev) {
       cache.clear()
       prev = key
@@ -190,7 +192,7 @@ export function world(
         -77,
         357,
         164,
-        (q) => cluster(q, 0, -52, 130, 62, s === 0 ? 1 : s, (i % 3) - 1),
+        (q) => cluster(q, 0, -52, 130, 62, s, (i % 3) - 1),
         1,
         sway * 3,
       )
@@ -198,11 +200,11 @@ export function world(
     for (let i = Math.floor(left / 480); i <= right / 480; i++)
       sprite('road' + i, 240 + i * 480, 485, 480, 698, (q) => {
         q.c.translate(-240 - i * 480, -485)
-        ground(q, i * 480, 480, s)
+        ground(q, i * 480, 480, coverSeason)
       })
     if (left < 690 && right > 20) {
       sprite('house', cottage, -27, 660, 690, (q) =>
-        q.at(0, -33, () => drawHouse(q, s === 3)),
+        q.at(0, -33, () => drawHouse(q, coverSeason)),
       )
       a.at(cottage, -60, () => mechanisms(a, f))
     }
@@ -222,12 +224,12 @@ export function world(
         )
           continue
         sprite(
-          'flowers' + (i % 5),
+          'roadside' + (i % 5),
           place,
           j ? 149 : -20,
           198,
           136,
-          (q) => q.at(0, -56, () => wildflowers(q, s, (i % 5) + 345)),
+          (q) => q.at(0, -56, () => roadside(q, coverSeason, (i % 5) + 345)),
           j ? 1.16 : 0.79,
           sway * 7 * Math.sin(i + 1),
         )
@@ -245,7 +247,7 @@ export function world(
         368,
         440,
         300,
-        (q) => cluster(q, 0, -113, 181, 93, s === 0 ? 1 : s, (i % 4) + 100),
+        (q) => cluster(q, 0, -113, 181, 93, s, (i % 4) + 100),
         1.3 + 0.17 * Math.sin(i * 4),
         sway * 4,
       )

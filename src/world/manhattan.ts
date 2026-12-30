@@ -6,15 +6,23 @@ export const span = 3000,
 export function manhattan(scale: number) {
   const island = -372,
     wtc = -200
-  // Leave a patch of sky behind the crown and raised torch.
+  // Lower just the blocks immediately behind Liberty’s crown.
   const profile = (x: number) =>
-    0.32 + 0.68 * clamp((Math.abs(x - island) - 55) / 116)
+    0.68 + 0.32 * clamp((Math.abs(x - island) - 25) / 62)
   const c = surface(span, height, scale),
     l = surface(span, height, scale)
   const b = new Brush(c),
     lights = new Brush(l),
     r = random(729)
   for (const ctx of [c, l]) ctx.translate(span / 2, height)
+  // Sunlit and shaded faces of glass, limestone, terra cotta and slate.
+  const materials = [
+    ['#99c5cf', '#547c98'],
+    ['#f2d6aa', '#a98172'],
+    ['#dc9d7f', '#8d6165'],
+    ['#a1bbb5', '#506f7a'],
+    ['#bdafbc', '#706580'],
+  ]
   function block(
     x: number,
     base: number,
@@ -25,11 +33,19 @@ export function manhattan(scale: number) {
   ) {
     const y = base - h
     l.clearRect(x, y, w, h)
-    const light = ['#c3e5f3', '#97cee7', '#63afda', '#548fbc'][d]
-    const shade = ['#a4cee6', '#7db7db', '#508ebd', '#336595'][d]
+    const material =
+      materials[Math.abs(Math.floor(x * 31 + h * 17)) % materials.length]
+    const [light, shade] =
+      d === 0
+        ? ['#e1ded0', '#b6bdc9']
+        : d === 1
+          ? ['#c1cdd2', '#9099ae']
+          : material
     b.rect(x, y, w, h, b.grad(x, y, 0, h, light, shade))
+    if (d === 3) b.rect(x, y, w, h, '#3e314732')
     const edge = w * (0.24 + r() * 0.25)
     b.rect(x + w - edge, y, edge, h, shade)
+    b.rect(x + w - edge, y, edge, h, '#352c502e')
     b.rect(x, y, 1.2, h, '#fff7deaa')
     b.rect(x, y, w, 1, '#fff6dd')
     for (let u = x + 2; u < x + w - 1; u += 4) {
@@ -59,7 +75,7 @@ export function manhattan(scale: number) {
             profile(x + w / 2) -
           d * 12
       block(x, -1, w, h, d, Math.floor(r() * 3))
-      b.rect(x + 3, -h - 7, w * 0.55, 6, '#aad5e8')
+      b.rect(x + 3, -h - 7, w * 0.55, 6, '#bdc3c5')
       if (r() < 0.3) b.line(x + 4, -h, x + 4, -h - r() * 29, '#a4cde3', 1)
       x += w * 0.89
     }
@@ -68,6 +84,25 @@ export function manhattan(scale: number) {
     const w = 15 + r() * 40
     block(x, 0, w, (56 + r() * 92) * profile(x + w / 2), 2, Math.floor(r() * 3))
     x += w * 0.88
+  }
+  // A second row of setback roofs frames the statue without touching the torch.
+  for (const [dx, w, h] of [
+    [-123, 31, 153],
+    [-89, 25, 182],
+    [-61, 31, 116],
+    [-27, 37, 86],
+    [12, 24, 106],
+    [39, 31, 145],
+    [72, 35, 190],
+    [111, 23, 136],
+  ]) {
+    const x = island + dx
+    block(x, 0, w, h, 2, 1)
+    block(x + 3, -h, w - 6, 8, 2)
+    if (h > 130) {
+      b.line(x + 9, -h - 9, x + 9, -h - 21, '#70667a', 1.4)
+      b.rect(x + 6, -h - 15, w * 0.46, 6, '#998389')
+    }
   }
   // Midtown setbacks, crown and antenna.
   const empire = -796
@@ -116,15 +151,15 @@ export function manhattan(scale: number) {
     l.clearRect(wtc - 42, -368, 84, 368)
     b.path(
       'M-42 0L-27 -289H27L42 0Z',
-      b.grad(0, -289, 0, 289, '#7cc9ef', '#307bb5', '#315884'),
+      b.grad(0, -289, 0, 289, '#b3d6e6', '#6399ae', '#475978'),
       '#376695',
       1.2,
     )
-    b.path('M-42 0L-27 -289L-6 0Z', '#b3e6f6', edge, 1.5)
-    b.path('M-6 0L27 -289L42 0Z', '#215485', edge, 1.4)
+    b.path('M-42 0L-27 -289L-6 0Z', '#e9e6d5', edge, 1.5)
+    b.path('M-6 0L27 -289L42 0Z', '#466985', edge, 1.4)
     b.path(
       'M-6 0L-27 -289H27Z',
-      b.grad(-26, -289, 24, 261, '#daffff', '#70c2e8', '#4a92c9'),
+      b.grad(-26, -289, 24, 261, '#fff4dc', '#96cbd7', '#607da2'),
       '#ebffff',
       1.3,
     )
@@ -175,7 +210,7 @@ export function manhattan(scale: number) {
     [-939, 218],
   ]) {
     block(x, 0, 52, h, 2, 2)
-    b.at(x, -h, () => b.path('M0 2L52 -28V2Z', '#71afd2', '#ccedf2', 1))
+    b.at(x, -h, () => b.path('M0 2L52 -28V2Z', '#849aa9', '#f2eadc', 1))
   }
   for (let x = -1500; x < 1500;) {
     const w = 10 + r() * 53,
@@ -208,7 +243,14 @@ export function manhattan(scale: number) {
     })
   }
   // Liberty Island, drawn in the same projection as the shoreline.
-  l.clearRect(island - 61, -205, 122, 205)
+  // Mask only the silhouette, keeping windows between the buildings at night.
+  lights.at(island, 0, () => {
+    l.globalCompositeOperation = 'destination-out'
+    lights.path(
+      'M-80 0L-68 -10L-30 -14L-24 -58H-20L-11 -107L-21 -123L-28 -169H-16L-10 -143H8L9 -121L24 -127L29 -104L17 -98L21 -58H26L28 -14H50L80 0Z',
+      '#000',
+    )
+  })
   b.at(island, 0, () => {
     const sea = '#337e7b',
       light = '#8cd9b6',

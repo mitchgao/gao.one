@@ -13,11 +13,57 @@ import {
 } from 'three'
 import fragmentShader from './sky.frag?raw'
 import { manhattan, span, height } from './manhattan'
-import { Brush, Frame, random } from './brush'
+import { Brush, Frame, random, surface } from './brush'
 
 // Keep Liberty and One WTC in the open water view beside the cottage on phones.
 const cityOffset = (f: Frame) =>
   Math.max(0, 1050 - f.width) * 0.4 - f.camera * 0.23
+
+// The two renderers share the same daylight, atmospheric veil and window schedule.
+// Multiply the material first, then add air between the viewer and the far bank.
+function cityLight({ hour, night, gold, sun, weather }: Frame) {
+  const { kind, cover } = weather
+  const rain = kind === 'rain',
+    snow = kind === 'flurry',
+    fog = kind === 'fog'
+  const blend = (a: number[], b: number[], t: number) =>
+    a.map((v, i) => v + (b[i] - v) * t)
+  const dawn = hour < 12
+  const lowSun = Math.pow(Math.abs(sun * 2 - 1), 2)
+  const warm = Math.max(gold, lowSun * 0.76) * (1 - 0.78 * cover)
+  const cloud = rain
+    ? [0.68, 0.73, 0.82]
+    : snow
+      ? [0.91, 0.92, 0.96]
+      : [0.85, 0.85, 0.91]
+  const daylight = blend([1, 0.99, 0.94], cloud, cover)
+  const tint = blend(daylight, dawn ? [1, 0.78, 0.73] : [1, 0.64, 0.49], warm)
+  const gain = blend(tint, [0.19, 0.21, 0.37], night)
+  const haze = blend(
+    [1, 0.9, 0.72],
+    dawn ? [1, 0.68, 0.59] : [1, 0.46, 0.25],
+    warm,
+  )
+  const air = blend(
+    blend(haze, snow ? [0.92, 0.94, 1] : [0.72, 0.74, 0.78], cover),
+    [0.16, 0.13, 0.34],
+    night,
+  )
+  const veil =
+    (fog
+      ? 0.55
+      : snow
+        ? 0.27
+        : rain
+          ? 0.16
+          : 0.05 + 0.1 * cover + 0.23 * warm) *
+    (1 - 0.65 * night)
+  const windowLight = Math.min(
+    1,
+    night + 0.36 * gold + 0.28 * cover * cover + (rain ? 0.12 : 0),
+  )
+  return { gain, air, veil, windowLight }
+}
 
 export function sky(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false })
@@ -64,6 +110,7 @@ export function sky(canvas: HTMLCanvasElement) {
       h = Math.round(f.height * f.pixel)
     if (w !== canvas.width || h !== canvas.height) renderer.setSize(w, h, false)
     const params = {
+      ...cityLight(f),
       size: [f.width, f.height],
       horizon: f.baseline - 255,
       cityOffset: cityOffset(f),
@@ -92,6 +139,31 @@ function fallback(
 ) {
   const c = canvas.getContext('2d')!,
     b = new Brush(c)
+  const tile = surface(city.width, city.height, 1)
+  const rgb = (values: number[]) =>
+    'rgb(' + values.map((n) => Math.round(255 * n)).join(',') + ')'
+  let previous = ''
+  function tintTile({ gain, air, veil }: ReturnType<typeof cityLight>) {
+    const light = rgb(gain),
+      fog = rgb(air),
+      key = [light, fog, veil.toFixed(2)].join()
+    if (key === previous) return
+    previous = key
+    tile.save()
+    tile.globalCompositeOperation = 'copy'
+    tile.drawImage(city, 0, 0)
+    tile.globalCompositeOperation = 'multiply'
+    tile.fillStyle = light
+    tile.fillRect(0, 0, city.width, city.height)
+    tile.globalCompositeOperation = 'source-over'
+    tile.fillStyle = fog
+    tile.globalAlpha = veil
+    tile.fillRect(0, 0, city.width, city.height)
+    tile.globalAlpha = 1
+    tile.globalCompositeOperation = 'destination-in'
+    tile.drawImage(city, 0, 0)
+    tile.restore()
+  }
   return (f: Frame) => {
     const { width: w, height: h, baseline, pixel, night } = f,
       y = baseline - 255
@@ -136,29 +208,23 @@ function fallback(
         b.oval(x + j * 23, base, 31 + 38 * r(), 12 + r() * 43, cloud)
     }
     c.restore()
+    const lighting = cityLight(f)
+    tintTile(lighting)
     for (let i = -1; i < 2; i++) {
       const x = w / 2 - span / 2 + i * span + cityOffset(f)
-      c.drawImage(city, x, y - height, span, height)
+      if (x > w || x + span < 0) continue
       c.save()
+      c.drawImage(tile.canvas, x, y - height, span, height)
+      c.globalAlpha = lighting.windowLight ** 2
+      c.drawImage(lights, x, y - height, span, height)
       c.translate(0, y)
       c.scale(1, -0.46)
       c.globalAlpha = 0.28
-      c.drawImage(city, x, -height, span, height)
-      c.globalAlpha = night * 0.45
+      c.drawImage(tile.canvas, x, -height, span, height)
+      c.globalAlpha = lighting.windowLight ** 2 * 0.45
       c.drawImage(lights, x, -height, span, height)
       c.restore()
     }
-    c.globalAlpha = night * 0.67
-    b.rect(0, 0, w, y, b.grad(0, 0, 0, y, '#06144300', '#061443cc', '#061443'))
-    c.globalAlpha = night
-    for (let i = -1; i < 2; i++)
-      c.drawImage(
-        lights,
-        w / 2 - span / 2 + i * span + cityOffset(f),
-        y - height,
-        span,
-        height,
-      )
     c.globalAlpha = 1
     for (let i = 0; i < 280; i++)
       b.rect(
