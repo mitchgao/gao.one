@@ -1,9 +1,14 @@
-import { Brush, random, surface } from './brush'
+import { Brush, clamp, random, surface } from './brush'
 export const span = 3000,
   height = 380
 // Independent facade and light maps, in river coordinates. The same geometry
 // feeds the sky and the distorted reflection below the shoreline.
 export function manhattan(scale: number) {
+  const island = -372,
+    wtc = -200
+  // Leave a patch of sky behind the crown and raised torch.
+  const profile = (x: number) =>
+    0.32 + 0.68 * clamp((Math.abs(x - island) - 55) / 116)
   const c = surface(span, height, scale),
     l = surface(span, height, scale)
   const b = new Brush(c),
@@ -48,7 +53,11 @@ export function manhattan(scale: number) {
   for (let d = 0; d < 2; d++) {
     for (let x = -1500; x < 1500;) {
       const w = 10 + r() * 37,
-        h = (0.65 + 0.35 * Math.sin(x * 0.008) ** 2) * (55 + r() * 138) - d * 12
+        h =
+          (0.65 + 0.35 * Math.sin(x * 0.008) ** 2) *
+            (55 + r() * 138) *
+            profile(x + w / 2) -
+          d * 12
       block(x, -1, w, h, d, Math.floor(r() * 3))
       b.rect(x + 3, -h - 7, w * 0.55, 6, '#aad5e8')
       if (r() < 0.3) b.line(x + 4, -h, x + 4, -h - r() * 29, '#a4cde3', 1)
@@ -57,11 +66,11 @@ export function manhattan(scale: number) {
   }
   for (let x = -1500; x < 1500;) {
     const w = 15 + r() * 40
-    block(x, 0, w, 56 + r() * 92, 2, Math.floor(r() * 3))
+    block(x, 0, w, (56 + r() * 92) * profile(x + w / 2), 2, Math.floor(r() * 3))
     x += w * 0.88
   }
   // Midtown setbacks, crown and antenna.
-  const empire = -318
+  const empire = -796
   for (const [w, h] of [
     [94, 120],
     [73, 178],
@@ -73,7 +82,7 @@ export function manhattan(scale: number) {
   ])
     block(empire - w / 2, 0, w, h, 2, 1)
   spire(empire, 301)
-  const chrysler = -145
+  const chrysler = -608
   block(chrysler - 22, 0, 44, 198, 2, 1)
   for (let i = 0; i < 6; i++) {
     const y = -195 - i * 9,
@@ -100,29 +109,77 @@ export function manhattan(scale: number) {
       )
   }
   spire(chrysler, 232)
-  const wtc = -598
-  block(wtc - 36, 0, 72, 260, 2)
+  // One World Trade Center. The glass faces alternate between upright
+  // and inverted triangles and meet at the corners of the square roof.
   b.at(wtc, 0, () => {
-    b.path('M-36 0L-36 -260L-21 -260Z', '#bbeaf6')
-    b.path('M-21 -260L36 0L-36 0Z', '#2e6aa548', '#e2f4fbaa', 1)
-    b.path('M36 0L20 -260H36Z', '#c3e4ef')
-    b.rect(-21, -267, 42, 7, '#618cae')
+    const edge = '#dbfaff'
+    l.clearRect(wtc - 42, -368, 84, 368)
+    b.path(
+      'M-42 0L-27 -289H27L42 0Z',
+      b.grad(0, -289, 0, 289, '#7cc9ef', '#307bb5', '#315884'),
+      '#376695',
+      1.2,
+    )
+    b.path('M-42 0L-27 -289L-6 0Z', '#b3e6f6', edge, 1.5)
+    b.path('M-6 0L27 -289L42 0Z', '#215485', edge, 1.4)
+    b.path(
+      'M-6 0L-27 -289H27Z',
+      b.grad(-26, -289, 24, 261, '#daffff', '#70c2e8', '#4a92c9'),
+      '#ebffff',
+      1.3,
+    )
+    for (let i = 0; i < 60; i++) {
+      const y = -285 + i * 4.7,
+        w = 27 + (y + 289) * 0.052
+      b.line(-w, y, w, y, '#27539261', 0.95)
+      for (let j = -5; j <= 5; j++) {
+        const x = (j * w) / 6
+        b.rect(
+          x - 1.2,
+          y + 0.6,
+          2.4,
+          2.4,
+          r() < 0.65 ? '#16457844' : '#cef8ff88',
+        )
+        if (r() < 0.43)
+          lights.rect(
+            wtc + x - 1.2,
+            y + 0.6,
+            2.4,
+            2.4,
+            r() < 0.4 ? '#ffde9a' : '#c1edff',
+          )
+      }
+    }
+    for (let i = -4; i <= 4; i++)
+      b.line(i * 6, -289, i * 9.7, 0, '#c7edff80', 0.8)
+    b.rect(-27, -297, 54, 9, '#467098', edge, 1)
+    b.oval(0, -298, 18, 3, '#6083a6', edge, 1)
+    b.path('M-4 -298L-2 -340H2L4 -298Z', '#b7deed', '#416e92', 1.4)
+    b.line(0, -340, 0, -364, '#456c90', 2)
+    for (const y of [-317, -326, -335, -344])
+      b.line(-2.5, y, 2.5, y, '#edefed', 2)
+    lights.line(wtc - 26, -293, wtc + 26, -293, '#a5edff', 3)
+    lights.line(wtc, -299, wtc, -343, '#baefff', 2.7)
+    lights.oval(wtc, -364, 2, 2, '#ff654b')
+    lights.glow(wtc, -364, 8, '#ff6754d0')
+    lights.line(wtc - 27, -288, wtc - 6, 0, '#9adffe89', 1.2)
+    lights.line(wtc + 27, -288, wtc - 6, 0, '#9adffe89', 1.2)
   })
-  spire(wtc, 267)
   for (const [x, h] of [
     [39, 222],
     [107, 262],
     [209, 195],
     [682, 210],
     [775, 259],
-    [-855, 218],
+    [-939, 218],
   ]) {
     block(x, 0, 52, h, 2, 2)
     b.at(x, -h, () => b.path('M0 2L52 -28V2Z', '#71afd2', '#ccedf2', 1))
   }
   for (let x = -1500; x < 1500;) {
     const w = 10 + r() * 53,
-      h = 18 + r() * 74
+      h = (18 + r() * 74) * profile(x + w / 2)
     block(x, 0, w, h, 3, Math.floor(r() * 3))
     if (r() < 0.45) block(x + 2, -h, w * 0.59, 7 + r() * 12, 3)
     x += w * 0.93
@@ -151,42 +208,75 @@ export function manhattan(scale: number) {
     })
   }
   // Liberty Island, drawn in the same projection as the shoreline.
-  const island = -927
-  l.clearRect(island - 21, -150, 42, 148)
+  l.clearRect(island - 61, -205, 122, 205)
   b.at(island, 0, () => {
-    const sea = '#357782',
-      light = '#81c4b2',
-      edge = '#24546a'
+    const sea = '#337e7b',
+      light = '#8cd9b6',
+      edge = '#1f5260'
+    // Fort Wood, granite pedestal and observation deck.
     b.path(
-      'M-64 0L-51 -12H-22L-18 -42H-24V-51H22V-42H16L21 -12H49L69 0Z',
-      '#7495af',
+      'M-80 0L-68 -9L-44 -13H-30L-23 -21L-19 -51H19L23 -21L30 -13H54L80 0Z',
+      '#758fa3',
       edge,
       2,
     )
-    b.rect(-15, -41, 22, 25, '#c1c6be')
-    for (let x = -12; x < 12; x += 7) b.rect(x, -37, 3, 8, edge)
+    b.path('M-23 -18L-18 -52H7L11 -18Z', '#f2d29b')
+    for (let x = -15; x < 16; x += 7) b.rect(x, -46, 3.5, 11, '#47596a')
+    for (const [y, w] of [
+      [-17, 29],
+      [-29, 22],
+      [-52, 25],
+      [-58, 21],
+    ]) {
+      b.rect(-w, y, w * 2, 5, '#d5b993', edge, 1.3)
+      b.rect(-w, y, w * 1.32, 1.5, '#ffecb4')
+    }
+    // Mantle, raised right arm and tablet.
     b.path(
-      'M-15 -52L-10 -92L-16 -103L-22 -140L-16 -140L-8 -111L5 -108L17 -92L13 -53Z',
+      'M-19 -59L-13 -89L-10 -107L-20 -123L-18 -133L-26 -165L-18 -166L-11 -139L-5 -132H7L19 -118L15 -94L20 -59Z',
       sea,
       edge,
-      2,
+      2.3,
     )
     b.path(
-      'M-14 -52L-6 -87L3 -102L-3 -72L-8 -52ZM-9 -96L-18 -126L-6 -108L2 -105Z',
+      'M-23 -165L-16 -135L-12 -133L-19 -165ZM-18 -131L-7 -125L7 -131L-12 -106ZM-17 -60L-5 -103L7 -117L-5 -76L-7 -60Z',
       light,
     )
-    b.path('M7 -99L17 -105L23 -86L13 -84Z', light, edge)
-    b.oval(0, -116, 7, 10, sea, edge)
-    for (let i = -3; i <= 3; i++)
-      b.at(0, -118, () => b.line(0, 0, 0, -17, sea, 2), 1, i * 0.48)
-    b.rect(-27, -148, 16, 8, sea, edge)
     b.path(
-      'M-24 -148Q-29 -154 -17 -165Q-19 -157 -13 -152L-15 -148Z',
-      '#ffd278',
-      '#9b6334',
-      1,
+      'M-14 -94L2 -110L13 -126M-16 -70L4 -99L14 -115M-1 -62L7 -91L13 -62M-13 -119L-3 -122',
+      undefined,
+      edge,
+      2.5,
     )
-    lights.glow(island - 20, -154, 19, '#ffcc47fc')
+    b.path('M9 -118L23 -126L28 -105L14 -99Z', light, edge, 2)
+    b.line(14, -115, 23, -120, '#e3f4bd', 1.6)
+    for (let i = -3; i <= 3; i++)
+      b.at(
+        0,
+        -143,
+        () => b.path('M-3 -6L0 -24L3 -6Z', sea, edge, 1),
+        1,
+        i * 0.48,
+      )
+    b.oval(0, -142, 8.5, 11, sea, edge, 1.8)
+    b.path('M-6 -145H2L-2 -133L-6 -138Z', light)
+    b.path('M-10 -146Q0 -154 10 -146', undefined, light, 3)
+    b.rect(-31, -172, 17, 8, sea, edge, 1.6)
+    b.line(-32, -172, -13, -172, '#fce39d', 2.5)
+    b.path(
+      'M-27 -173Q-35 -182 -20 -196Q-22 -188 -16 -185Q-11 -179 -18 -173Z',
+      '#ffbb42',
+      '#a05622',
+      1.7,
+    )
+    b.path('M-25 -174Q-28 -179 -21 -187L-20 -174Z', '#fff9b1')
+    lights.glow(island - 23, -181, 31, '#ffb230ff')
+    lights.oval(island - 23, -181, 4, 7, '#fff09c')
+    lights.glow(island, -97, 65, '#51d4b99c')
+    lights.glow(island, -140, 26, '#7cdeaa8a')
+    lights.line(island - 22, -51, island + 22, -51, '#ffdb8a', 2)
+    for (let x = -45; x <= 45; x += 15)
+      lights.oval(island + x, -10, 1.7, 1.7, '#fff6ac')
   })
   b.rect(-1500, -5, 3000, 5, '#3b6683')
   for (let i = 0; i < 650; i++)

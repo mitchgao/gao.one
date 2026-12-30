@@ -15,6 +15,10 @@ import fragmentShader from './sky.frag?raw'
 import { manhattan, span, height } from './manhattan'
 import { Brush, Frame, random } from './brush'
 
+// Keep Liberty and One WTC in the open water view beside the cottage on phones.
+const cityOffset = (f: Frame) =>
+  Math.max(0, 1050 - f.width) * 0.4 - f.camera * 0.23
+
 export function sky(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false })
   const [city, lights] = manhattan(
@@ -62,7 +66,7 @@ export function sky(canvas: HTMLCanvasElement) {
     const params = {
       size: [f.width, f.height],
       horizon: f.baseline - 255,
-      pan: f.camera,
+      cityOffset: cityOffset(f),
       t: f.time,
       phase: f.phase,
       night: f.night,
@@ -89,7 +93,7 @@ function fallback(
   const c = canvas.getContext('2d')!,
     b = new Brush(c)
   return (f: Frame) => {
-    const { width: w, height: h, baseline, pixel, night, camera } = f,
+    const { width: w, height: h, baseline, pixel, night } = f,
       y = baseline - 255
     if (
       canvas.width !== Math.round(w * pixel) ||
@@ -133,12 +137,7 @@ function fallback(
     }
     c.restore()
     for (let i = -1; i < 2; i++) {
-      const x =
-        w / 2 -
-        span / 2 -
-        camera * 0.23 +
-        i * span +
-        Math.max(0, 1100 - w) * 0.46
+      const x = w / 2 - span / 2 + i * span + cityOffset(f)
       c.drawImage(city, x, y - height, span, height)
       c.save()
       c.translate(0, y)
@@ -155,11 +154,7 @@ function fallback(
     for (let i = -1; i < 2; i++)
       c.drawImage(
         lights,
-        w / 2 -
-          span / 2 -
-          camera * 0.23 +
-          i * span +
-          Math.max(0, 1100 - w) * 0.46,
+        w / 2 - span / 2 + i * span + cityOffset(f),
         y - height,
         span,
         height,

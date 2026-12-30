@@ -1,6 +1,6 @@
 varying vec2 vUv;
 uniform vec2 size;
-uniform float horizon,pan,t,phase,night,gold,cover,fog,solar,drift;
+uniform float horizon,cityOffset,t,phase,night,gold,cover,fog,solar,drift;
 uniform sampler2D skyline,windows,noiseMap;
 
 float noise(vec2 p){return texture2D(noiseMap,p/256.).r;}
@@ -21,7 +21,7 @@ void main(){
  // The path is opaque below this line.
  if(river>207.){gl_FragColor=vec4(.09,.23,.36,1.);return;}
  float alt=max(0.,-river)/horizon;
- vec2 sky=vec2(pos.x+pan*.23-max(0.,1100.-size.x)*.46,river);
+ vec2 sky=vec2(pos.x-cityOffset,river);
  vec3 top=pigment(vec3(.069,.45,.86),vec3(.27,.26,.61),vec3(.035,.055,.21));
  vec3 edge=pigment(vec3(.89,.99,.98),vec3(1.,.68,.32),vec3(.36,.37,.69));
  vec3 mid=pigment(vec3(.28,.79,.99),vec3(1.,.45,.39),vec3(.09,.19,.45));
@@ -69,7 +69,8 @@ void main(){
  coord.x=fract(coord.x);
  coord.y=max(0.,coord.y);
  vec4 city=texture2D(skyline,coord);
- vec3 dots=texture2D(windows,coord).rgb;
+ vec4 lightMap=texture2D(windows,coord);
+ vec3 dots=lightMap.rgb*lightMap.a;
  float schedule=hash(floor(coord*vec2(117.,19.)));
  float lit=smoothstep(.08,.96,night+.22*gold+schedule*.27);
  vec3 buildings=city.rgb*mix(vec3(1.),vec3(.96,.62,.72),gold)*mix(vec3(1.),vec3(.16,.23,.45),night);

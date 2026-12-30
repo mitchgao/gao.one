@@ -1,4 +1,4 @@
-import { Brush, random, tau, Frame, mod } from './brush'
+import { Brush, random, tau } from './brush'
 const leaves = [
   ['#633c52', '#984563', '#db6688', '#ff9fb3', '#ffdecd'],
   ['#123f45', '#156552', '#40934d', '#8dc749', '#d7ee61'],
@@ -312,39 +312,4 @@ export function lampPost(b: Brush, t: number, night: number) {
     b.glow(0, -250, 47, '#fff881aa')
     b.oval(0, -4, 111, 17, '#ffbc3535')
   }
-}
-export function ferry(b: Brush, f: Frame) {
-  const x =
-    mod(f.time * 32 + f.width * 0.18 - f.camera * 0.55, f.width + 480) -
-    f.width / 2 -
-    180
-  b.at(
-    x,
-    -186 + Math.sin(f.time * 2) * 2,
-    () => {
-      for (let i = 0; i < 15; i++) {
-        const p = mod(i / 15 + f.time * 0.39, 1)
-        b.line(
-          -38 - p * 157,
-          7 + p * 9,
-          -56 - p * 130,
-          8 + p * 9,
-          '#efffc4a3',
-          1.4,
-        )
-      }
-      b.oval(0, 10, 68, 4, '#23517b82')
-      b.path('M-71 -10H77L57 8H-57Z', '#182f4c')
-      b.rect(-58, -30, 113, 20, '#fffde2', '#456075', 1)
-      b.rect(-39, -44, 68, 13, '#fff0c6', '#25485c', 1)
-      b.rect(-46, -48, 81, 5, '#e95d26')
-      b.rect(-70, -13, 140, 5, '#e44523')
-      b.line(-9, -48, -9, -67, '#233f57')
-      b.path('M-8 -66L-27 -61L-8 -57Z', '#ef4427')
-      for (let i = 0; i < 10; i++)
-        b.rect(i * 11 - 55, -26, 8, 9, f.night > 0.35 ? '#ffb32f' : '#195686')
-      for (let i = 0; i < 5; i++) b.rect(i * 12 - 34, -41, 10, 7, '#385486')
-    },
-    0.83,
-  )
 }

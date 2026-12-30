@@ -10,7 +10,7 @@ export function constellation(b: Brush, f: Frame) {
   const cx =
     w < 930
       ? -w * 0.14 - f.camera * 0.04
-      : -w * (0.1 + 0.11 * clamp(f.camera / 356))
+      : -Math.min(w / 2 - 155, 362 + 80 * clamp(f.camera / 356))
   const cy = (y - 255) * 0.28 - y
   b.at(
     cx,

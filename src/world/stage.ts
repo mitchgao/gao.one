@@ -1,6 +1,7 @@
 import { Brush, Frame, surface, mod, clamp } from './brush'
 import { cottage, drawHouse, mechanisms } from './house'
-import { ferry, tree, ground, wildflowers, cluster, lampPost } from './garden'
+import { airTraffic, river } from './harbor'
+import { tree, ground, wildflowers, cluster, lampPost } from './garden'
 import { discoveries, sailboats } from './discover'
 import { constellation } from './wishes'
 import { sky } from './sky'
@@ -114,31 +115,8 @@ export function world(
       c.translate(w / 2, y)
     }
     constellation(a, f)
-    const plane = mod(t * 42 + 215 - x * 0.11, w + 560) - w / 2 - 150
-    b.at(
-      plane,
-      -y * 0.81 + Math.sin(t * 0.2) * 7,
-      () => {
-        b.rect(
-          -226,
-          0,
-          210,
-          2,
-          b.grad(-226, 0, 210, 0, '#fffcea00', '#fffceab0'),
-        )
-        b.path(
-          'M-22 -8L-16 -8L-9 -3H1L-5 -14H1L10 -3Q25 -4 26 1L11 4L1 16H-6L0 4L-17 3Z',
-          '#fffcdf',
-          '#34648a',
-          1,
-        )
-        b.path('M-22 -8L-16 -8L-8 -2H-19Z', '#d53f28')
-        if (Math.sin(t * 6) > 0.45) b.glow(3, -10, 8, '#ff5a31ef')
-      },
-      0.68,
-      -0.064,
-    )
-    ferry(b, f)
+    airTraffic(b, f)
+    river(b, f)
     const used = new Set<string>()
     function sprite(
       id: string,

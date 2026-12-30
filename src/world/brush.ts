@@ -13,7 +13,13 @@ export type Frame = {
   wind: number
   phase: number
   sun: number
-  weather: { kind: string; cover: number; speed: number; direction: number }
+  weather: {
+    kind: string
+    cover: number
+    temp?: number
+    speed: number
+    direction: number
+  }
   lights: boolean
   rooms: number[]
   hall: number
