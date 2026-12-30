@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The default entrance starts at the house on New York time. Both entrances use the tab title “高 · All of us, as one”. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
+The default entrance starts at the house on New York time. Both entrances pair the 高 favicon with the tab title “GAO · Simply Us”. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
 
 ## Exploring
 

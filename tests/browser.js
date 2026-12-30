@@ -68,7 +68,11 @@ try {
       )
     await page.screenshot({ path: `.preview/${width}-home.png` })
     const tap = (selector) => page.locator(selector).tap({ timeout: 12000 })
-    assert.equal(await page.title(), '高 · All of us, as one')
+    assert.equal(await page.title(), 'GAO · Simply Us')
+    assert.equal(
+      await page.getAttribute('link[rel="icon"]', 'href'),
+      '/favicon.svg',
+    )
     if (width === 1440) {
       // Cycle the same cached roadside tiles back to winter. Sample the garden
       // layer directly, before the weather filter and the family are composited.
