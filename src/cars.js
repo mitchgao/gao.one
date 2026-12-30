@@ -2,8 +2,8 @@ import modelX from './model-x.svg?raw'
 import juniper from './juniper.svg?raw'
 
 export const cars = `
-  <button class="car x" type="button" aria-pressed="false">${modelX}</button>
-  <button class="car y" type="button">${juniper}</button>`
+  <button class="car y" type="button">${juniper}</button>
+  <button class="car x" type="button" aria-pressed="false">${modelX}</button>`
 
 // A short roof panel lifts the upper pivot. The long edge follows it
 // outwards while the other axis stays aligned with the length of the car.

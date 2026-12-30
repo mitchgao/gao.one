@@ -274,28 +274,19 @@ function update() {
     'scale(' + (1.12 - 0.09 * close) + ') translateX(' + (0.5 - pan) * 2 + '%)'
   for (const prop of props) prop.style.opacity = 1 - close
   const blend = (a, b) => a + (b - a) * close
-  // Keep both cars in frame. The Juniper sits a little nearer the viewer.
-  const unitWidth = narrow
-    ? Math.min(width * 0.72, height * 0.395)
-    : Math.min(width * 0.38, height * 0.76)
-  const xWidth = unitWidth * (1 - 0.15 * pan)
-  const yWidth = unitWidth * (0.8 + 0.16 * pan)
-  const pairWidth = xWidth + yWidth - unitWidth * (0.08 - 0.028 * pan)
-  const offset = Math.min(width * 0.215, unitWidth * 0.39)
-  const xLeft = narrow
-    ? (width - xWidth - offset) / 2
-    : width * 0.65 - pairWidth / 2
-  const yLeft = narrow
-    ? (width - yWidth + offset) / 2
-    : xLeft + pairWidth - yWidth
-  const yRoad = height * (narrow ? 0.84 : 0.85)
-  const xRoad = yRoad - unitWidth * (narrow ? 0.355 + 0.057 * pan : 0.105)
-  function placeCar(button, left, top, fraction, targetLeft, road, large) {
+  // Pan the two parking spaces together. The nearer Model X overlaps
+  // the rear quarter of the Juniper by the same amount in every shot.
+  const closeWidth = narrow
+    ? Math.min(width * 0.59, height * 0.53)
+    : Math.min(width * 0.4, height * 0.79)
+  const xWidth = blend(w * 0.141, closeWidth)
+  const center = width * ((narrow ? 0.492 : 0.65) + pan * 0.01)
+  const pairCenter = blend(w * 0.87, center - x)
+  const road = blend(h * 0.731, height * (narrow ? 0.8 : 0.85) - y)
+  function placeCar(button, px, baseline, carWidth) {
     const box = button.querySelector('svg').viewBox.baseVal
     const ratio = box.height / box.width
-    const carWidth = blend(w * fraction, large)
-    const px = blend(w * left, targetLeft - x)
-    const py = blend(h * top, road - large * ratio - y)
+    const py = baseline - carWidth * ratio
     Object.assign(button.style, {
       left: px + 'px',
       top: py + 'px',
@@ -307,8 +298,13 @@ function update() {
       Math.min(py + y + carWidth * ratio, height) - Math.max(py + y, 0)
     button.inert = visibleWidth < 24 || visibleHeight < 18
   }
-  placeCar(modelX, 0.748, 0.61, 0.132, xLeft, xRoad, xWidth)
-  placeCar(modelY, 0.872, 0.631, 0.118, yLeft, yRoad, yWidth)
+  placeCar(
+    modelY,
+    pairCenter - 0.78 * xWidth,
+    road - 0.072 * xWidth,
+    0.92 * xWidth,
+  )
+  placeCar(modelX, pairCenter - 0.22 * xWidth, road, xWidth)
   $('#shade').style.setProperty(
     '--side',
     0.88 * ease(clamp(Math.min(p, 6 - p))),

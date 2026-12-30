@@ -143,6 +143,16 @@ canvas,
   inset: 0;
   min-height: 44px;
 }
+/* Let taps above the Model X hood reach the visible side of the Juniper. */
+.car.x,
+.car.x svg,
+.car.x svg > ellipse {
+  pointer-events: none;
+}
+.car.x:not([inert])::before {
+  top: 49%;
+  pointer-events: auto;
+}
 .car.y::after {
   content: '';
   position: absolute;
