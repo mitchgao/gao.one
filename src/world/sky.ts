@@ -13,11 +13,20 @@ import {
 } from 'three'
 import fragmentShader from './sky.frag?raw'
 import { manhattan, span, height } from './manhattan'
-import { Brush, Frame, random, surface } from './brush'
+import { sites, skylineZoom } from './landmarks'
+import { Brush, Frame, random, surface, clamp } from './brush'
 
-// Keep Liberty and One WTC in the open water view beside the cottage on phones.
-const cityOffset = (f: Frame) =>
-  Math.max(0, 1050 - f.width) * 0.4 - f.camera * 0.23
+// Shrink both axes together so the three central landmarks fit beside
+// the house in portrait. In the tour, center the selected landmark instead.
+function projection(f: Frame) {
+  const tour = f.skyline !== null
+  const cityScale = tour ? skylineZoom(f.height) : clamp(f.width / 994, 0.69, 1)
+  const cityOffset =
+    f.skyline === null
+      ? (1 - cityScale) * 135 - f.camera * 0.23
+      : -f.skyline * cityScale
+  return { cityScale, cityOffset }
+}
 
 // The two renderers share the same daylight, atmospheric veil and window schedule.
 // Multiply the material first, then add air between the viewer and the far bank.
@@ -113,7 +122,9 @@ export function sky(canvas: HTMLCanvasElement) {
       ...cityLight(f),
       size: [f.width, f.height],
       horizon: f.baseline - 255,
-      cityOffset: cityOffset(f),
+      ...projection(f),
+      empireX: sites.empire[0],
+      tour: f.skyline !== null,
       t: f.time,
       phase: f.phase,
       night: f.night,
@@ -210,19 +221,22 @@ function fallback(
     c.restore()
     const lighting = cityLight(f)
     tintTile(lighting)
+    const { cityScale, cityOffset } = projection(f)
+    const sw = span * cityScale,
+      sh = height * cityScale
     for (let i = -1; i < 2; i++) {
-      const x = w / 2 - span / 2 + i * span + cityOffset(f)
-      if (x > w || x + span < 0) continue
+      const x = w / 2 - sw / 2 + i * sw + cityOffset
+      if (x > w || x + sw < 0) continue
       c.save()
-      c.drawImage(tile.canvas, x, y - height, span, height)
+      c.drawImage(tile.canvas, x, y - sh, sw, sh)
       c.globalAlpha = lighting.windowLight ** 2
-      c.drawImage(lights, x, y - height, span, height)
+      c.drawImage(lights, x, y - sh, sw, sh)
       c.translate(0, y)
       c.scale(1, -0.46)
       c.globalAlpha = 0.28
-      c.drawImage(tile.canvas, x, -height, span, height)
+      c.drawImage(tile.canvas, x, -sh, sw, sh)
       c.globalAlpha = lighting.windowLight ** 2 * 0.45
-      c.drawImage(lights, x, -height, span, height)
+      c.drawImage(lights, x, -sh, sw, sh)
       c.restore()
     }
     c.globalAlpha = 1

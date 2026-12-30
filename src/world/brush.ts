@@ -4,6 +4,7 @@ export type Frame = {
   scale: number
   baseline: number
   camera: number
+  skyline: number | null
   pixel: number
   time: number
   hour: number

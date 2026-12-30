@@ -283,7 +283,9 @@ export function airTraffic(b: Brush, f: Frame) {
     -0.065,
   )
   if (weather.kind === 'fog' || weather.speed >= 40) return
-  const x = lane(f, 25, -67, 0.23, 1350)
+  // Keep the skyline's opening view clear of the Empire State crown,
+  // including when reduced motion holds the helicopter in place.
+  const x = lane(f, f.skyline === null ? 25 : w * 0.22, -67, 0.23, 1350)
   if (Math.abs(x) > w / 2 + 80) return
   b.at(
     x,

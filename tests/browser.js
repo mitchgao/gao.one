@@ -223,9 +223,37 @@ try {
       )
     }
     const n = Object.keys(missions).length
+    const collected = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('gao.stars')),
+    )
+    assert.deepEqual(
+      Object.keys(missions).filter((key) => !collected.includes(key)),
+      [],
+    )
     assert.equal(await page.textContent('#quest span'), n + ' / ' + n)
     await tap('#quest')
     await tap('#release')
+    await tap('#menu')
+    await tap('#places button:last-child')
+    const title = page.locator('#landmark span')
+    assert.equal(await title.innerText(), 'Empire State Building')
+    assert.equal(await page.locator('#world').isVisible(), false)
+    await tap('#east')
+    assert.equal(await title.innerText(), 'Flatiron Building')
+    if (width === 390) {
+      const seen = new Set()
+      for (let i = 0; i < 18; i++) {
+        seen.add(await title.innerText())
+        await page.keyboard.press('ArrowRight')
+      }
+      assert.equal(seen.size, 18)
+      assert.equal(await title.innerText(), 'Flatiron Building')
+      await page.touchscreen.tap(80, 410)
+      assert.equal(await title.innerText(), 'Empire State Building')
+    }
+    await tap('#landmark')
+    assert.equal(await title.isVisible(), false)
+    assert.equal(await page.locator('#world').isVisible(), true)
     await tap('#menu')
     await tap('#lang')
     assert.equal(await page.getAttribute('html', 'lang'), 'zh')

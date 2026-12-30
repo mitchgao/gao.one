@@ -3,6 +3,7 @@ import './people.css'
 import seal from '/seal.svg?raw'
 import { stops } from './world/discover.ts'
 import { rooms, cottage } from './world/house.ts'
+import { sites, skylineZoom } from './world/landmarks.ts'
 import { world } from './world/stage.ts'
 import { roadTrip } from './drive.js'
 import { cars, setupCars } from './cars.js'
@@ -80,6 +81,9 @@ function hint(text) {
 }
 const draw = world($('#sky'), $('#garden'), $('#front'))
 const player = { x: -346, y: 0, facing: 1 }
+const skylineStops = Object.values(sites)
+let skyline = null,
+  landmark = sites.empire
 let camera = fromUs && !still ? -1950 : 0,
   target = 0,
   carScale = 1,
@@ -363,12 +367,27 @@ function render() {
   $('#lang').textContent = t('lang')
   weatherUI()
   refreshQuest()
-  choices('#places', Object.keys(destinations), null, (key) =>
-    go(key === 'house' ? cottage : destinations[key]),
-  )
+  selectLandmark(landmark)
   if (menu.open) show(!$('#discover').hidden)
 }
 function show(discover) {
+  if (!discover)
+    choices(
+      '#places',
+      [...Object.keys(destinations), 'skyline'],
+      skyline === null ? null : 'skyline',
+      (key) => {
+        if (key === 'skyline') {
+          go(0)
+          move = 0
+          skyline = sites.empire[0]
+          selectLandmark(sites.empire)
+          stage.classList.add('skyline')
+          $('#hint').classList.remove('on')
+          compose()
+        } else go(key === 'house' ? cottage : destinations[key])
+      },
+    )
   $('#settings').hidden = discover
   $('#discover').hidden = !discover
   $('h1').textContent = t(discover ? 'quest' : 'menu')
@@ -407,7 +426,24 @@ function stop() {
     $('#play').setAttribute('aria-pressed', 'false')
   }
 }
+function selectLandmark(site) {
+  landmark = site
+  $('#landmark span').textContent = site[zh ? 2 : 1]
+  $('#landmark').setAttribute(
+    'aria-label',
+    site[zh ? 2 : 1] + ' · ' + t('home'),
+  )
+  dirty = true
+}
+function nearestSite(at) {
+  return skylineStops.reduce((best, item) =>
+    Math.abs(item[0] - at) < Math.abs(best[0] - at) ? item : best,
+  )
+}
+$('#landmark').onclick = () => go(0)
 function go(x) {
+  skyline = null
+  stage.classList.remove('skyline')
   if (trip.active) {
     trip.park()
     player.y = 0
@@ -428,6 +464,12 @@ function home() {
   return clamp(440 - view.width * 0.5, 0, 37)
 }
 function step(direction) {
+  if (skyline !== null) {
+    const n = skylineStops.length
+    const next = (skylineStops.indexOf(landmark) + direction + n) % n
+    selectLandmark(skylineStops[next])
+    return
+  }
   const places = Object.values(destinations)
   if (direction === -1) places.reverse()
   go(places.find((n) => (n - target) * direction > 180) ?? places[0])
@@ -533,7 +575,7 @@ function compose() {
   $('#trips').hidden = !trip.active && !near
   $('#driveY').hidden = $('#driveX').hidden = trip.active
   $('#park').hidden = !trip.active
-  layer.inert = trip.active
+  layer.inert = trip.active || skyline !== null
   if (near !== Boolean(close)) {
     close = Number(near)
     button('focus', near ? 'wide' : 'focus', near ? 'return' : 'lens')
@@ -542,7 +584,7 @@ function compose() {
     el.inert = Math.abs(houseActions[el.id][0] - camera) > w / 2 + 20
   for (const el of secrets)
     el.inert = Math.abs(stops[el.id].x - camera) > w / 2 + 25
-  const away = camera - w / 2 > 60 || camera + w / 2 < -350
+  const away = skyline !== null || camera - w / 2 > 60 || camera + w / 2 < -350
   $('#cast').inert = away
   $('#cast').hidden = away
   for (const [el, x] of [
@@ -663,7 +705,7 @@ let drag
 stage.addEventListener('pointerdown', (e) => {
   if (trip.active || e.target !== stage || e.button !== 0) return
   document.activeElement.blur()
-  drag = { x: e.clientX, y: e.clientY, start: camera }
+  drag = { x: e.clientX, y: e.clientY, start: skyline ?? camera }
   stage.setPointerCapture(e.pointerId)
 })
 stage.addEventListener('pointermove', (e) => {
@@ -672,13 +714,33 @@ stage.addEventListener('pointermove', (e) => {
   if (Math.abs(dx) > 6 || drag.active) {
     drag.active = true
     walkTo = null
-    target = camera = clamp(drag.start - dx / view.scale, -2650, 2690)
+    if (skyline !== null) {
+      skyline = clamp(
+        drag.start - dx / (view.scale * skylineZoom(view.height)),
+        skylineStops[0][0],
+        skylineStops.at(-1)[0],
+      )
+      const site = nearestSite(skyline)
+      if (site !== landmark) selectLandmark(site)
+    } else target = camera = clamp(drag.start - dx / view.scale, -2650, 2690)
     dirty = true
   }
 })
 stage.addEventListener('pointercancel', () => (drag = null))
 stage.addEventListener('pointerup', (e) => {
   if (!drag) return
+  if (skyline !== null) {
+    if (!drag.active)
+      selectLandmark(
+        nearestSite(
+          skyline +
+            (e.clientX - width / 2) / (view.scale * skylineZoom(view.height)),
+        ),
+      )
+    drag = null
+    dirty = true
+    return
+  }
   if (!drag.active && Math.abs(drag.y - e.clientY) < 12) {
     const x = clamp(camera + (e.clientX - width / 2) / view.scale, -2650, 2690)
     if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
@@ -703,6 +765,14 @@ window.addEventListener('keydown', (e) => {
   if (menu.open || e.target === slider || e.metaKey || e.altKey || e.ctrlKey)
     return
   const key = e.key.toLowerCase()
+  if (skyline !== null) {
+    if (key === 'escape') go(0)
+    if (['a', 'arrowleft', 'd', 'arrowright'].includes(key)) {
+      e.preventDefault()
+      step(['a', 'arrowleft'].includes(key) ? -1 : 1)
+    }
+    return
+  }
   if (['a', 'd', 'arrowleft', 'arrowright'].includes(key)) {
     e.preventDefault()
     if (!move && Math.abs(player.x - camera) > view.width / 2) player.x = camera
@@ -789,6 +859,14 @@ function loop(time) {
     compose()
     dirty = true
   }
+  if (skyline !== null && !drag && skyline !== landmark[0]) {
+    const gap = landmark[0] - skyline
+    skyline =
+      still || Math.abs(gap) < 0.1 || Math.abs(gap) > 1800
+        ? landmark[0]
+        : skyline + gap * (1 - Math.exp(-dt * 7))
+    dirty = true
+  }
   if (still && !dirty) return
   const delta = still ? 0 : dt
   elapsed += delta
@@ -809,7 +887,9 @@ function loop(time) {
       ...scene,
       time: elapsed,
       wind,
-      camera,
+      camera: skyline === null ? camera : skyline / 0.48,
+      skyline,
+      baseline: skyline === null ? view.baseline : view.height * 0.665 + 255,
       spin,
       door,
       watch: elapsed - sighting + (still ? 2 : 0),

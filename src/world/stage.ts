@@ -91,6 +91,7 @@ export function world(
     }
     const position = [
       key,
+      f.skyline,
       w,
       h,
       x,
@@ -116,9 +117,10 @@ export function world(
       c.lineCap = 'round'
       c.translate(w / 2, y)
     }
-    constellation(a, f)
+    if (f.skyline === null) constellation(a, f)
     airTraffic(b, f)
     river(b, f)
+    if (f.skyline !== null) return
     const used = new Set<string>()
     function sprite(
       id: string,

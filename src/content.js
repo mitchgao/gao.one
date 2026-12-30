@@ -33,6 +33,7 @@ export const icon = (name) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 
 export const words = {
+  skyline: ['Skyline', '天际线'],
   window: ['Window light', '窗灯'],
   driveX: ['Drive X', '开 X'],
   driveY: ['Drive Y', '开 Y'],

@@ -19,12 +19,14 @@ The default entrance starts at the house on New York time. Both entrances pair t
 - Scroll vertically to move through one day. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to collect eleven lights. Tap the star counter for hints. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
-- Look across the Hudson from home for Liberty Island and One World Trade Center. Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
+- Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
+- Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
 - The sound control starts synthesized river and bird sounds. The motion control overrides the system's reduced motion preference.
 
 ## Rendering and extension points
 
 - `src/world/sky.ts` runs a Three.js orthographic shader for clouds, light, stars and water. `manhattan.ts` draws seeded facade and window textures shared by the skyline and reflections. The WebGL and Canvas paths share the same time and weather lighting model for the buildings and their reflections.
+- `src/world/landmarks.ts` pairs the tour stops with their illustrated buildings and bridges. Keep entries in shoreline order so the arrows follow the view.
 - `src/world/harbor.ts` draws simulated traffic. Daylight, cloud cover, wind and temperature control recreation on the river. The ferry runs around the clock. Fog and high winds hide the helicopter.
 - `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts. Spring buds and summer flowers give way to autumn grasses and winter seed heads. Snow covers the beds and eaves without changing the season of the trees.
 - `src/travelers.js` contains the cast, generated SVG limbs and behavior logic. Add an entry with a unique ID, appearance and action. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.

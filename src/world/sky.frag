@@ -1,7 +1,8 @@
 varying vec2 vUv;
 uniform vec2 size;
 uniform vec3 gain,air;
-uniform float veil,windowLight;
+uniform float veil,windowLight,cityScale,empireX;
+uniform bool tour;
 uniform float horizon,cityOffset,t,phase,night,gold,cover,fog,solar,drift;
 uniform sampler2D skyline,windows,noiseMap;
 
@@ -21,7 +22,7 @@ void main(){
  vec2 pos=(vec2(vUv.x,1.-vUv.y)-vec2(.5,0.))*size;
  float river=pos.y-horizon;
  // The path is opaque below this line.
- if(river>207.){gl_FragColor=vec4(.09,.23,.36,1.);return;}
+ if(!tour && river>207.){gl_FragColor=vec4(.09,.23,.36,1.);return;}
  float alt=max(0.,-river)/horizon;
  vec2 sky=vec2(pos.x-cityOffset,river);
  vec3 top=pigment(vec3(.069,.45,.86),vec3(.27,.26,.61),vec3(.035,.055,.21));
@@ -62,10 +63,10 @@ void main(){
  col=mix(col,cloud,mask*(.94-layer*.1));
  }
  }
- vec2 coord=vec2((sky.x/3000.)+.5,-river/380.);
+ vec2 coord=vec2(sky.x/3000.,-river/380.)/cityScale+vec2(.5,0.);
  if(river>0.){
  float distortion=fbm(vec2(pos.x*.021,river*.42+t*.66))-.5;
- coord.y=river/194.+distortion*.27;
+ coord.y=river/(194.*cityScale)+distortion*.27;
  coord.x+=distortion*.046;
  }
  coord.x=fract(coord.x);
@@ -73,24 +74,34 @@ void main(){
  vec4 city=texture2D(skyline,coord);
  vec4 lightMap=texture2D(windows,coord);
  vec3 dots=lightMap.rgb*lightMap.a;
+ vec2 tower=vec2((coord.x-.5)*3000.-empireX,coord.y*380.);
+ // Fade the upper floors, lantern and antenna in successively at dusk.
+ float crown=(1.-smoothstep(34.,56.,abs(tower.x)))*smoothstep(209.,223.,tower.y);
+ float level=clamp((tower.y-213.)/142.,0.,1.);
+ float bulbs=smoothstep(.04,.55,night+.16*gold-level*.28);
+ dots*=1.-smoothstep(.87,1.,coord.y)*step(0.,river);
  float schedule=hash(floor(coord*vec2(117.,19.)));
  float lit=smoothstep(.14,1.,windowLight+schedule*.28);
+ lit=mix(lit,bulbs,crown);
  // Glass and sunlit upper floors catch more low-angle light than the street.
  float facing=smoothstep(.40,.91,dot(city.rgb,vec3(.26,.62,.12)));
  float sunward=1.-smoothstep(0.,.49,abs(pos.x/size.x-(solar-.72)*.81));
  float sunlight=(1.-cover)*(1.-night)*sunward*facing;
  vec3 buildings=mix(city.rgb*gain,air,veil);
  buildings+=vec3(1.,.69,.31)*sunlight*(.085+.28*gold);
- buildings+=dots*lit*(.84+.16*sin(t*.75+schedule*19.));
+ buildings+=dots*lit*mix(.84+.16*sin(t*.75+schedule*19.),1.,crown);
  if(river<0.){
- if(coord.y<1.)col=mix(col,buildings,city.a);
+ if(coord.y<1.){
+   col=mix(col,buildings,city.a);
+   col+=dots*lit*(1.-city.a);
+ }
  col=mix(col,edge,(1.-smoothstep(0.,.32,alt))*(.10+.23*fog));
  }else{
  vec3 sea=pigment(vec3(.07,.61,.82),vec3(.49,.36,.59),vec3(.045,.11,.32));
  float n=fbm(vec2(pos.x*.018+t*.17,river*.37+t*.59));
  float wave=smoothstep(.54,.81,n);
  col=mix(edge,sea,.47+.49*smoothstep(0.,170.,river)-wave*.27);
- col=mix(col,buildings,.36*city.a)+dots*lit*.52;
+ col=mix(col,buildings,.36*city.a*(1.-smoothstep(.73,1.,coord.y)))+dots*lit*.52;
  float line=exp(-abs(pos.x-(solar-.72)*size.x*.81)/(48.+river*.34));
  col+=shine*wave*(line*1.25+.4)*(1.-cover*.76);
  col+=smoothstep(.72,.8,n)*(.69-.49*night);

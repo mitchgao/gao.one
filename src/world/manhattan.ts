@@ -1,11 +1,12 @@
+import { sites, towers, waterfront } from './landmarks'
 import { Brush, clamp, random, surface } from './brush'
 export const span = 3000,
   height = 380
 // Independent facade and light maps, in river coordinates. The same geometry
 // feeds the sky and the distorted reflection below the shoreline.
 export function manhattan(scale: number) {
-  const island = -372,
-    wtc = -200
+  const island = sites.liberty[0],
+    wtc = sites.trade[0]
   // Lower just the blocks immediately behind Liberty’s crown.
   const profile = (x: number) =>
     0.68 + 0.32 * clamp((Math.abs(x - island) - 25) / 62)
@@ -60,12 +61,6 @@ export function manhattan(scale: number) {
     if (style === 2)
       for (let v = y + 5; v < base; v += 8) b.rect(x, v, w, 0.9, '#d4f7ff87')
   }
-  function spire(x: number, h: number) {
-    b.line(x, -h, x, -h - 53, '#537fa7', 2)
-    b.line(x, -h, x, -h - 23, '#f6efe4', 3)
-    lights.line(x, -h, x, -h - 24, '#ff9760', 2)
-    lights.oval(x, -h - 53, 1.6, 1.6, '#ff6149')
-  }
   for (let d = 0; d < 2; d++) {
     for (let x = -1500; x < 1500;) {
       const w = 10 + r() * 37,
@@ -104,46 +99,7 @@ export function manhattan(scale: number) {
       b.rect(x + 6, -h - 15, w * 0.46, 6, '#998389')
     }
   }
-  // Midtown setbacks, crown and antenna.
-  const empire = -796
-  for (const [w, h] of [
-    [94, 120],
-    [73, 178],
-    [56, 246],
-    [45, 258],
-    [32, 271],
-    [19, 284],
-    [10, 301],
-  ])
-    block(empire - w / 2, 0, w, h, 2, 1)
-  spire(empire, 301)
-  const chrysler = -608
-  block(chrysler - 22, 0, 44, 198, 2, 1)
-  for (let i = 0; i < 6; i++) {
-    const y = -195 - i * 9,
-      rad = 23 - i * 3.5
-    b.at(
-      chrysler,
-      y,
-      () =>
-        b.path(
-          'M-23 0Q-21 -29 0 -33Q21 -29 23 0L16 -3L0 -11L-16 -3Z',
-          '#c5e8f1',
-          '#557eaa',
-          1.6,
-        ),
-      rad / 23,
-    )
-    for (let j = -1; j <= 1; j++)
-      b.at(
-        chrysler + j * rad * 0.55,
-        y - rad * 0.83 + Math.abs(j) * 4,
-        () => b.path('M-2 2L0 -4L2 2Z', '#476991'),
-        1,
-        j * 0.46,
-      )
-  }
-  spire(chrysler, 232)
+  towers(b, lights)
   // One World Trade Center. The glass faces alternate between upright
   // and inverted triangles and meet at the corners of the square roof.
   b.at(wtc, 0, () => {
@@ -201,17 +157,6 @@ export function manhattan(scale: number) {
     lights.line(wtc - 27, -288, wtc - 6, 0, '#9adffe89', 1.2)
     lights.line(wtc + 27, -288, wtc - 6, 0, '#9adffe89', 1.2)
   })
-  for (const [x, h] of [
-    [39, 222],
-    [107, 262],
-    [209, 195],
-    [682, 210],
-    [775, 259],
-    [-939, 218],
-  ]) {
-    block(x, 0, 52, h, 2, 2)
-    b.at(x, -h, () => b.path('M0 2L52 -28V2Z', '#849aa9', '#f2eadc', 1))
-  }
   for (let x = -1500; x < 1500;) {
     const w = 10 + r() * 53,
       h = (18 + r() * 74) * profile(x + w / 2)
@@ -219,29 +164,7 @@ export function manhattan(scale: number) {
     if (r() < 0.45) block(x + 2, -h, w * 0.59, 7 + r() * 12, 3)
     x += w * 0.93
   }
-  // Suspension bridge with a double-deck roadway and lit cables.
-  for (const p of [420, 990, -1400]) {
-    b.at(p, 0, () => {
-      for (let i = 0; i < 2; i++) {
-        const x = 188 * i
-        b.rect(x - 10, -102, 20, 102, '#42779e')
-        for (let y = -94; y < -14; y += 27) b.rect(x - 6, y, 12, 19, '#8bb3c7')
-      }
-      for (let x = -100; x < 290; x += 6) {
-        const y =
-          x < 0
-            ? -100 - x * 0.58
-            : x > 188
-              ? -100 + (x - 188) * 0.58
-              : -100 + Math.sin((x / 188) * Math.PI) * 53
-        b.line(x, y, x, -32, '#50799a', 1)
-        lights.oval(p + x, y, 1, 1, '#fff3b3')
-      }
-      b.path('M-100 -42L0 -100Q94 6 188 -100L290 -42', undefined, '#3b6e97', 3)
-      b.rect(-100, -33, 390, 7, '#36658c')
-      lights.rect(p - 100, -32, 390, 1, '#ffdc76')
-    })
-  }
+  waterfront(b, lights)
   // Liberty Island, drawn in the same projection as the shoreline.
   // Mask only the silhouette, keeping windows between the buildings at night.
   lights.at(island, 0, () => {

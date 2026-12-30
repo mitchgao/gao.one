@@ -674,8 +674,8 @@ html.still *::after {
   }
 }
 @media (max-width: 320px) {
-  #west,
-  #east {
+  #stage:not(.skyline) #west,
+  #stage:not(.skyline) #east {
     display: none;
   }
 }
@@ -804,4 +804,39 @@ html.still *::after {
   #trips svg {
     display: none;
   }
+}
+
+#landmark,
+.skyline #world,
+.skyline footer {
+  display: none;
+}
+.skyline #landmark {
+  display: flex;
+  position: absolute;
+  bottom: max(5vh, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  max-width: 92%;
+  width: max-content;
+  height: auto;
+  padding: 0.7em 1.2em;
+  text-align: center;
+  font-size: clamp(12px, 1.3vw, 22px);
+}
+.skyline::after {
+  position: absolute;
+  content: '';
+  top: calc(66.5% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  width: 18px;
+  height: 13px;
+  background: #ffe182;
+  clip-path: polygon(50% 0, 100% 100%, 50% 73%, 0 100%);
+  pointer-events: none;
+}
+#landmark b {
+  font-size: 1.2em;
+  font-weight: 400;
 }
