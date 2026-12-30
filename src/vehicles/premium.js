@@ -1,4 +1,5 @@
-<svg viewBox="180 177 842 381" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
+export function premium({ wheels, petals, wipers }) {
+  return `<svg viewBox="180 177 842 381" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
   <!-- Same drawing scale and ground plane as model-x.svg. The wheelbase
        projects to (381,-28.26) here and (391,-29) on the longer Model X. -->
   <defs>
@@ -49,8 +50,7 @@
       <circle r="69" fill="#151b26" stroke="#9ba2af" stroke-width="2"/>
       <circle r="52" fill="#393c48" stroke="#565965" stroke-width="3"/>
       <circle r="45" fill="#242631"/>
-      <use href="#blade"/><use href="#blade" transform="rotate(72)"/><use href="#blade" transform="rotate(144)"/>
-      <use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
+      <use href="#blade"/>${petals}
       <circle r="16" fill="#525666" stroke="#9299a8" stroke-width="2"/>
       <circle r="12" fill="#303440"/>
       <path fill="#cfd5df" d="M-8-5Q0-8 8-5L3-3L0 9L-2-3Z"/>
@@ -61,9 +61,7 @@
   <ellipse cx="552" cy="541" rx="128" ry="18" fill="url(#yShadow)"/>
   <ellipse cx="934" cy="499" rx="92" ry="13" fill="url(#yShadow)"/>
   <path fill="#11141d" d="M214 461L249 485Q268 515 343 501L485 512Q504 552 570 548L626 502L878 472Q898 511 951 504L1000 441L994 321L499 330Z"/>
-  <use href="#aero" transform="translate(568 460) scale(.699 1)"/>
-  <use href="#aero" transform="translate(949 431.742) scale(.501 .81785)"/>
-
+  ${wheels}
   <!-- Roof, doors and quarter panels -->
   <path fill="url(#quicksilver)" stroke="#384351" stroke-width="3" d="M193 460L196 407L199 375L210 351Q244 311 359 284C471 201 510 185 664 186C814 182 855 185 951 253L997 283Q1007 285 1007 305L1006 340Q1020 379 1007 428L994 450C994 321 912 324 899 467L638 498C659 330 506 308 492 512Q322 508 208 475Z"/>
   <path fill="url(#yFlank)" d="M650 342L879 318Q913 328 912 359L895 439L641 471Z"/>
@@ -103,6 +101,7 @@
   <path fill="#414855" d="M996 422L1011 411L1001 439L993 451Z"/>
 
   <!-- Juniper light bar above the separate low beam modules -->
+  ${wipers}
   <path fill="url(#yHood)" stroke="#68788d" stroke-width="1.8" d="M209 352Q245 309 358 284Q493 283 590 291L579 313Q431 326 353 361Z"/>
   <path fill="#fff7e5" d="M226 339Q282 300 370 285L324 299L298 304L274 317Z"/>
   <path fill="#ecf4fa" opacity=".73" d="M250 333L361 290L521 292L377 299Z"/>
@@ -124,4 +123,5 @@
   <path stroke="#303844" stroke-width="10" fill="none" d="M488 511C503 314 661 314 635 494M896 466C912 328 997 313 995 446"/>
   <path fill="none" stroke="#fbf3e3" stroke-width="3" d="M504 415C537 328 618 327 642 402M913 376Q949 316 991 374"/>
   <path stroke="#647384" fill="none" stroke-width="1.8" d="M499 335Q534 332 557 356M580 313L645 310"/>
-</svg>
+</svg>`
+}

@@ -1,52 +1,296 @@
-#cast{position:absolute;inset:0;pointer-events:none;--hair:#302833}
-.actor{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
-.actor:before{content:'';position:absolute;left:16%;bottom:-1%;width:73%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#241926ae,transparent)}
-.actor:after{content:'';position:absolute;left:32%;bottom:1%;width:44%;height:var(--length,42%);background:linear-gradient(#26294680,#21204a00);transform-origin:center top;transform:translateY(100%) skewX(var(--shadow));pointer-events:none;z-index:-1}
-.walker,.baby{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;overflow:visible;filter:drop-shadow(0 1px 1px #44291d52)}
-.walker svg,.baby svg{display:block;width:100%;height:auto;overflow:visible}
-.baby{inset:21% auto auto 22%;width:56%;height:40%;animation:breathe 3.8s ease-in-out infinite alternate}
-.figure .body{transform-origin:80px 294px}
-.figure .torso,.baby .peek{animation:breathe 3.8s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.head{transition:transform .7s;transform:rotate(var(--lean))}
-.stream,.skirt{transform-box:fill-box;transform-origin:0 15%;animation:flutter 2.8s ease-in-out infinite alternate}
-.skirt{transform-origin:50% 0}
-.windy .stream,.windy .skirt{animation-duration:.8s}
-.arm{animation:arms 3s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.left{animation-direction:alternate-reverse}
-.wool,.umbrella,.scarf,.lantern,.rain .straw,.cold .straw,.rain .wool,.cold.rain .wool{display:none}
-.cold .wool,.rain .umbrella,.cold .scarf,.dark .right .lantern{display:block}
-.lantern{filter:drop-shadow(0 0 10px #f89405) drop-shadow(0 0 3px #ffffae)}
-.eyes{transform-origin:45px 36px;animation:blink 4.3s infinite}
-.rest .eyes{transform:scaleY(.1);animation:none}
-[data-state=walk] .leg{animation:stride .37s ease-in-out infinite alternate}
-[data-state=walk] .leg.left{animation-direction:alternate-reverse}
-[data-state=walk] .body{animation:bob .37s ease infinite}
-[data-state=hop] .body,.baby[data-state=hop] .peek{animation:leap .84s ease infinite}
-[data-state=hop] .arm.left{transform:rotate(36deg);animation:none}
-[data-state=hop] .arm.right{transform:rotate(-40deg);animation:none}
-[data-state=wave] .arm.left,[data-state=stretch] .arm.left{animation:greet 1.5s ease-in-out infinite}
-.actor[data-state=wave] .torso{animation:nod 1.5s ease-in-out infinite}
-.actor[data-state=walk] .baby{animation:bob .37s ease infinite}
-@keyframes greet{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(120deg)}50%{transform:rotate(100deg)}}
-@keyframes stride{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(-5px)}}
-@keyframes bob{50%{transform:translateY(-3px)}}
-@keyframes leap{0%,95%,100%{transform:translateY(0)}12%,84%{transform:scaleY(.95)}47%{transform:translateY(-25px) rotate(4deg)}}
-@keyframes arms{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
-@keyframes nod{50%{transform:rotate(5deg)}}
-@keyframes breathe{from{transform:translateY(1px)}to{transform:translateY(-2px) rotate(1deg)}}
-@keyframes flutter{from{transform:rotate(1deg)}to{transform:rotate(-6deg)}}
-@keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
-.shorts,.warm .jeans,[data-style=satchel] .pom{display:none}
-.warm .shorts{display:block}
-[data-style=bag]{--shoe:#b8342c}
-[data-style=ribbon]{--shoe:#924531}
-[data-style=ribbon] .wool{transform:scale(1.18,.85) rotate(-9deg);transform-origin:80px 20px}
-[data-style=ribbon] .wool path:first-child{fill:#b62d33}
-[data-style=ribbon] .pom{display:none}
-[data-style=satchel] .wool path:last-child{fill:#304960}
-[data-style=satchel] .wool path:nth-child(2){stroke:#76a3c0}
-[data-style=ribbon] .leg{scale:.8 1;transform-origin:80px 150px}
-[data-style=bag] .stream{scale:.7}
-[data-style=ribbon] .scarf .stream{fill:#ffae4b}
-.rain [data-state=wave] .arm.left{animation:none}
-.cold .scarf .stream{scale:var(--drift) 1;transform-origin:center left}
+#cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --hair: #302833;
+}
+.actor {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.actor:before {
+  content: '';
+  position: absolute;
+  left: 16%;
+  bottom: -1%;
+  width: 73%;
+  height: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #241926ae, transparent);
+}
+.actor:after {
+  content: '';
+  position: absolute;
+  left: 32%;
+  bottom: 1%;
+  width: 44%;
+  height: var(--length, 42%);
+  background: linear-gradient(#26294680, #21204a00);
+  transform-origin: center top;
+  transform: translateY(100%) skewX(var(--shadow));
+  pointer-events: none;
+  z-index: -1;
+}
+.walker,
+.baby {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px #44291d52);
+}
+.walker svg,
+.baby svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.baby {
+  inset: 21% auto auto 22%;
+  width: 56%;
+  height: 40%;
+  animation: breathe 3.8s ease-in-out infinite alternate;
+}
+.figure .body {
+  transform-origin: 80px 294px;
+}
+.figure .torso,
+.baby .peek {
+  animation: breathe 3.8s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+.head {
+  transition: transform 0.7s;
+  transform: rotate(var(--lean));
+}
+.stream,
+.skirt {
+  transform-box: fill-box;
+  transform-origin: 0 15%;
+  animation: flutter 2.8s ease-in-out infinite alternate;
+}
+.skirt {
+  transform-origin: 50% 0;
+}
+.windy .stream,
+.windy .skirt {
+  animation-duration: 0.8s;
+}
+.arm {
+  animation: arms 3s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+.left {
+  animation-direction: alternate-reverse;
+}
+.wool,
+.umbrella,
+.scarf,
+.lantern,
+.rain .straw,
+.cold .straw,
+.rain .wool,
+.cold.rain .wool {
+  display: none;
+}
+.cold .wool,
+.rain .umbrella,
+.cold .scarf,
+.dark .right .lantern {
+  display: block;
+}
+.lantern {
+  filter: drop-shadow(0 0 10px #f89405) drop-shadow(0 0 3px #ffffae);
+}
+.eyes {
+  transform-origin: 45px 36px;
+  animation: blink 4.3s infinite;
+}
+.rest .eyes {
+  transform: scaleY(0.1);
+  animation: none;
+}
+[data-state='walk'] .leg {
+  animation: stride 0.37s ease-in-out infinite alternate;
+}
+[data-state='walk'] .leg.left {
+  animation-direction: alternate-reverse;
+}
+[data-state='walk'] .body {
+  animation: bob 0.37s ease infinite;
+}
+[data-state='hop'] .body,
+.baby[data-state='hop'] .peek {
+  animation: leap 0.84s ease infinite;
+}
+[data-state='hop'] .arm.left {
+  transform: rotate(36deg);
+  animation: none;
+}
+[data-state='hop'] .arm.right {
+  transform: rotate(-40deg);
+  animation: none;
+}
+[data-state='wave'] .arm.left,
+[data-state='stretch'] .arm.left {
+  animation: greet 1.5s ease-in-out infinite;
+}
+.actor[data-state='wave'] .torso {
+  animation: nod 1.5s ease-in-out infinite;
+}
+.actor[data-state='walk'] .baby {
+  animation: bob 0.37s ease infinite;
+}
+@keyframes greet {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  70% {
+    transform: rotate(120deg);
+  }
+  50% {
+    transform: rotate(100deg);
+  }
+}
+@keyframes stride {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg) translateY(-5px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes leap {
+  0%,
+  95%,
+  100% {
+    transform: translateY(0);
+  }
+  12%,
+  84% {
+    transform: scaleY(0.95);
+  }
+  47% {
+    transform: translateY(-25px) rotate(4deg);
+  }
+}
+@keyframes arms {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes breathe {
+  from {
+    transform: translateY(1px);
+  }
+  to {
+    transform: translateY(-2px) rotate(1deg);
+  }
+}
+@keyframes flutter {
+  from {
+    transform: rotate(1deg);
+  }
+  to {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.06);
+  }
+}
+.shorts,
+.warm .jeans,
+[data-style='satchel'] .pom {
+  display: none;
+}
+.warm .shorts {
+  display: block;
+}
+[data-style='bag'] {
+  --shoe: #b8342c;
+}
+[data-style='ribbon'] {
+  --shoe: #924531;
+}
+[data-style='ribbon'] .wool {
+  transform: scale(1.18, 0.85) rotate(-9deg);
+  transform-origin: 80px 20px;
+}
+[data-style='ribbon'] .wool path:first-child {
+  fill: #b62d33;
+}
+[data-style='ribbon'] .pom {
+  display: none;
+}
+[data-style='satchel'] .wool path:last-child {
+  fill: #304960;
+}
+[data-style='satchel'] .wool path:nth-child(2) {
+  stroke: #76a3c0;
+}
+[data-style='ribbon'] .leg {
+  scale: 0.8 1;
+  transform-origin: 80px 150px;
+}
+[data-style='bag'] .stream {
+  scale: 0.7;
+}
+[data-style='ribbon'] .scarf .stream {
+  fill: #ffae4b;
+}
+.rain [data-state='wave'] .arm.left {
+  animation: none;
+}
+.cold .scarf .stream {
+  scale: var(--drift) 1;
+  transform-origin: center left;
+}
+.portrait {
+  display: none;
+}
+.front .portrait {
+  display: inline;
+}
+.gaze {
+  transform-origin: 80px 34px;
+  animation: blink 4s infinite;
+  animation-delay: var(--delay);
+}
+.front .bag {
+  display: none;
+}
+.cold .portrait {
+  transform: translateY(4px);
+}
+[data-style='ribbon'] .head {
+  transform-origin: 80px 58px;
+}
+.baby {
+  top: 23%;
+}

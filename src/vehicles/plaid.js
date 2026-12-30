@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 164 888 394" stroke-linejoin="round" stroke-linecap="round">
+export function plaid({ wheels, petals, wipers }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 164 888 394" stroke-linejoin="round" stroke-linecap="round">
   <defs>
     <linearGradient id="lunar" x2=".065" y2="1">
       <stop stop-color="#8796ac"/><stop offset=".23" stop-color="#d0ddea"/>
@@ -59,8 +60,7 @@
       <circle r="47" fill="#292a32" stroke="#646371"/>
       <path fill="#bd3027" d="M37-32Q52-35 56-19L55 21Q49 33 36 28L32 12V-19Z"/>
       <path fill="none" stroke="#ff7558" stroke-width="2" d="M42-29L48-26L50-13"/>
-      <use href="#xSpoke"/><use href="#xSpoke" transform="rotate(72)"/><use href="#xSpoke" transform="rotate(144)"/>
-      <use href="#xSpoke" transform="rotate(216)"/><use href="#xSpoke" transform="rotate(288)"/>
+      <use href="#xSpoke"/>${petals}
       <circle r="18" fill="#282a34" stroke="#626470" stroke-width="2"/>
       <circle r="13" fill="#343540"/>
       <path fill="#c0c6cf" d="M-8-5Q0-8 8-5L3-3L0 9L-2-3Z"/>
@@ -100,8 +100,7 @@
   <ellipse cx="976" cy="499" rx="95" ry="13" fill="url(#xShadow)"/>
   <g id="far"/>
   <path fill="#11141c" d="M217 457L251 484Q272 516 356 500L513 510Q534 554 603 548L660 501L914 470Q936 510 992 503L1044 449L1035 320L701 310L523 324Z"/>
-  <use href="#xWheel" transform="translate(991 428) scale(.493 .805)"/>
-  <use href="#xWheel" transform="translate(600 457) scale(.685 .98)"/>
+  ${wheels}
   <use href="#xPaint"/>
 
   <!-- Windscreen, hood and the two levels of the front fascia. -->
@@ -110,6 +109,7 @@
   <path fill="#c7dae4" d="M417 251Q536 151 782 177Q544 166 417 251Z"/>
   <path fill="#253446" opacity=".7" d="M481 275Q499 252 550 268L574 268L583 249Q588 218 621 233L626 251L645 260L616 279Z"/>
   <path fill="#e3edf6" d="M635 284Q715 206 745 201Q703 234 651 296L613 305Z"/>
+  ${wipers}
   <path fill="url(#xHood)" stroke="#68798d" stroke-width="1.7" d="M215 358L231 324Q279 292 375 274Q539 273 620 282L610 304Q461 318 348 370Q247 358 215 358Z"/>
   <path fill="#fff8e8" d="M234 325Q305 283 391 276L348 289L310 296L283 311Z"/>
   <path fill="#f7faff" d="M257 327L368 280L555 282L380 290Z" opacity=".67"/>
@@ -203,4 +203,5 @@
     </g>
   </defs>
   <g id="near"/>
-</svg>
+</svg>`
+}

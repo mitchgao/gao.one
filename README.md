@@ -1,32 +1,37 @@
-# 髙 · gao.one
+# 髙 · A Day by the River
 
-A bilingual illustrated family story on the Hudson. Scroll through the panorama or select a chapter from the menu. Select the Model X to open or close its Falcon Wing doors. Select the Model Y to flash its headlights. Touch, mouse, Enter, and Space all work. The car controls also appear in the driveway chapter.
+A bilingual 2.5D world on the Hudson. The page draws the scenery at runtime. It uses no landscape images, character sprite sheets or downloadable 3D models.
 
 ## Local preview
 
-Use Node.js 24 and npm.
+With Node.js 24 and npm installed, run the following commands.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local address normally for the landscape entrance or append `/#us` for the family entrance. The fragment is removed after it is read. The site does not infer origin from a referrer.
+The default entrance starts at the house on New York time. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
 
-## Publishing
+## Exploring
 
-`npm run build` generates a static `dist/`. Use `npm run preview` to check the build locally. The Pages workflow publishes only that directory on pushes to main or master, or via manual dispatch. The custom domain is copied from `public/CNAME`.
+- Drag horizontally or use the side arrows to travel. Tap the sky to fly. A/D and the arrow keys move the bird, Space makes it jump and E activates a nearby object.
+- Scroll vertically to move through one day, use the slider for a specific time, or press play. Choose **NYC time** in the menu to resume local time, season and weather.
+- Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to collect eleven lights. Tap the star counter for hints. The house door is an extra interaction.
+- The sound control starts synthesized river and bird sounds. The motion control overrides the system's reduced motion preference.
 
-## Artwork and privacy
+## Rendering and extension points
 
-- The web app serves its own fonts, illustrations and vector vehicle layers. There is no analytics script or Tesla connection. Sound is synthesized in the browser after a click.
-- The opening family portrait changes in broad calendar eras defined by `currentPortrait` in `src/content.js`. All visits use New York time. The timeline shows imagined family stages. It never needs exact dates, names, or a private data file.
-- `src/main.js` controls camera stops, language and scroll progress. Day and night use the same composition. The camera crossfades to a separate courtyard illustration for car close-ups. The album uses small portrait crops over the same panorama.
-- `src/model-x.svg` and `src/juniper.svg` are independent vector illustrations. `src/cars.js` attaches both door hinges to the roof and handles taps and light pulses. The scroll position controls framing and leaves the door state alone.
-- Use the menu to switch motion on or off. The initial setting respects the system reduced motion preference.
+- `src/world/sky.ts` runs a Three.js orthographic shader for clouds, light, stars and water. `manhattan.ts` draws seeded facade and window textures shared by the skyline and reflections. A simpler Canvas path handles browsers without WebGL2.
+- `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts.
+- `src/travelers.js` contains the cast, generated SVG limbs and behavior logic. Add an entry with a unique ID, appearance and action. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.
+- `src/vehicles.js` assembles vector panels, wheels and wipers using a shared axle projection. `src/cars.js` controls both Falcon Wing hinges, lighting and the Juniper flash sequence.
+- `src/content.js` contains English and Chinese labels, destinations and missions. Update the local Chinese font subsets when adding glyphs. Font licenses are in `public/fonts`.
 
-## Display assets
+## Data and deployment
 
-The web exports in `public/hd` use super-resolution from the original illustrated frames. The main background has 3840 and 5760 pixel wide variants. The album files contain just the central 40% of the 3840-pixel frame from 35% of its height down to the bottom. The CSS masks feather the edges.
+Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed public NYC coordinates. A visible tab checks for updates every 15 minutes. A recent reading may be reused for up to an hour on errors. Offline mode uses simulated conditions. The site does not request device location. Only discovery IDs are stored in local storage.
 
-Chinese text uses local WOFF2 subsets of Ma Shan Zheng for headings and LXGW WenKai for body copy. Both license notices are in `public/fonts`. When adding new Chinese text, include the new characters in both subsets. The `gao.one` wordmark is drawn in `public/wordmark.svg`.
+`npm test` checks weather, growth and vehicle projection. `npm run test:browser` builds the site, starts a temporary preview and exercises the controls in local Chrome using Playwright. Set `BROWSER_CHANNEL=chromium` to use an installed Playwright Chromium browser. Test screenshots stay under `.preview/`.
+
+`npm run build` type-checks the TypeScript renderer and builds `dist/`. The Pages workflow publishes that directory on pushes to main or master, or on manual dispatch. The domain is copied from `public/CNAME`.

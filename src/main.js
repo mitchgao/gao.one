@@ -1,398 +1,669 @@
 import './style.css'
 import './people.css'
-import {mill,gear} from './castle.js'
-import {cars,setupCars} from './cars.js'
-import {icon,words,missions,seasons,skies,destinations} from './content.js'
-import {atmosphere,flyPlane,magic,toggleRiver} from './effects.js'
-import {cloudBanks,newYorkNow,simulate,syncWeather} from './weather.js'
-import {travelers} from './travelers.js'
+import { stops } from './world/discover.ts'
+import { world } from './world/stage.ts'
+import { cars, setupCars } from './cars.js'
+import {
+  icon,
+  words,
+  missions,
+  seasons,
+  skies,
+  destinations,
+} from './content.js'
+import { atmosphere, flyPlane, magic, toggleRiver } from './effects.js'
+import { newYorkNow, simulate, syncWeather } from './weather.js'
+import { travelers } from './travelers.js'
 
-const $=s=>document.querySelector(s)
-const clamp=(n,l=0,h=1)=>Math.max(l,Math.min(h,n))
-const ease=x=>clamp(x)**2*(3-2*clamp(x))
-const stage=$('#stage'),world=$('#landscape'),yard=$('#courtyard'),drive=$('#driveway')
-const menu=$('dialog'),clock=$('time'),slider=$('#scrub')
-const fromUs=location.hash==='#us'
-if(fromUs)history.replaceState(null,'',location.pathname+location.search)
-let today=newYorkNow()
-let season=today.season, mode='auto', weather=simulate(mode), current=null,status='loading'
-let still=matchMedia('(prefers-reduced-motion: reduce)').matches,zh=false,playing=false
-let hours=0, maxScroll, width,height, close=0, lightOverride=null
-let scene, lastFrame=0, hintTimer, autopos=0
-const collected=new Set()
-const t=k=>words[k][Number(zh)]
-const symbol=k=>icon(({clear:'sun',flurry:'snow'})[k]||k)
-function label(el,text){
- el.title=text; el.setAttribute('aria-label',text)
+const $ = (s) => document.querySelector(s)
+const clamp = (n, l = 0, h = 1) => Math.max(l, Math.min(h, n))
+const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+const stage = $('#stage'),
+  layer = $('#world'),
+  drive = $('#driveway')
+const menu = $('dialog'),
+  clock = $('time'),
+  slider = $('#scrub')
+const fromUs = location.hash === '#us'
+if (fromUs) history.replaceState(null, '', location.pathname + location.search)
+let today = newYorkNow()
+let season = today.season,
+  mode = 'auto',
+  weather = simulate(mode),
+  current = null,
+  status = 'loading'
+let still = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  zh = navigator.language.startsWith('zh'),
+  playing = false
+let maxScroll,
+  width,
+  height,
+  close = 0,
+  lightOverride = null
+let scene,
+  lastFrame = 0,
+  hintTimer,
+  autopos = 0
+const collected = new Set()
+try {
+  const found = JSON.parse(localStorage.getItem('gao.stars') || '[]')
+  for (const item of found)
+    if (Object.hasOwn(missions, item)) collected.add(item)
+} catch {
+  /* Private tabs can disable storage. */
 }
-function button(id,key,name=key){
- const el=$('#'+id)
- label(el,t(key))
- el.innerHTML=symbol(name)
+const t = (k) => words[k][Number(zh)]
+const symbol = (k) => icon({ clear: 'sun', flurry: 'snow' }[k] || k)
+function label(el, text) {
+  el.title = text
+  el.setAttribute('aria-label', text)
 }
-function hint(text){
- clearTimeout(hintTimer)
- $('#hint').textContent=text
- $('#hint').classList.add('on')
- hintTimer=setTimeout(()=>$('#hint').classList.remove('on'),3600)
+function button(id, key, name = key) {
+  const el = $('#' + id)
+  label(el, t(key))
+  el.innerHTML = symbol(name)
 }
-const cottage=$('#cottage')
-cottage.innerHTML=`<button id="mill">${mill}</button>${gear}<button id="lamp"></button><div class="smoke"></div>`
-for(const [left,top] of [[69.5,45],[75,39.4],[78.7,31],[83.9,38],[87.2,47.4],[92.6,46],[78,60]]){
- const glow=document.createElement('div')
- glow.className='pane'
- glow.style.cssText=`left:${left}%;top:${top}%;animation-delay:-${left}s`
- cottage.append(glow)
+function hint(text) {
+  clearTimeout(hintTimer)
+  $('#hint').textContent = text
+  $('#hint').classList.add('on')
+  hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3600)
 }
-drive.innerHTML=cars
-const modelX=$('.car.x'),modelY=$('.car.y')
-setupCars(drive,()=>still)
-modelX.addEventListener('click',()=>{party.notice(1);find('wings')})
-modelY.addEventListener('click',()=>{party.notice(1);find('flash')})
-const clouds=cloudBanks($('#sky'))
-const air=atmosphere($('canvas'))
-let party=travelers($('#cast'),today.year,interact)
-function interact(action,origin){
- if(action==='plane')flyPlane(still,origin)
- else magic(action,origin,still)
- find(action)
+const draw = world($('#sky'), $('#garden'), $('#front'))
+const player = { x: -346, y: 0, facing: 1 }
+let camera = fromUs && !still ? -1950 : 0,
+  target = 0,
+  carScale = 1,
+  clockOffset = 0,
+  live = true
+let elapsed = 0,
+  wind = 0,
+  spin = 0,
+  boost = 0,
+  door = 0,
+  velocity = 0,
+  walkTo = null,
+  dirty = true
+let view,
+  move = 0
+$('#door').onclick = () => {
+  const el = $('#door')
+  el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true')
+  party.notice(1)
+  dirty = true
 }
-$('#mill').onclick=()=>{
- if(!still)$('#mill').animate([{transform:'rotate(0)'},{transform:'rotate(1080deg)'}],{duration:3200,easing:'ease-out'})
- magic('spark',$('#mill'),still)
- find('mill')
-}
-$('#lamp').onclick=()=>{
- lightOverride=!(lightOverride??scene.night>.35)
- update()
- magic('spark',$('#lamp'),still)
- find('lamp')
-}
-function find(key){
- if(collected.has(key))return
- collected.add(key)
- refreshQuest()
- const full=collected.size===Object.keys(missions).length
- hint(full?t('finish'):t(key)+'  ✦ '+$('#quest span').textContent)
- if(full)magic('lantern',stage,still)
-}
-function refreshQuest(){
- $('#quest span').textContent=collected.size+' / '+Object.keys(missions).length
- $('#quest i').innerHTML=icon('star')
- $('#release').hidden=collected.size!==Object.keys(missions).length
- $('#quest').classList.toggle('full',!$('#release').hidden)
-}
-function choices(selector,keys,active,select){
- $(selector).replaceChildren(...keys.map(key=>{
-   const item=document.createElement('button')
-   item.textContent=t(key)
-   item.onclick=()=>select(key)
-   item.setAttribute('aria-pressed',String(active===key))
-   return item
- }))
-}
-function weatherUI(){
- const live=mode==='auto'
- const summary=live?t(status)+(current?' · '+Math.round(current.temp)+'°C':''):t(mode)
- $('#weather').innerHTML=symbol(weather.kind)+'<span>'+summary+'</span>'
- label($('#weather'),t('weather')+' · '+summary+' · '+t(weather.kind))
- $('#report').textContent=live&&current?
-  `${t(status)} · ${current.observed} ET · ${t(current.kind)} · ${Math.round(current.temp)}°C · ${Math.round(current.speed)} km/h`:
-  live?t(status):t(mode)
- choices('#skies',skies,mode,selectWeather)
- $('#season i').innerHTML=symbol(seasons[season])
- $('#season span').textContent=t(seasons[season])
- label($('#season'),t('season')+' · '+t(seasons[season]))
- choices('#seasons',seasons,seasons[season],key=>selectSeason(seasons.indexOf(key)))
-}
-function selectWeather(next){
- mode=next
- weather=mode==='auto'&&current?current:simulate(mode)
- weatherUI()
- applyClimate()
-}
-function selectSeason(index){
- season=index
- weatherUI()
- applyClimate()
-}
-function applyClimate(){
- stage.dataset.season=seasons[season]
- stage.dataset.weather=weather.kind
- const snow=season===3||weather.kind==='flurry'
- const art=snow?'snow':['spring','meadow','autumn'][season]
- const courtyard=snow?'frost':'drive'
- if(yard.dataset.art!==courtyard){
-   yard.dataset.art=courtyard
-   yard.src='/hd/'+courtyard+'-3840.webp'
- }
- const base=$('#base')
- if(base.dataset.art!==art){
-   base.dataset.art=art
-   base.sizes='max(145vw, 212vh)'
-   base.srcset=`/hd/${art}-3840.webp 3840w, /hd/${art}-5760.webp 5760w`
-   base.src='/hd/'+art+'-3840.webp'
- }
- $('#winter-ground').hidden=!snow
- stage.style.setProperty('--gust',Math.max(2,22-weather.speed*.45)+'s')
- stage.style.setProperty('--mist',weather.kind==='fog'?.67:weather.cover*.17)
- stage.style.setProperty('--cover',weather.cover)
- stage.style.setProperty('--storm',weather.kind==='rain'?.42:weather.cover*.11)
- update()
-}
-function render(){
- document.documentElement.lang=zh?'zh':'en'
- document.documentElement.classList.toggle('still',still)
- label($('#home'),t('home'))
- label(slider,t('scrub'))
- label($('#quest'),t('quest'))
- label(modelX,t('wings'));label(modelY,t('flash'))
- for(const key of ['mill','lamp'])label($('#'+key),t(key))
- for(const a of party.actors)label(a.button,t(a.action))
- button('sound','sound',$('#sound').getAttribute('aria-pressed')==='true'?'sound':'mute')
- button('menu','menu');button('close','close');button('next','next','right')
- button('play',playing?'pause':'play')
- $('#play').setAttribute('aria-pressed',playing)
- button('focus',close>.5?'wide':'focus',close>.5?'return':'lens')
- $('#motion').textContent=t(still?'animate':'motion')
- $('#now').textContent=t('now')
- $('#lang').textContent=t('lang')
- weatherUI()
- refreshQuest()
- choices('#places',Object.keys(destinations),null,key=>go(destinations[key]))
- if(menu.open)show(!$('#discover').hidden)
-}
-function show(discover){
- $('#settings').hidden=discover
- $('#discover').hidden=!discover
- $('h1').textContent=t(discover?'quest':'menu')
- if(discover){
-   $('#discover p').textContent=t($('#release').hidden?'guide':'complete')
-   $('#release').textContent=t('release')
-   $('#tasks').replaceChildren(...Object.entries(missions).map(([key,position])=>{
-     const item=document.createElement('button')
-     item.textContent=(collected.has(key)?'✦  ':'✧  ')+t(key)
-     item.classList.toggle('found',collected.has(key))
-     item.onclick=()=>{
-       go(position)
-       const target=party.actors.find(a=>a.action===key)?.button||({wings:modelX,flash:modelY})[key]||$('#'+key)
-       target.classList.remove('marked')
-       void target.offsetWidth
-       target.classList.add('marked')
-       setTimeout(()=>target.classList.remove('marked'),4600)
-     }
-     return item
-   }))
- }
- if(!menu.open)menu.showModal()
-}
-function stop(){
- if(playing){playing=false;button('play','play');$('#play').setAttribute('aria-pressed','false')}
-}
-function go(h){
- stop()
- menu.close()
- window.scrollTo({top:maxScroll*h/24,behavior:still?'instant':'smooth'})
-}
-$('#home').onclick=()=>go(0)
-$('#menu').onclick=()=>show(false)
-$('#quest').onclick=()=>show(true)
-$('#close').onclick=()=>menu.close()
-menu.onclick=e=>{
- if(e.target!==menu)return
- const rect=menu.getBoundingClientRect()
- if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)menu.close()
-}
-$('#lang').onclick=()=>{zh=!zh;render()}
-$('#motion').onclick=()=>{still=!still;stop();render();update()}
-$('#sound').onclick=async()=>{
- const on=await toggleRiver()
- $('#sound').setAttribute('aria-pressed',on)
- button('sound','sound',on?'sound':'mute')
-}
-$('#now').onclick=()=>go((newYorkNow().hour+16)%24)
-$('#release').onclick=()=>{menu.close();magic('lantern',stage,still)}
-$('#focus').onclick=()=>go(close>.5?0:6)
-$('#season').onclick=()=>selectSeason((season+1)%4)
-$('#weather').onclick=()=>selectWeather(skies[(skies.indexOf(mode)+1)%skies.length])
-$('#next').onclick=()=>go([1,4,6,9,11,14,17,22,24].find(p=>p>hours+.02)??0)
-$('#play').onclick=()=>{
- if(playing){stop();return}
- playing=true;autopos=hours
- button('play','pause')
- $('#play').setAttribute('aria-pressed','true')
-}
-slider.oninput=()=>{
- stop()
- window.scrollTo({top:maxScroll*Number(slider.value)/1440,behavior:'instant'})
-}
-for(const type of ['wheel','touchstart','pointerdown','keydown']){
- window.addEventListener(type,e=>{if(!$('#play').contains(e.target))stop()},{passive:true})
-}
-
-// Camera keys are elapsed hours, focus in painting coordinates, zoom.
-const shots=[
- [0,.455,.5,1],[1,.455,.69,1.45],[2.4,.24,.55,1.24],
- [4,.79,.477,1.32],[5.5,.84,.62,1.64],[7,.874,.63,1.7],
- [8.7,.555,.52,1.04],[11,.455,.54,1],[13,.765,.473,1.31],
- [14,.455,.5,1],[16,.35,.36,1.26],[19,.455,.47,1],
- [21,.29,.56,1.22],[24,.455,.5,1]
-]
-function compose(){
- const narrow=width<=height
- const k=Math.max(1,shots.findIndex(s=>s[0]>=hours))
- const a=shots[k-1],b=shots[k]
- const t=(hours-a[0])/(b[0]-a[0])
- const mix=still?Number(t>.5):ease(t)
- const [_,cx,cy,zoom]=a.map((v,i)=>v+(b[i]-v)*mix)
- const wide=Math.max(width, height*(narrow?Math.min(1.7,width/height*3.12):1.54))
- const tall=Math.max(height,width/2.18)
- const z=narrow?1+(zoom-1)*.51:zoom
- const w=wide*z,h=tall*z
- const towerFocus=ease(Math.min(hours-2.4, 5.6-hours)/1.4)+ease((1.6-Math.abs(hours-13))/.95)
- const focusX=narrow?cx+(.838-cx)*towerFocus:cx
- const x=clamp(width/2-focusX*w,width-w,0)
- const y=clamp(height/2-cy*h,height-h,0)
- for(const layer of [world,drive]){
-   layer.style.width=w+'px'
-   layer.style.height=h+'px'
-   layer.style.transform=`translate3d(${x}px,${y}px,0)`
- }
- party.layout(w,h,width)
- const cast=$('#cast')
- const away=ease((cx-.55)/.18)
- cast.style.opacity=1-away
- cast.inert=away>.6
- const old=close
- close=still?Number(hours>=5&&hours<7.2):ease(Math.min(hours-4.6,7.68-hours)/.85)
- const pan=ease((hours-5.4)/1.4)
- world.style.visibility=close===1?'hidden':'visible'
- world.inert=close>.5
- if((old>.5)!==(close>.5))button('focus',close>.5?'wide':'focus',close>.5?'return':'lens')
- yard.style.opacity=close
- yard.style.transform=`scale(${1.12-.09*close}) translateX(${(0.5-pan)*2}%)`
- const blend=(a,b)=>a+(b-a)*close
-
-  // The SVGs use the same units per metre and about 10 units of padding
-  // below the tyres. Move the pair as one so scrolling preserves perspective.
-  const closeWidth = narrow
-    ? Math.min(width * 0.61, height * 0.54)
-    : Math.min(width * 0.415, height * 0.8)
-  const xWidth = blend(w * 0.146, closeWidth)
-  const center = width * ((narrow ? 0.492 : 0.65) + pan * 0.01)
-  const pairCenter = blend(w * 0.868, center - x)
-  const road = blend(h * 0.73, height * (narrow ? 0.8 : 0.85) - y)
-  const pixelScale = xWidth / modelX.querySelector('svg').viewBox.baseVal.width
-  function placeCar(button, left, lift, depth) {
-    const box = button.querySelector('svg').viewBox.baseVal
-    const scale = pixelScale * depth
-    const carWidth = box.width * scale
-    const carHeight = box.height * scale
-    const px = pairCenter + pixelScale * left
-    const py = road - pixelScale * lift - (box.height - 10) * scale
-    Object.assign(button.style, {
-      left: px + 'px',
-      top: py + 'px',
-      width: carWidth + 'px',
-    })
-    const visibleWidth =
-      Math.min(px + x + carWidth, width) - Math.max(px + x, 0)
-    const visibleHeight =
-      Math.min(py + y + carHeight, height) - Math.max(py + y, 0)
-    button.inert = visibleWidth < 24 || visibleHeight < 18
+const active = new Set()
+const secrets = Object.entries(stops).map(([key, { x, y, size }]) => {
+  const button = document.createElement('button')
+  button.id = key
+  button.className = 'secret'
+  button.style.cssText =
+    'left:' +
+    x +
+    'px;top:' +
+    y +
+    'px;width:' +
+    size +
+    'px;height:' +
+    size +
+    'px'
+  button.setAttribute('aria-pressed', 'false')
+  button.onclick = () => {
+    if (active.has(key)) active.delete(key)
+    else active.add(key)
+    button.setAttribute('aria-pressed', active.has(key))
+    dirty = true
+    find(key)
+    magic('spark', button, still)
   }
-  // The farther bay reduces the apparent size of the Juniper by 13%.
-  placeCar(modelY, -669, 51, 0.87)
-  placeCar(modelX, -219, 0, 1)
+  layer.append(button)
+  return button
+})
+drive.innerHTML = cars
+const modelX = $('.car.x'),
+  modelY = $('.car.y')
+setupCars(drive, () => still)
+modelX.addEventListener('click', () => {
+  party.notice(1)
+  find('wings')
+})
+modelY.addEventListener('click', () => {
+  party.notice(1)
+  find('flash')
+})
+const air = atmosphere($('#air'))
+let party = travelers($('#cast'), today.year, interact)
+function interact(action, origin) {
+  if (action === 'plane') flyPlane(still, origin)
+  else magic(action, origin, still)
+  find(action)
 }
-function update(){
- if(!maxScroll)return
- hours=clamp(scrollY/maxScroll)*24
- const hour=(8+hours)%24
- const mins=Math.round(hour*60)%1440
- const hh=String(Math.floor(mins/60)).padStart(2,'0')
- clock.textContent=hh+':'+String(mins%60).padStart(2,'0')
- slider.value=Math.round(hours*60)
- slider.setAttribute('aria-valuetext',clock.textContent)
- slider.style.setProperty('--progress',hours/24*100+'%')
- const local=season===today.season&&mode==='auto'&&current
- const sunup=local?current.sunrise:[6.2,5.5,6.8,7.2][season]
- const sundown=local?current.sunset:[19.5,20.4,18,16.65][season]
- const light=Math.min(hour-sunup,sundown-hour)
- const night=1-ease((light+1.2)/2)
- const gold=1-ease(Math.abs(light-.27)/1.98)
- const lunar=light<0
- const travel=lunar?((hour-sundown+24)%24)/(24-sundown+sunup):(hour-sunup)/(sundown-sunup)
- const orb=$('#orb')
- orb.classList.toggle('moon',lunar)
- orb.style.left=21+travel*37+'%'
- orb.style.top=51-36*Math.sin(Math.PI*travel)+'%'
- orb.style.opacity=(1-weather.cover*.88)*ease(Math.abs(light)*1.65)
- $('#night').style.opacity=night
- $('#winter-ground').style.opacity=night*.84
- stage.style.setProperty('--night',night)
- stage.style.setProperty('--gold',gold)
- stage.style.setProperty('--warm',lightOverride==null?night:Number(lightOverride))
- stage.style.setProperty('--shadow',(lunar?0:52-travel*104)+'deg')
- stage.style.setProperty('--length',lunar?'7%':(12+Math.abs(50-travel*100))+'%')
- yard.style.filter='brightness('+(1-weather.cover*.09)+')'
- const shade=1-.22*night-.068*weather.cover
- drive.style.filter=`brightness(${shade})`
- $('#cast').style.filter=`brightness(${shade})`
- $('#lamp').setAttribute('aria-pressed',String(lightOverride??night>.35))
- compose()
- scene={hour,season,weather,night,still,close,gold}
- paint(0)
+$('#mill').onclick = () => {
+  boost = 6
+  magic('spark', $('#mill'), still)
+  find('mill')
 }
-function paint(dt){
- if(close<1){
-  clouds(weather,hours+8,dt,scene.night,scene.gold)
-  party.tick(dt,scene)
- }
- air.draw(dt,scene)
+$('#lamp').onclick = () => {
+  lightOverride = !(lightOverride ?? scene.night > 0.35)
+  update()
+  magic('spark', $('#lamp'), still)
+  find('lamp')
 }
-function resize(){
- width=stage.clientWidth;height=stage.clientHeight
- maxScroll=$('main').offsetHeight-height
- air.resize(width,height)
- update()
+function find(key) {
+  if (collected.has(key)) return
+  collected.add(key)
+  try {
+    localStorage.setItem('gao.stars', JSON.stringify([...collected]))
+  } catch {}
+  refreshQuest()
+  const full = collected.size === Object.keys(missions).length
+  hint(full ? t('finish') : t(key) + '  ✦ ' + $('#quest span').textContent)
+  if (full) magic('lantern', stage, still)
 }
-function loop(time){
- requestAnimationFrame(loop)
- if(document.hidden||menu.open||time-lastFrame<32)return
- const dt=clamp((time-lastFrame)/1000,0,.08)
- lastFrame=time
- if(playing){
-  autopos=(autopos+dt*.25)%24
-  window.scrollTo({top:autopos/24*maxScroll,behavior:'instant'})
- }
- if(!still)paint(dt)
+function refreshQuest() {
+  $('#quest span').textContent =
+    collected.size + ' / ' + Object.keys(missions).length
+  $('#quest i').innerHTML = icon('star')
+  $('#release').hidden = collected.size !== Object.keys(missions).length
+  $('#quest').classList.toggle('full', !$('#release').hidden)
 }
-window.addEventListener('scroll',update,{passive:true})
-window.addEventListener('resize',resize)
-setInterval(()=>{
- const now=newYorkNow()
- if(now.year!==today.year){
-  $('#cast').replaceChildren()
-  party=travelers($('#cast'),now.year,interact)
+function choices(selector, keys, active, select) {
+  $(selector).replaceChildren(
+    ...keys.map((key) => {
+      const item = document.createElement('button')
+      item.textContent = t(key)
+      item.onclick = () => select(key)
+      item.setAttribute('aria-pressed', String(active === key))
+      return item
+    }),
+  )
+}
+function weatherUI() {
+  const live = mode === 'auto'
+  const summary = live
+    ? t(status) + (current ? ' · ' + Math.round(current.temp) + '°C' : '')
+    : t(mode)
+  $('#weather').innerHTML =
+    symbol(weather.kind) + '<span>' + summary + '</span>'
+  label($('#weather'), t('weather') + ' · ' + summary + ' · ' + t(weather.kind))
+  $('#report').textContent =
+    live && current
+      ? `${t(status)} · ${current.observed} ET · ${t(current.kind)} · ${Math.round(current.temp)}°C · ${Math.round(current.speed)} km/h`
+      : live
+        ? t(status)
+        : t(mode)
+  choices('#skies', skies, mode, selectWeather)
+  $('#season i').innerHTML = symbol(seasons[season])
+  $('#season span').textContent = t(seasons[season])
+  label($('#season'), t('season') + ' · ' + t(seasons[season]))
+  choices('#seasons', seasons, seasons[season], (key) =>
+    selectSeason(seasons.indexOf(key)),
+  )
+}
+function selectWeather(next) {
+  mode = next
+  weather = mode === 'auto' && current ? current : simulate(mode)
+  weatherUI()
+  applyClimate()
+}
+function selectSeason(index) {
+  season = index
+  weatherUI()
+  applyClimate()
+}
+function applyClimate() {
+  stage.dataset.season = seasons[season]
+  stage.dataset.weather = weather.kind
+  update()
+}
+function render() {
+  document.documentElement.lang = zh ? 'zh' : 'en'
+  document.documentElement.classList.toggle('still', still)
+  $('#controls').textContent = t('controls')
+  label($('#home'), t('home'))
+  label(slider, t('scrub'))
+  label($('#quest'), t('quest'))
+  label(modelX, t('wings'))
+  label(modelY, t('flash'))
+  for (const key of ['mill', 'lamp', 'door', ...Object.keys(stops)])
+    label($('#' + key), t(key))
+  for (const a of party.actors) label(a.button, t(a.action))
+  button(
+    'sound',
+    'sound',
+    $('#sound').getAttribute('aria-pressed') === 'true' ? 'sound' : 'mute',
+  )
+  button('west', 'west', 'left')
+  button('east', 'east', 'right')
+  button('menu', 'menu')
+  button('close', 'close')
+  button('next', 'next', 'right')
+  button('play', playing ? 'pause' : 'play')
+  $('#play').setAttribute('aria-pressed', playing)
+  button(
+    'focus',
+    close > 0.5 ? 'wide' : 'focus',
+    close > 0.5 ? 'return' : 'lens',
+  )
+  $('#motion').textContent = t(still ? 'animate' : 'motion')
+  $('#now').textContent = t('now')
+  $('#lang').textContent = t('lang')
+  weatherUI()
+  refreshQuest()
+  choices('#places', Object.keys(destinations), null, (key) =>
+    go(destinations[key]),
+  )
+  if (menu.open) show(!$('#discover').hidden)
+}
+function show(discover) {
+  $('#settings').hidden = discover
+  $('#discover').hidden = !discover
+  $('h1').textContent = t(discover ? 'quest' : 'menu')
+  if (discover) {
+    $('#discover p').textContent = t(
+      $('#release').hidden ? 'guide' : 'complete',
+    )
+    $('#release').textContent = t('release')
+    $('#tasks').replaceChildren(
+      ...Object.entries(missions).map(([key, position]) => {
+        const item = document.createElement('button')
+        item.textContent = (collected.has(key) ? '✦  ' : '✧  ') + t(key)
+        item.classList.toggle('found', collected.has(key))
+        item.onclick = () => {
+          go(position)
+          const target =
+            party.actors.find((a) => a.action === key)?.button ||
+            { wings: modelX, flash: modelY }[key] ||
+            $('#' + key)
+          target.classList.remove('marked')
+          void target.offsetWidth
+          target.classList.add('marked')
+          setTimeout(() => target.classList.remove('marked'), 4600)
+        }
+        return item
+      }),
+    )
+  }
+  if (!menu.open) menu.showModal()
+}
+function stop() {
+  if (playing) {
+    playing = false
+    button('play', 'play')
+    $('#play').setAttribute('aria-pressed', 'false')
+  }
+}
+function go(x) {
+  stop()
+  menu.close()
+  target = x === 0 ? home() : x
+  walkTo = null
+  player.x = x === 0 ? homeBird() : x - 150
+  dirty = true
+}
+function homeBird() {
+  return view.width < 845 ? 146 : -346
+}
+function home() {
+  return clamp(440 - view.width * 0.5, 0, 37)
+}
+function step(direction) {
+  const places = Object.values(destinations)
+  if (direction === -1) places.reverse()
+  go(places.find((n) => (n - target) * direction > 180) ?? places[0])
+}
+$('#west').onclick = () => step(-1)
+$('#east').onclick = () => step(1)
+$('#home').onclick = () => go(0)
+$('#menu').onclick = () => show(false)
+$('#quest').onclick = () => show(true)
+$('#close').onclick = () => menu.close()
+menu.onclick = (e) => {
+  if (e.target !== menu) return
+  const rect = menu.getBoundingClientRect()
+  if (
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  )
+    menu.close()
+}
+$('#lang').onclick = () => {
+  zh = !zh
   render()
- }
- if(now.season!==today.season&&season===today.season)season=now.season
- today=now
- if(seasons[season]!==stage.dataset.season||!$('#cast .actor')?.style.width){weatherUI();applyClimate()}
-},60000)
+}
+$('#motion').onclick = () => {
+  still = !still
+  stop()
+  render()
+  update()
+}
+$('#sound').onclick = async () => {
+  const on = await toggleRiver()
+  $('#sound').setAttribute('aria-pressed', on)
+  button('sound', 'sound', on ? 'sound' : 'mute')
+}
+$('#now').onclick = () => {
+  menu.close()
+  stop()
+  today = newYorkNow()
+  live = true
+  selectSeason(today.season)
+  selectWeather('auto')
+  window.scrollTo(0, 0)
+  update()
+}
+$('#release').onclick = () => {
+  menu.close()
+  magic('lantern', stage, still)
+}
+$('#focus').onclick = () => go(close > 0.5 ? 0 : 1340)
+$('#season').onclick = () => selectSeason((season + 1) % 4)
+$('#weather').onclick = () =>
+  selectWeather(skies[(skies.indexOf(mode) + 1) % skies.length])
+$('#next').onclick = () => setHour((Math.floor(scene.hour / 3) * 3 + 3) % 24)
+$('#play').onclick = () => {
+  if (playing) {
+    stop()
+    return
+  }
+  playing = true
+  live = false
+  autopos = scene.hour
+  button('play', 'pause')
+  $('#play').setAttribute('aria-pressed', 'true')
+}
+function setHour(h) {
+  live = false
+  clockOffset = h - (24 * scrollY) / maxScroll
+  update()
+}
+slider.oninput = () => {
+  stop()
+  setHour(Number(slider.value) / 60)
+}
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  window.addEventListener(
+    type,
+    (e) => {
+      if (!$('#play').contains(e.target)) stop()
+    },
+    { passive: true },
+  )
+}
+
+function compose() {
+  const { scale, width: w, baseline } = view
+  layer.style.transform = `translate3d(${width / 2 - camera * scale}px,${baseline * scale}px,0) scale(${scale})`
+  const near = Math.abs(camera - 1340) < 475
+  if (near !== Boolean(close)) {
+    close = Number(near)
+    button('focus', near ? 'wide' : 'focus', near ? 'return' : 'lens')
+  }
+  for (const el of secrets)
+    el.inert = Math.abs(stops[el.id].x - camera) > w / 2 + 25
+  const away = camera - w / 2 > 60 || camera + w / 2 < -350
+  $('#cast').inert = away
+  $('#cast').hidden = away
+  for (const [el, x] of [
+    [modelX, 1460],
+    [modelY, 1180],
+    [$('#lamp'), 269],
+    [$('#mill'), 206],
+    [$('#door'), 356],
+  ]) {
+    el.inert = Math.abs(camera - x) > w / 2 + 30
+  }
+  drive.hidden = Math.abs(camera - 1340) > w / 2 + 530
+}
+function update() {
+  if (!view) return
+  dirty = true
+  const hour = live
+    ? today.hour
+    : (((clockOffset + (scrollY / maxScroll) * 24) % 24) + 24) % 24
+  const mins = Math.floor(hour * 60 + 0.000001) % 1440
+  clock.textContent =
+    String(Math.floor(mins / 60)).padStart(2, '0') +
+    ':' +
+    String(mins % 60).padStart(2, '0')
+  slider.value = mins
+  slider.setAttribute('aria-valuetext', clock.textContent)
+  slider.style.setProperty('--progress', (hour / 24) * 100 + '%')
+  const local = season === today.season && mode === 'auto' && current
+  const rise = local ? current.sunrise : [6.2, 5.5, 6.8, 7.2][season]
+  const set = local ? current.sunset : [19.5, 20.4, 18, 16.65][season]
+  const light = Math.min(hour - rise, set - hour)
+  const night = 1 - ease((light + 1.2) / 2)
+  const gold = 1 - ease(Math.abs(light - 0.27) / 1.98)
+  const sun =
+    light < 0
+      ? ((hour - set + 24) % 24) / (24 - set + rise)
+      : (hour - rise) / (set - rise)
+  stage.style.setProperty('--shadow', (light < 0 ? 0 : 52 - sun * 104) + 'deg')
+  stage.style.setProperty(
+    '--length',
+    light < 0 ? '7%' : 12 + Math.abs(50 - sun * 100) + '%',
+  )
+  stage.style.setProperty('--exposure', 1 - 0.47 * night - 0.12 * weather.cover)
+  stage.style.setProperty('--cool', -night * 12 - gold * 9 + 'deg')
+  stage.style.setProperty('--amber', gold * 0.29)
+  stage.style.setProperty('--people', 1 - night * 0.18 - weather.cover * 0.05)
+  const lights = lightOverride ?? night > 0.35
+  $('#lamp').setAttribute('aria-pressed', String(lights))
+  scene = {
+    hour,
+    season: weather.kind === 'flurry' ? 3 : season,
+    weather:
+      season === today.season ? weather : { ...weather, temp: undefined },
+    night,
+    still,
+    close,
+    gold,
+    sun,
+    lights,
+    phase: hour,
+  }
+  compose()
+}
+function resize() {
+  width = stage.clientWidth
+  height = stage.clientHeight
+  const scale = Math.min(height / 900, width / 675)
+  const w = width / scale,
+    h = height / scale
+  const init = !view || Math.abs(target - home()) < 1
+  view = {
+    scale,
+    width: w,
+    height: h,
+    baseline: h * 0.81,
+    pixel: Math.min(3, scale * devicePixelRatio, Math.sqrt(9000000 / (w * h))),
+  }
+  if (init) {
+    player.x = homeBird()
+    target = home()
+    if (!fromUs || elapsed > 1) camera = target
+  }
+  maxScroll = $('main').offsetHeight - height
+  air.resize(width, height)
+  party.layout(w)
+  carScale = Math.min(0.73, (w * 0.91) / 1338)
+  for (const [el, dx, lift, depth] of [
+    [modelY, -669, 51, 0.87],
+    [modelX, -219, 0, 1],
+  ]) {
+    const box = el.querySelector('svg').viewBox.baseVal
+    el.style.width = box.width * carScale * depth + 'px'
+    el.style.left = 1340 + dx * carScale + 'px'
+    el.style.top = 33 - carScale * (lift + (box.height - 10) * depth) + 'px'
+  }
+  update()
+}
+let drag
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target !== stage || e.button !== 0) return
+  document.activeElement.blur()
+  drag = { x: e.clientX, y: e.clientY, start: camera }
+  stage.setPointerCapture(e.pointerId)
+})
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return
+  const dx = e.clientX - drag.x
+  if (Math.abs(dx) > 6 || drag.active) {
+    drag.active = true
+    walkTo = null
+    target = camera = clamp(drag.start - dx / view.scale, -2650, 2690)
+    dirty = true
+  }
+})
+stage.addEventListener('pointercancel', () => (drag = null))
+stage.addEventListener('pointerup', (e) => {
+  if (!drag) return
+  if (!drag.active && Math.abs(drag.y - e.clientY) < 12) {
+    const x = clamp(camera + (e.clientX - width / 2) / view.scale, -2650, 2690)
+    if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
+    if (e.clientY / view.scale < view.baseline - 140)
+      velocity = Math.sqrt(
+        2200 *
+          clamp(
+            view.baseline - e.clientY / view.scale - 50,
+            0,
+            view.baseline - 126,
+          ),
+      )
+    walkTo = x
+  }
+  drag = null
+})
+window.addEventListener('keydown', (e) => {
+  if (menu.open || e.target === slider || e.metaKey || e.altKey || e.ctrlKey)
+    return
+  const key = e.key.toLowerCase()
+  if (['a', 'd', 'arrowleft', 'arrowright'].includes(key)) {
+    e.preventDefault()
+    if (!move && Math.abs(player.x - camera) > view.width / 2) player.x = camera
+    walkTo = null
+    move = ['a', 'arrowleft'].includes(key) ? -1 : 1
+  } else if (key === ' ' && (e.target === document.body || move)) {
+    e.preventDefault()
+    if (!e.repeat) velocity = 510
+  } else if (key === 'e' && !e.repeat) {
+    const candidates = [
+      ...secrets,
+      modelX,
+      modelY,
+      $('#lamp'),
+      $('#mill'),
+      $('#door'),
+      ...party.actors.map((a) => a.button),
+    ]
+    const dist = (el) => {
+      const rect = el.getBoundingClientRect()
+      return Math.abs(
+        rect.x + rect.width / 2 - width / 2 - (player.x - camera) * view.scale,
+      )
+    }
+    const nearest = candidates
+      .filter((el) => el.offsetWidth && !el.inert)
+      .sort((a, b) => dist(a) - dist(b))[0]
+    if (nearest && dist(nearest) < 180 * view.scale) nearest.click()
+  }
+})
+window.addEventListener('keyup', (e) => {
+  if (['a', 'd', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase()))
+    move = 0
+})
+window.addEventListener('blur', () => {
+  move = 0
+  drag = null
+})
+function loop(time) {
+  requestAnimationFrame(loop)
+  if (document.hidden || menu.open || time - lastFrame < 15) return
+  const dt = clamp((time - lastFrame) / 1000, 0, 0.08)
+  lastFrame = time
+  if (playing) {
+    autopos = (autopos + dt * 0.25) % 24
+    setHour(autopos)
+  }
+  if (move || walkTo !== null) {
+    const dx = move
+      ? move * 400 * dt
+      : clamp(walkTo - player.x, -dt * 450, dt * 450)
+    player.x = clamp(player.x + dx, -2650, 2690)
+    if (dx) player.facing = Math.sign(dx)
+    if (walkTo !== null && Math.abs(player.x - walkTo) < 1) walkTo = null
+    if (move || Math.abs(player.x - camera) > view.width * 0.36)
+      target = player.x
+    dirty = true
+  }
+  if (velocity > 0 || player.y > 0) {
+    velocity -= dt * 1100
+    player.y = clamp(player.y + velocity * dt, 0, view.baseline - 126)
+    dirty = true
+  }
+  if (Math.abs(target - camera) > 0.05 || dirty) {
+    camera =
+      still || Math.abs(target - camera) < 0.1
+        ? target
+        : camera + (target - camera) * (1 - Math.exp(-dt * 6))
+    compose()
+    dirty = true
+  }
+  if (still && !dirty) return
+  const delta = still ? 0 : dt
+  elapsed += delta
+  wind -=
+    delta *
+    (7 + weather.speed * 0.8) *
+    Math.sin((weather.direction * Math.PI) / 180)
+  spin += delta * (0.17 + weather.speed * 0.019 + boost)
+  boost = Math.max(0, boost - dt * 3)
+  const open = Number($('#door').getAttribute('aria-pressed') === 'true')
+  door = still ? open : door + clamp(open - door, -dt * 2.8, dt * 2.8)
+  draw(
+    { ...view, ...scene, time: elapsed, wind, camera, spin, door },
+    player,
+    active,
+  )
+  if (!$('#cast').hidden) party.tick(delta, scene)
+  air.draw(delta, scene)
+  dirty = false
+}
+window.addEventListener(
+  'scroll',
+  () => {
+    if (live && scrollY === 0) return
+    if (live) clockOffset = today.hour
+    live = false
+    update()
+  },
+  { passive: true },
+)
+window.addEventListener('resize', resize)
+setInterval(() => {
+  const now = newYorkNow()
+  if (now.year !== today.year) {
+    $('#cast').replaceChildren()
+    party = travelers($('#cast'), now.year, interact)
+    party.layout(view.width)
+    render()
+  }
+  if (now.season !== today.season && season === today.season)
+    season = now.season
+  today = now
+  weatherUI()
+  applyClimate()
+}, 60000)
 render()
 applyClimate()
 resize()
-syncWeather((data,source)=>{
- current=data
- status=source
- if(mode==='auto')selectWeather(mode)
+syncWeather((data, source) => {
+  current = data
+  status = source
+  if (mode === 'auto') selectWeather(mode)
 })
 requestAnimationFrame(loop)
-hint(t('welcome'))
-if(fromUs&&!still&&scrollY===0){
- const intro=world.animate([{opacity:.55},{opacity:1}],{duration:1300})
- window.addEventListener('scroll',()=>intro.cancel(),{once:true})
-}
-
+if (width > 320 && collected.size === 0) hint(t('welcome'))

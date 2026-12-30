@@ -2,33 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#15394b" />
     <title>髙 · A Day by the River</title>
-    <meta name="description" content="An illustrated world by the water. Scroll through a day, change the seasons and discover little surprises." />
+    <meta
+      name="description"
+      content="An illustrated world by the water. Scroll through a day, change the seasons and discover little surprises."
+    />
     <link rel="canonical" href="https://gao.one/" />
     <link rel="icon" href="/seal.svg" />
   </head>
   <body>
     <main>
       <div id="stage">
-        <div id="landscape">
-          <img id="base" alt="" fetchpriority="high"/>
-          <img id="night" alt="" src="/hd/night-3840.webp" fetchpriority="low"/>
-          <div id="winter-ground"></div>
-          <div id="tint"></div>
-          <div id="orb"></div>
-          <div id="sky"></div>
-          <div id="river"></div>
-          <div id="cottage"></div>
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <canvas id="garden" aria-hidden="true"></canvas>
+        <canvas id="front" aria-hidden="true"></canvas>
+        <div id="world">
+          <button id="mill"></button><button id="lamp"></button
+          ><button id="door" aria-pressed="false"></button>
           <div id="cast"></div>
+          <div id="driveway"></div>
         </div>
-        <img id="courtyard" alt="" fetchpriority="low"/>
-        <div id="driveway"></div>
-        <canvas aria-hidden="true"></canvas>
+        <canvas id="air" aria-hidden="true"></canvas>
         <div id="shade"></div>
+        <button id="west" class="round"></button
+        ><button id="east" class="round"></button>
         <header>
-          <button id="home"><img src="/seal.svg" alt="髙"/></button>
+          <button id="home"><img src="/seal.svg" alt="髙" /></button>
           <div class="row">
             <button id="season" class="capsule"><i></i><span></span></button>
             <button id="weather" class="round"></button>
@@ -37,11 +41,20 @@
           </div>
         </header>
         <footer>
-          <button id="quest" class="capsule" aria-haspopup="dialog"><i></i><span></span></button>
+          <button id="quest" class="capsule" aria-haspopup="dialog">
+            <i></i><span></span>
+          </button>
           <div id="dial">
             <button id="play" aria-pressed="false"></button>
             <time>08:00</time>
-            <input id="scrub" type="range" min="0" max="1440" step="1" value="0"/>
+            <input
+              id="scrub"
+              type="range"
+              min="0"
+              max="1439"
+              step="1"
+              value="0"
+            />
             <button id="next"></button>
           </div>
           <button id="focus" class="round"></button>
@@ -54,6 +67,7 @@
       <h1 id="panel-title"></h1>
       <div id="settings">
         <p id="report"></p>
+        <p id="controls"></p>
         <div class="options" id="seasons"></div>
         <div class="options" id="skies"></div>
         <div class="options" id="places"></div>
@@ -62,7 +76,14 @@
           <button class="capsule" id="motion"></button>
           <button class="capsule" id="lang"></button>
         </div>
-      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" id="credit">Weather by Open-Meteo ↗</a></div>
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noreferrer"
+          id="credit"
+          >Weather by Open-Meteo ↗</a
+        >
+      </div>
       <div id="discover">
         <p></p>
         <div id="tasks"></div>
