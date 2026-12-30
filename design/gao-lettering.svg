@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 514" width="960" height="514" stroke-linecap="round" stroke-linejoin="round" font-family="Georgia,serif" fill="#123954">
+  <title>高 · 三款字标与标签页图标</title>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fb8054"/><stop offset=".6" stop-color="#cb452c"/><stop offset="1" stop-color="#8c3124"/></linearGradient>
+    <linearGradient id="jade" x2=".3" y2="1"><stop stop-color="#346d6b"/><stop offset="1" stop-color="#0d3441"/></linearGradient>
+  <g id="house">
+  <g stroke="#452b23" stroke-width="3">
+    <path fill="#d78d43" d="M72 37V12h12v27Z"/><path fill="#ffce76" d="M69 10h18v6H69Z"/>
+    <path fill="url(#jade)" d="M12 45Q52 16 94 43L90 86Q85 99 52 109Q18 99 15 86Z"/>
+    <path fill="none" stroke="#efbd70" d="M18 47L21 85Q33 97 52 102Q73 96 84 85L88 46"/>
+    <path fill="url(#tile)" d="M3 43C27 44 33 18 51 13C72 17 77 45 104 40Q98 52 78 47Q61 35 51 29Q26 44 15 48Z"/>
+    <path fill="none" stroke="#ffda8e" d="M12 44Q26 44 51 22Q82 47 96 43"/>
+    <path fill="#ffda7f" d="M43 17L52 3L60 17L52 25Z"/>
+    <circle cx="52" cy="15" r="3" fill="#c24a30" stroke-width="1"/>
+  </g>
+
+  </g>
+  <g id="windmill">
+  <g transform="translate(97.5 75)" stroke="#452b23" stroke-width="1.8">
+    <path fill="#d88739" d="M-12-7L0-4V4L-12 7Z"/>
+    <circle cx="-9" r="1.8" fill="#fff1a5" stroke="none"/>
+    <g id="seal-rotor">
+      <path fill="#ffbd45" d="M0 0L-9-13L3-21L5-10Z"/>
+      <path fill="#ff7446" d="M0 0L13-9L21 3L10 5Z"/>
+      <path fill="#8adde0" d="M0 0L9 13L-3 21L-5 10Z"/>
+      <path fill="#fff4bf" d="M0 0L-13 9L-21-3L-10-5Z"/>
+      <path fill="#fff" opacity=".46" stroke="none" d="M0 0L-8-13L2-19ZM0 0L13-8L19 2ZM0 0L8 13L-2 19ZM0 0L-13 8L-19-2Z"/>
+    </g>
+    <circle r="5.4" fill="#ffb13f"/>
+    <circle r="2.4" fill="#fff8be" stroke="none"/>
+  </g>
+  <g fill="#fffbe1"><path d="M93 15L95 22L102 24L95 26L93 33L91 26L85 24L91 22Z"/><circle cx="29" cy="13" r="3"/></g>
+  </g>
+  <linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#558ebb"/><stop offset="1" stop-color="#a1dce9"/></linearGradient>
+  <g id="tab">
+  <rect width="32" height="32" rx="8" fill="#154850"/>
+  <path fill="#ffcc65" d="M12 2H18L20 5H14Z"/>
+  <path fill="#fff5d8" fill-rule="evenodd" d="M4 6H28V8.5H4ZM8 10H24V16H8ZM12 12V14H20V12ZM4 18H28V28H24V20.5H8V28H4ZM10 22H22V28H10ZM14 24V26H18V24Z"/>
+  </g>
+  <g id="option1">
+    <use href="#house"/>
+  <g id="gao" fill="#fff5d8" fill-rule="evenodd">
+    <path fill="#ffcd69" d="M47.5 36Q46.8 34 49 34.6Q57 36 55 40Q53.4 43.5 50.2 41Z"/>
+    <path d="M29 47Q28 45 32 45.5Q47 46 65 43.7Q69 43.5 72 45.5Q75 48.3 71 48Q54 48 34 50Q30 50.5 28 47Z"/>
+    <path d="M36 52Q36 50 41 51.8L61 50.5Q66 49 67.5 53L65 62Q64 65 61 63L42 64Q39 66 38 63ZM42 55.5L42.6 60.5L60 59.5L60.8 54.5Z"/>
+    <path d="M29 68Q27 65 31 65.5L35 66.8L67 65Q71 63.5 74.5 67L73.4 84Q73.5 91 69 91Q66 90 62.5 85Q62 84 63.5 84L67.5 84.7L68 69.5L35 71L35.5 86Q35 91 31 88L29.5 85Q31 77 29 68Z"/>
+    <path d="M40 74Q39 72 43.5 73L58 72Q63 71 62.5 75L61 84Q60 86 57 85L46 85.5Q41.5 88 41 84ZM45.5 76.5L46 81.8L56.2 81L57 76Z"/>
+  </g>
+    <use href="#windmill"/>
+  </g>
+  <g id="option2">
+    <use href="#house"/>
+  <g fill="none" stroke="#fff5d8" stroke-width="4.8">
+    <path stroke="#ffcd69" d="M50 38L53 41"/>
+    <path d="M30 47Q51 45 73 47M40 53H63V61H40ZM32 86V68H71V87H67M44 75H59V84H44Z"/>
+  </g>
+    <use href="#windmill"/>
+  </g>
+  <g id="option3">
+    <use href="#house"/>
+  <g fill="#fff5d8" fill-rule="evenodd">
+    <path fill="#ffcd69" d="M47 41L52 35L57 41L52 44Z"/>
+    <path d="M29 45Q52 48 74 45L70 50H33Z"/>
+    <path d="M37 52H66L64 64H39ZM44 55V60H59V55Z"/>
+    <path d="M29 66H74L73 89L64 86L67 83V70H36V84L30 88Z"/>
+    <path d="M41 86V73H62V86ZM47 82H56V77H47Z"/>
+  </g>
+    <use href="#windmill"/>
+  </g>
+  </defs>
+  <rect width="960" height="436" fill="url(#sky)"/>
+  <rect y="436" width="960" height="78" fill="#faf3e4"/>
+  <use href="#option1" transform="translate(37.0 38) scale(2.08333)"/>
+  <use href="#option1" transform="translate(57.5 294) scale(0.62500)"/>
+  <use href="#option1" transform="translate(152.5 306) scale(0.40833)"/>
+  <use href="#option1" transform="translate(223.5 313) scale(0.29167)"/>
+  <text text-anchor="middle" x="162" y="406" font-size="20" letter-spacing="2">01　手写</text>
+  <use href="#option2" transform="translate(355.0 38) scale(2.08333)"/>
+  <use href="#option2" transform="translate(375.5 294) scale(0.62500)"/>
+  <use href="#option2" transform="translate(470.5 306) scale(0.40833)"/>
+  <use href="#option2" transform="translate(541.5 313) scale(0.29167)"/>
+  <text text-anchor="middle" x="480" y="406" font-size="20" letter-spacing="2">02　圆体</text>
+  <use href="#option3" transform="translate(673.0 38) scale(2.08333)"/>
+  <use href="#option3" transform="translate(693.5 294) scale(0.62500)"/>
+  <use href="#option3" transform="translate(788.5 306) scale(0.40833)"/>
+  <use href="#option3" transform="translate(859.5 313) scale(0.29167)"/>
+  <text text-anchor="middle" x="798" y="406" font-size="20" letter-spacing="2">03　木刻</text>
+  <use href="#tab" x="267" y="459"/>
+  <text x="316" y="482" font-size="21">高 · All of us, as one</text>
+  <use href="#tab" transform="translate(549 467) scale(.5)"/>
+  <text x="581" y="480" font-size="13">高 · All of us, as one</text>
+</svg>

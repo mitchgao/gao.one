@@ -29,7 +29,6 @@ const menu = $('dialog'),
   slider = $('#scrub')
 const fromUs = location.hash === '#us'
 if (fromUs) {
-  document.title = '髙 · All of us'
   history.replaceState(null, '', location.pathname + location.search)
 }
 const badge = $('#home')
@@ -319,7 +318,7 @@ function render() {
   document.documentElement.lang = zh ? 'zh' : 'en'
   document.documentElement.classList.toggle('still', still)
   $('#controls').textContent = t('controls')
-  badge.setAttribute('aria-label', '髙 · ' + t('home'))
+  badge.setAttribute('aria-label', '高 · ' + t('home'))
   label(slider, t('scrub'))
   label($('#quest'), t('quest'))
   for (const id of ['driveY', 'driveX', 'park']) {

@@ -22,7 +22,7 @@ export function constellation(b: Brush, f: Frame) {
         b.glow(0, 0, 158, '#0d3364ce')
         c.setLineDash([2, 5])
         b.path(
-          'M0 -66V-49M-63 -49H63M-31 -49V1H31V-49M-31 -32H31M-31 -16H31M-53 58V1H53V58M-19 18H19V43H-19Z',
+          'M-5 -70L4 -58M-63 -49Q0 -46 63 -49M-31 -36H31V-11H-31ZM-53 58V1H53V58L41 54M-19 18H19V43H-19Z',
           undefined,
           '#fff3b3bd',
           1.7,

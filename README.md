@@ -1,4 +1,4 @@
-# 髙 · A Day by the River
+# 高 · A Day by the River
 
 A bilingual 2.5D world on the Hudson. The page draws the scenery at runtime. It uses no landscape images, character sprite sheets or downloadable 3D models.
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The default entrance starts at the house on New York time. The default tab title is “髙 · As one”. The optional `/#us` entrance uses “髙 · All of us” and pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
+The default entrance starts at the house on New York time. Both entrances use the tab title “高 · All of us, as one”. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
 
 ## Exploring
 

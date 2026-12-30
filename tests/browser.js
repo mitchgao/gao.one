@@ -68,7 +68,7 @@ try {
       )
     await page.screenshot({ path: `.preview/${width}-home.png` })
     const tap = (selector) => page.locator(selector).tap({ timeout: 12000 })
-    assert.equal(await page.title(), fromUs ? '髙 · All of us' : '髙 · As one')
+    assert.equal(await page.title(), '高 · All of us, as one')
     if (width === 1440) {
       // Cycle the same cached roadside tiles back to winter. Sample the garden
       // layer directly, before the weather filter and the family are composited.
@@ -105,6 +105,9 @@ try {
         }
       }
     }
+    assert.match(await page.getAttribute('#home', 'aria-label'), /^高 · /)
+    assert.equal(await page.locator('#home #gao').count(), 1)
+    if (fromUs) assert.equal(new URL(page.url()).hash, '')
     await tap('#home')
     assert.equal(await page.locator('#signature').count(), 0)
     assert.equal(await page.locator('#dial').isVisible(), false)
