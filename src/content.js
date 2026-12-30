@@ -54,7 +54,11 @@ export const words = {
   east: ['Go right', '向右走'],
   pier: ['Pier', '码头'],
   forest: ['Forest', '树林'],
-  sound: ['River sounds', '河声'],
+  sound: ['Background music', '背景音乐'],
+  musicError: [
+    'Music couldn’t play. Tap to retry.',
+    '音乐未能播放，请轻点重试。',
+  ],
   menu: ['World settings', '场景设置'],
   close: ['Close', '关闭'],
   lang: ['中文', 'English'],

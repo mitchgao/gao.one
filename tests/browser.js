@@ -254,6 +254,32 @@ try {
     await tap('#landmark')
     assert.equal(await title.isVisible(), false)
     assert.equal(await page.locator('#world').isVisible(), true)
+    if (width === 390) {
+      const music = page.locator('#music')
+      assert.equal(await music.evaluate((el) => el.paused && el.loop), true)
+      await tap('#sound')
+      await page.waitForFunction(
+        () => document.querySelector('#music').currentTime > 0.1,
+      )
+      assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+      await tap('#sound')
+      await page.waitForSelector('#sound[aria-pressed=false]')
+      assert.equal(await music.evaluate((el) => el.paused), true)
+      // Simulate a browser refusing playback, then retry on the next tap.
+      await music.evaluate((el) => {
+        el.play = () =>
+          Promise.reject(new DOMException('Blocked', 'NotAllowedError'))
+      })
+      await tap('#sound')
+      await page.waitForFunction(() =>
+        document.querySelector('#hint').textContent.includes('retry'),
+      )
+      assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+      await music.evaluate((el) => delete el.play)
+      await tap('#sound')
+      await page.waitForSelector('#sound[aria-pressed=true]')
+      await tap('#sound')
+    }
     await tap('#menu')
     await tap('#lang')
     assert.equal(await page.getAttribute('html', 'lang'), 'zh')

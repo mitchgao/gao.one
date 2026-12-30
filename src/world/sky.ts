@@ -97,9 +97,14 @@ export function sky(canvas: HTMLCanvasElement) {
   noiseMap.wrapS = noiseMap.wrapT = RepeatWrapping
   noiseMap.magFilter = noiseMap.minFilter = LinearFilter
   noiseMap.needsUpdate = true
+  function panorama(source: HTMLCanvasElement) {
+    const texture = new CanvasTexture(source)
+    texture.wrapS = RepeatWrapping
+    return texture
+  }
   const uniforms: Record<string, { value: unknown }> = {
-    skyline: { value: new CanvasTexture(city) },
-    windows: { value: new CanvasTexture(lights) },
+    skyline: { value: panorama(city) },
+    windows: { value: panorama(lights) },
     noiseMap: { value: noiseMap },
   }
   const material = new ShaderMaterial({
@@ -224,19 +229,24 @@ function fallback(
     const { cityScale, cityOffset } = projection(f)
     const sw = span * cityScale,
       sh = height * cityScale
+    // Adjacent tiles share the exact same device-pixel boundary.
+    const edge = (i: number) =>
+      Math.round((w / 2 + (i - 0.5) * sw + cityOffset) * pixel) / pixel
     for (let i = -1; i < 2; i++) {
-      const x = w / 2 - sw / 2 + i * sw + cityOffset
-      if (x > w || x + sw < 0) continue
+      const x = edge(i),
+        right = edge(i + 1)
+      if (x > w || right < 0) continue
+      const width = right - x
       c.save()
-      c.drawImage(tile.canvas, x, y - sh, sw, sh)
+      c.drawImage(tile.canvas, x, y - sh, width, sh)
       c.globalAlpha = lighting.windowLight ** 2
-      c.drawImage(lights, x, y - sh, sw, sh)
+      c.drawImage(lights, x, y - sh, width, sh)
       c.translate(0, y)
       c.scale(1, -0.46)
       c.globalAlpha = 0.28
-      c.drawImage(tile.canvas, x, -sh, sw, sh)
+      c.drawImage(tile.canvas, x, -sh, width, sh)
       c.globalAlpha = lighting.windowLight ** 2 * 0.45
-      c.drawImage(lights, x, -sh, sw, sh)
+      c.drawImage(lights, x, -sh, width, sh)
       c.restore()
     }
     c.globalAlpha = 1

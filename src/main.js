@@ -15,7 +15,7 @@ import {
   skies,
   destinations,
 } from './content.js'
-import { atmosphere, flyPlane, magic, toggleRiver } from './effects.js'
+import { atmosphere, flyPlane, magic } from './effects.js'
 import { newYorkNow, simulate, syncWeather } from './weather.js'
 import { travelers } from './travelers.js'
 
@@ -508,10 +508,29 @@ $('#motion').onclick = () => {
   render()
   update()
 }
-$('#sound').onclick = async () => {
-  const on = await toggleRiver()
+const music = $('#music')
+function musicState(on) {
   $('#sound').setAttribute('aria-pressed', on)
   button('sound', 'sound', on ? 'sound' : 'mute')
+}
+function musicFailed() {
+  musicState(false)
+  hint(t('musicError'))
+}
+music.onplaying = () => musicState(!music.paused)
+music.onpause = () => musicState(false)
+music.onerror = musicFailed
+$('#sound').onclick = () => {
+  if (!music.paused && !music.error) {
+    music.pause()
+    return
+  }
+  // Keep play() in the tap handler so mobile browsers see user activation.
+  if (music.error) music.load()
+  music.play().catch((error) => {
+    // A second tap can cancel a pending play before the file is buffered.
+    if (error.name !== 'AbortError' && !music.error) musicFailed()
+  })
 }
 $('#now').onclick = () => {
   menu.close()

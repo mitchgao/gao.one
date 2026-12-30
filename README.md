@@ -21,7 +21,7 @@ The default entrance starts at the house on New York time. Both entrances pair t
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
 - Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
 - Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
-- The sound control starts synthesized river and bird sounds. The motion control overrides the system's reduced motion preference.
+- Tap the speaker to play or pause **Hudson Pinwheel**, the original instrumental theme. The native player requests the looping MP3 on demand. The motion control overrides the system's reduced motion preference.
 
 ## Rendering and extension points
 

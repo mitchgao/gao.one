@@ -69,10 +69,12 @@ void main(){
  coord.y=river/(194.*cityScale)+distortion*.27;
  coord.x+=distortion*.046;
  }
- coord.x=fract(coord.x);
  coord.y=max(0.,coord.y);
+ // Sample continuous U coordinates with wrapS=RepeatWrapping. Applying
+ // fract before sampling spikes the mip level at each panorama seam.
  vec4 city=texture2D(skyline,coord);
  vec4 lightMap=texture2D(windows,coord);
+ coord.x=fract(coord.x);
  vec3 dots=lightMap.rgb*lightMap.a;
  vec2 tower=vec2((coord.x-.5)*3000.-empireX,coord.y*380.);
  // Fade the upper floors, lantern and antenna in successively at dusk.
