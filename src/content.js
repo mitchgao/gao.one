@@ -1,5 +1,4 @@
 const paths = {
-  star: 'M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z',
   cloud: 'M6 19a5 5 0 1 1 0-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9Z',
   fog: 'M2 8h14M5 12h17M1 16h17',
   rain: 'M6 15a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1 0 8M9 14l-2 5m6-4-3 7m7-8-2 5',
@@ -94,16 +93,6 @@ export const words = {
   house: ['House', '小屋'],
   drive: ['Courtyard', '庭院'],
   stars: ['Starry night', '星夜'],
-  quest: ['Little lights', '拾星光'],
-  guide: [
-    'Find the lights by tapping the scene. Choose a hint to visit its hiding place.',
-    '轻触画中景物，集齐星光就能放飞天灯。点一条线索，去附近看看。',
-  ],
-  complete: [
-    'All lights found. Send up the lanterns whenever you like.',
-    '星光集齐了，随时可以放天灯。',
-  ],
-  release: ['Send up lanterns', '放天灯'],
   plane: ['Launch a paper plane', '放飞纸飞机'],
   kite: ['Fly a kite', '放风筝'],
   bloom: ['Call the butterflies', '唤来蝴蝶'],
@@ -117,7 +106,6 @@ export const words = {
   dim: ['Lantern resting', '灯火渐息'],
   snowPlay: ['Toss some snow', '扬起雪花'],
   bubbles: ['Blow bubbles', '吹泡泡'],
-  finish: ['A sky full of wishes', '一盏灯，一个愿望'],
 }
 export const seasons = ['spring', 'sun', 'autumn', 'snow']
 export const skies = ['auto', 'clear', 'wind', 'rain', 'flurry']
@@ -127,17 +115,4 @@ export const destinations = {
   house: 0,
   drive: 1340,
   forest: 2380,
-}
-export const missions = {
-  plane: -120,
-  kite: -110,
-  bloom: 0,
-  spark: 0,
-  mill: 262,
-  lamp: 345,
-  wings: 1340,
-  flash: 1340,
-  bell: -2210,
-  balloon: -1130,
-  treehouse: 2380,
 }

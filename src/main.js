@@ -7,14 +7,7 @@ import { sites, skylineZoom } from './world/landmarks.ts'
 import { world } from './world/stage.ts'
 import { roadTrip } from './drive.js'
 import { cars, setupCars } from './cars.js'
-import {
-  icon,
-  words,
-  missions,
-  seasons,
-  skies,
-  destinations,
-} from './content.js'
+import { icon, words, seasons, skies, destinations } from './content.js'
 import { atmosphere, flyPlane, magic } from './effects.js'
 import { newYorkNow, simulate, syncWeather } from './weather.js'
 import { travelers } from './travelers.js'
@@ -54,14 +47,6 @@ let scene,
   lastFrame = 0,
   hintTimer,
   autopos = 0
-const collected = new Set()
-try {
-  const found = JSON.parse(localStorage.getItem('gao.stars') || '[]')
-  for (const item of found)
-    if (Object.hasOwn(missions, item)) collected.add(item)
-} catch {
-  /* Private tabs can disable storage. */
-}
 const t = (k) => words[k][Number(zh)]
 const symbol = (k) => icon({ clear: 'sun', flurry: 'snow' }[k] || k)
 function label(el, text) {
@@ -200,7 +185,6 @@ const secrets = Object.entries(stops).map(([key, { x, y, size }]) => {
     else active.add(key)
     button.setAttribute('aria-pressed', active.has(key))
     dirty = true
-    find(key)
     magic('spark', button, still)
   }
   layer.append(button)
@@ -224,50 +208,23 @@ function startRide(car) {
 $('#driveX').onclick = () => startRide(modelX)
 $('#driveY').onclick = () => startRide(modelY)
 $('#park').onclick = () => go(1340)
-modelX.addEventListener('click', () => {
-  party.notice(1)
-  find('wings')
-})
-modelY.addEventListener('click', () => {
-  party.notice(1)
-  find('flash')
-})
 const air = atmosphere($('#air'))
 let party = travelers($('#cast'), today.year, interact)
+for (const car of [modelX, modelY])
+  car.addEventListener('click', () => party.notice(1))
 function interact(action, origin) {
   if (action === 'plane') flyPlane(still, origin)
   else magic(action, origin, still)
-  find(action)
 }
 $('#mill').onclick = () => {
   boost = 6
   magic('spark', $('#mill'), still)
-  find('mill')
 }
 $('#lamp').onclick = () => {
   switches.clear()
   lightOverride = !(lightOverride ?? scene.night > 0.35)
   update()
   magic('spark', $('#lamp'), still)
-  find('lamp')
-}
-function find(key) {
-  if (collected.has(key)) return
-  collected.add(key)
-  try {
-    localStorage.setItem('gao.stars', JSON.stringify([...collected]))
-  } catch {}
-  refreshQuest()
-  const full = collected.size === Object.keys(missions).length
-  hint(full ? t('finish') : t(key) + '  ✦ ' + $('#quest span').textContent)
-  if (full) magic('lantern', stage, still)
-}
-function refreshQuest() {
-  $('#quest span').textContent =
-    collected.size + ' / ' + Object.keys(missions).length
-  $('#quest i').innerHTML = icon('star')
-  $('#release').hidden = collected.size !== Object.keys(missions).length
-  $('#quest').classList.toggle('full', !$('#release').hidden)
 }
 function choices(selector, keys, active, select) {
   $(selector).replaceChildren(
@@ -324,7 +281,6 @@ function render() {
   $('#controls').textContent = t('controls')
   badge.setAttribute('aria-label', '高 · ' + t('home'))
   label(slider, t('scrub'))
-  label($('#quest'), t('quest'))
   for (const id of ['driveY', 'driveX', 'park']) {
     $('#' + id).innerHTML =
       icon(id === 'park' ? 'return' : 'wheel') + '<span>' + t(id) + '</span>'
@@ -366,56 +322,27 @@ function render() {
   $('#now').textContent = t('now')
   $('#lang').textContent = t('lang')
   weatherUI()
-  refreshQuest()
   selectLandmark(landmark)
-  if (menu.open) show(!$('#discover').hidden)
+  if (menu.open) show()
 }
-function show(discover) {
-  if (!discover)
-    choices(
-      '#places',
-      [...Object.keys(destinations), 'skyline'],
-      skyline === null ? null : 'skyline',
-      (key) => {
-        if (key === 'skyline') {
-          go(0)
-          move = 0
-          skyline = sites.empire[0]
-          selectLandmark(sites.empire)
-          stage.classList.add('skyline')
-          $('#hint').classList.remove('on')
-          compose()
-        } else go(key === 'house' ? cottage : destinations[key])
-      },
-    )
-  $('#settings').hidden = discover
-  $('#discover').hidden = !discover
-  $('h1').textContent = t(discover ? 'quest' : 'menu')
-  if (discover) {
-    $('#discover p').textContent = t(
-      $('#release').hidden ? 'guide' : 'complete',
-    )
-    $('#release').textContent = t('release')
-    $('#tasks').replaceChildren(
-      ...Object.entries(missions).map(([key, position]) => {
-        const item = document.createElement('button')
-        item.textContent = (collected.has(key) ? '✦  ' : '✧  ') + t(key)
-        item.classList.toggle('found', collected.has(key))
-        item.onclick = () => {
-          go(position)
-          const target =
-            party.actors.find((a) => a.action === key)?.button ||
-            { wings: modelX, flash: modelY }[key] ||
-            $('#' + key)
-          target.classList.remove('marked')
-          void target.offsetWidth
-          target.classList.add('marked')
-          setTimeout(() => target.classList.remove('marked'), 4600)
-        }
-        return item
-      }),
-    )
-  }
+function show() {
+  $('h1').textContent = t('menu')
+  choices(
+    '#places',
+    [...Object.keys(destinations), 'skyline'],
+    skyline === null ? null : 'skyline',
+    (key) => {
+      if (key === 'skyline') {
+        go(0)
+        move = 0
+        skyline = sites.empire[0]
+        selectLandmark(sites.empire)
+        stage.classList.add('skyline')
+        $('#hint').classList.remove('on')
+        compose()
+      } else go(key === 'house' ? cottage : destinations[key])
+    },
+  )
   if (!menu.open) menu.showModal()
 }
 function stop() {
@@ -468,6 +395,8 @@ function step(direction) {
     const n = skylineStops.length
     const next = (skylineStops.indexOf(landmark) + direction + n) % n
     selectLandmark(skylineStops[next])
+    // A tap can follow the key event before the next animation frame.
+    if (still) skyline = landmark[0]
     return
   }
   const places = Object.values(destinations)
@@ -477,8 +406,7 @@ function step(direction) {
 $('#west').onclick = () => step(-1)
 $('#east').onclick = () => step(1)
 badge.onclick = () => go(0)
-$('#menu').onclick = () => show(false)
-$('#quest').onclick = () => show(true)
+$('#menu').onclick = show
 $('#close').onclick = () => menu.close()
 menu.onclick = (e) => {
   if (e.target !== menu) return
@@ -542,10 +470,6 @@ $('#now').onclick = () => {
   selectWeather('auto')
   window.scrollTo(0, 0)
   update()
-}
-$('#release').onclick = () => {
-  menu.close()
-  magic('lantern', stage, still)
 }
 $('#focus').onclick = () => go(close > 0.5 ? 0 : 1340)
 $('#season').onclick = () => selectSeason((season + 1) % 4)
@@ -956,4 +880,4 @@ syncWeather((data, source) => {
   if (mode === 'auto') selectWeather(mode)
 })
 requestAnimationFrame(loop)
-if (width > 320 && collected.size === 0) hint(t('welcome'))
+if (width > 320) hint(t('welcome'))

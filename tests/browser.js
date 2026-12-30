@@ -2,7 +2,6 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { missions } from '../src/content.js'
 
 await mkdir('.preview', { recursive: true })
 const server = await preview({ preview: { port: 4188, host: '127.0.0.1' } })
@@ -113,7 +112,13 @@ try {
     assert.equal(await page.locator('#home #gao').count(), 1)
     if (fromUs) assert.equal(new URL(page.url()).hash, '')
     await tap('#home')
-    assert.equal(await page.locator('#signature').count(), 0)
+    assert.equal(await page.locator('#signature, #quest, #discover').count(), 0)
+    if (width === 1440) {
+      const menuSize = await page.locator('#menu').boundingBox()
+      const logoSize = await page.locator('#home').boundingBox()
+      assert.ok(menuSize.width >= 26 && menuSize.width <= 30)
+      assert.ok(logoSize.width >= 42 && logoSize.width <= 49)
+    }
     assert.equal(await page.locator('#dial').isVisible(), false)
     await tap('#menu')
     assert.equal(await page.locator('#settings #dial').isVisible(), true)
@@ -217,22 +222,12 @@ try {
       await tap('#menu')
       await tap('#places button:nth-child(' + i + ')')
       await tap('#' + id)
+      assert.equal(await page.getAttribute('#' + id, 'aria-pressed'), 'true')
       assert.equal(
         await page.evaluate(() => document.querySelector('#stage').scrollLeft),
         0,
       )
     }
-    const n = Object.keys(missions).length
-    const collected = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('gao.stars')),
-    )
-    assert.deepEqual(
-      Object.keys(missions).filter((key) => !collected.includes(key)),
-      [],
-    )
-    assert.equal(await page.textContent('#quest span'), n + ' / ' + n)
-    await tap('#quest')
-    await tap('#release')
     await tap('#menu')
     await tap('#places button:last-child')
     const title = page.locator('#landmark span')
@@ -291,7 +286,7 @@ try {
       before,
     )
     assert.deepEqual(errors, [])
-    console.log(width, weather, n, 'interactions passed')
+    console.log(width, weather, 'interactions passed')
     await page.close()
   }
 } finally {

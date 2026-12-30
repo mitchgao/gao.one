@@ -17,7 +17,7 @@
   --paper: #fffbee;
   --ink: #213f41;
   --serif: 'EB Garamond', 'Brush', 'WenKai', 'Kaiti SC', serif;
-  --pad: clamp(22px, 3.6vw, 76px);
+  --pad: clamp(20px, 2vw, 46px);
   color: var(--paper);
   background: #418ad5;
   font:
@@ -154,8 +154,8 @@ main {
   isolation: isolate;
   overflow: clip;
   background: #659fda;
-  --size: clamp(44px, 3.25vw, 80px);
-  font-size: clamp(15px, 1.1vw, 28px);
+  --size: clamp(28px, 1.8vw, 44px);
+  font-size: clamp(12px, 0.65vw, 16px);
 }
 canvas,
 #shade,
@@ -220,11 +220,6 @@ canvas,
 #east {
   right: var(--pad);
 }
-@keyframes twinkle {
-  to {
-    filter: drop-shadow(0 0 8px #ffde97);
-  }
-}
 header,
 footer {
   position: absolute;
@@ -242,6 +237,8 @@ header {
   top: max(3.4vh, env(safe-area-inset-top));
 }
 footer {
+  justify-content: flex-end;
+  min-height: var(--size);
   bottom: max(3.3vh, env(safe-area-inset-bottom));
 }
 .row,
@@ -326,13 +323,8 @@ i,
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#quest svg,
-.full,
 #season i {
   color: #ffe687;
-}
-#quest svg {
-  fill: #ffdc66;
 }
 #dial {
   margin: 1em 0;
@@ -421,7 +413,7 @@ dialog {
   overflow: auto;
   padding: 2.15em;
   color: #203f46;
-  font-size: clamp(16px, 1.16vw, 30px);
+  font-size: clamp(14px, 0.78vw, 18px);
   border: 1px solid #fffcdf;
   border-radius: 1.5em;
   background: #fff9e9;
@@ -460,14 +452,12 @@ dialog .row,
 .options {
   margin: 1em 0;
 }
-.options button,
-#tasks button {
+.options button {
   padding: 0.62em 0.78em;
   border-radius: 0.75em;
   background: #e2ebe3;
 }
-.options [aria-pressed='true'],
-#tasks .found {
+.options [aria-pressed='true'] {
   background: #215563;
   color: #fff4d8;
 }
@@ -481,22 +471,8 @@ dialog .row,
   margin-top: 1.2em;
   text-decoration: underline;
 }
-#tasks {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.56em;
-  margin: 1em 0;
-}
-#tasks button {
-  text-align: left;
-}
 [hidden] {
   display: none !important;
-}
-.marked {
-  outline: 3px dashed #fff2a6;
-  outline-offset: 4px;
-  animation: twinkle 1s alternate infinite;
 }
 .magic {
   position: fixed;
@@ -513,9 +489,6 @@ dialog .row,
 .magic.bloom {
   width: clamp(19px, 2.3vw, 66px);
 }
-.magic.lantern {
-  filter: drop-shadow(0 0 15px #ffae27);
-}
 @media (hover: hover) {
   .round:hover,
   .capsule:hover,
@@ -525,8 +498,7 @@ dialog .row,
     color: #123740;
     transform: translateY(-2px);
   }
-  .options button:hover,
-  #tasks button:hover {
+  .options button:hover {
     background: #edc884;
     color: #193e41;
   }
@@ -538,6 +510,39 @@ dialog .row,
   .car:hover,
   #mill:hover {
     filter: drop-shadow(0 0 5px #fff2b9);
+  }
+}
+@media (min-width: 1060px) and (min-height: 541px) {
+  #hint {
+    top: calc(2.2vh + var(--size) * 0.83);
+    translate: -50% -50%;
+  }
+}
+@media (min-width: 801px) {
+  #west,
+  #east {
+    top: 44%;
+  }
+  #stage .capsule,
+  #weather {
+    padding-inline: 0.82em;
+    gap: 0.46em;
+  }
+  #stage button:is(.round, .capsule) svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  #stage header {
+    top: max(2.2vh, env(safe-area-inset-top));
+  }
+  #stage footer {
+    bottom: max(2.2vh, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 801px) and (max-width: 1200px) and (pointer: coarse) {
+  #stage {
+    --size: 40px;
+    font-size: 14px;
   }
 }
 @media (max-width: 800px) {
@@ -571,14 +576,11 @@ dialog .row,
     padding: 0 0.72em;
     gap: 0.38em;
   }
-  #quest {
-    padding: 0 0.68em;
-    gap: 0.36em;
-  }
   #hint {
     top: 18%;
   }
   dialog {
+    font-size: 16px;
     padding: 1.25em;
   }
 }
@@ -624,9 +626,6 @@ dialog .row,
   #home {
     width: 35px;
   }
-  #quest span {
-    display: none;
-  }
   #dial {
     gap: 0;
     font-size: 0.82em;
@@ -641,9 +640,6 @@ dialog .row,
   }
   dialog h1 {
     font-size: 1.6em;
-  }
-  #tasks {
-    grid-template-columns: 1fr;
   }
   #close {
     top: 5px;
@@ -694,9 +690,6 @@ html.still *::after {
   pointer-events: none;
 }
 @media (max-width: 460px) {
-  #quest {
-    font-size: 0.9em;
-  }
   #hint {
     max-width: 92vw;
     text-align: center;
@@ -822,7 +815,7 @@ html.still *::after {
   height: auto;
   padding: 0.7em 1.2em;
   text-align: center;
-  font-size: clamp(12px, 1.3vw, 22px);
+  font-size: clamp(12px, 0.78vw, 16px);
 }
 .skyline::after {
   position: absolute;
