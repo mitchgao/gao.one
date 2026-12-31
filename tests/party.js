@@ -66,6 +66,14 @@ try {
         ['none', 'rgba(0, 0, 0, 0)'],
       )
     }
+    // A party-wide filter combines far-apart travelers into one tiled surface.
+    assert.deepEqual(
+      await p.locator('#cast').evaluate((cast) => {
+        const style = getComputedStyle(cast)
+        return [style.filter, style.isolation]
+      }),
+      ['none', 'isolate'],
+    )
     const stopped = await positions()
     const cdp = touch ? await p.context().newCDPSession(p) : null
     for (const id of ['pilot', 'runner', 'dreamer', 'star']) {

@@ -2,6 +2,8 @@
 
 ## v2.0.0-beta.6 · 2026-12-31
 
+- Render travelers separately to reduce visual tearing as the camera moves.
+- 每个角色独立绘制，降低镜头移动时人物画面错位的风险。
 - Keep travelers visible in front of parked cars and close the gap between the head and collar during movement.
 - 人物经过停放的车辆时不再被车身遮住，移动时头部和衣领之间的空隙也已补齐。
 

@@ -1,4 +1,7 @@
+/* Keep the scene stacking order without filtering a surface spanning distant
+   travelers. Each moving SVG gets its own local compositing layer. */
 #cast {
+  isolation: isolate;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -6,7 +9,7 @@
 }
 .actor {
   position: absolute;
-  transform: translate(-50%, -100%);
+  transform: translate3d(-50%, -100%, 0);
   pointer-events: none;
 }
 .actor:before {
@@ -40,7 +43,7 @@
   height: 100%;
   pointer-events: auto;
   overflow: visible;
-  filter: drop-shadow(0 1px 1px #44291d52);
+  filter: brightness(var(--people, 1));
 }
 .walker svg,
 .baby svg {
@@ -76,8 +79,10 @@
 #cast .leader {
   z-index: 5 !important;
 }
-.chosen {
-  filter: drop-shadow(0 1px 2px #ffe5a1);
+@media (hover: hover) {
+  #cast button:hover {
+    filter: brightness(calc(var(--people, 1) + 0.12));
+  }
 }
 [data-traveler='runner'] {
   --trim: #fff2bd;
@@ -154,9 +159,6 @@
   .walker:is([data-state='idle'], [data-state='watch'])
   .hand-lamp {
   display: block;
-}
-.hand-lamp {
-  filter: drop-shadow(0 0 8px #ffc65a);
 }
 .river-spirit {
   position: absolute;
