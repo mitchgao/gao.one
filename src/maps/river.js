@@ -41,8 +41,7 @@ export async function start(maps, homeMap, save, version) {
   badge.querySelector('svg').setAttribute('aria-hidden', 'true')
   const rotor = badge.querySelector('#seal-rotor')
   let today = newYorkNow()
-  let still =
-      settings.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches,
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches,
     zh = settings.zh ?? navigator.language.startsWith('zh')
   let width,
     height,
@@ -205,7 +204,7 @@ export async function start(maps, homeMap, save, version) {
     document.documentElement.lang = zh ? 'zh' : 'en'
     document.documentElement.classList.toggle('still', still)
     journal.render()
-    paintLabels({ party, playing: timeline.playing, still })
+    paintLabels({ party, playing: timeline.playing })
     climate.render()
     selectLandmark(landmark)
     if (menu.open) show()
@@ -317,21 +316,6 @@ export async function start(maps, homeMap, save, version) {
     settings.zh = zh
     save.write()
     render()
-  }
-  $('#motion').onclick = () => {
-    if (trip.active) {
-      trip.park()
-      player.y = 0
-      player.facing = 1
-      camera = target = garage
-    }
-    sighting = steam = -10
-    still = !still
-    settings.still = still
-    save.write()
-    stop()
-    render()
-    update()
   }
   const chime = audio(homeMap.music, settings, save.write, button, hint, t)
   $('#now').onclick = () => {

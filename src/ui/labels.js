@@ -23,7 +23,7 @@ export function labels(t) {
       }),
     )
   }
-  function paintLabels({ party, playing, still }) {
+  function paintLabels({ party, playing }) {
     const badge = $('#home'),
       slider = $('#scrub'),
       modelX = $('.car.x'),
@@ -71,7 +71,6 @@ export function labels(t) {
       'secJourney',
     ])
       $('#' + key).textContent = t(key)
-    $('#motion').textContent = t(still ? 'animate' : 'motion')
     $('#now').textContent = t('now')
     $('#lang').textContent = t('lang')
   }

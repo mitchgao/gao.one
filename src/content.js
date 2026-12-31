@@ -73,8 +73,6 @@ export const words = {
   secJourney: ['Discoveries', '发现'],
   close: ['Close', '关闭'],
   lang: ['中文', 'English'],
-  motion: ['Reduce motion', '减少动态'],
-  animate: ['Enable motion', '开启动画'],
   play: ['Play a day', '播放一日'],
   pause: ['Pause the clock', '暂停时钟'],
   next: ['Skip ahead', '下一幕'],

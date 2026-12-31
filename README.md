@@ -24,7 +24,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
 - Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
 - Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
-- Play or pause **Hudson Pinwheel**, the original instrumental theme, with the speaker button in **World settings**. Web screens also keep the map button in the header. Playback requires a gesture. The offline cache includes the looping MP3. The motion control overrides the system's reduced motion preference.
+- Play or pause **Hudson Pinwheel**, the original instrumental theme, with the speaker button in **World settings**. Web screens also keep the map button in the header. Playback requires a gesture. The offline cache includes the looping MP3. Reduced motion follows the system preference.
 
 ## Rendering and extension points
 

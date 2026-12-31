@@ -22,7 +22,6 @@ export interface Save {
     touch: 'auto' | 'on' | 'off'
     units: 'imperial' | 'metric'
     zh?: boolean
-    still?: boolean
     sound?: boolean
   }
   current?: Point & { map: string; camera: number }
