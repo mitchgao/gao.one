@@ -454,6 +454,17 @@ dialog .row,
   background: #215563;
   color: #fff4d8;
 }
+#units {
+  margin-top: 0.6em;
+  font-size: 0.9em;
+}
+#units button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+#report {
+  text-wrap: balance;
+}
 #report,
 #credit {
   font-size: 0.9em;

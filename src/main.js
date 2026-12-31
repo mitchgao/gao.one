@@ -9,7 +9,7 @@ import { roadTrip } from './drive.js'
 import { cars, setupCars } from './cars.js'
 import { icon, words, seasons, skies, destinations } from './content.js'
 import { atmosphere, flyPlane, magic } from './effects.js'
-import { newYorkNow, simulate, syncWeather } from './weather.js'
+import { formatWeather, newYorkNow, simulate, syncWeather } from './weather.js'
 import { travelers } from './travelers.js'
 
 const $ = (s) => document.querySelector(s)
@@ -237,20 +237,53 @@ function choices(selector, keys, active, select) {
     }),
   )
 }
-function weatherUI() {
+const unitKey = 'gao.weatherUnits'
+let units = 'imperial'
+try {
+  if (localStorage.getItem(unitKey) === 'metric') units = 'metric'
+} catch {
+  // Storage can be unavailable in a private browser.
+}
+const unitButtons = document.querySelectorAll('#units button')
+for (const option of unitButtons) {
+  option.onclick = () => {
+    units = option.value
+    try {
+      localStorage.setItem(unitKey, units)
+    } catch {
+      // The selection still works for this visit.
+    }
+    weatherReport()
+  }
+}
+function weatherReport() {
+  $('#units').setAttribute('aria-label', t('units'))
+  for (const option of unitButtons) {
+    option.textContent = t(option.value)
+    option.setAttribute('aria-pressed', String(option.value === units))
+  }
   const live = mode === 'auto'
-  const summary = live
-    ? t(status) + (current ? ' · ' + Math.round(current.temp) + '°C' : '')
-    : t(mode)
+  const reading = live && current ? formatWeather(current, units) : null
+  const summary = reading
+    ? `${t(status)} · ${reading.temperature}`
+    : t(live ? status : mode)
   $('#weather').innerHTML =
     symbol(weather.kind) + '<span>' + summary + '</span>'
-  label($('#weather'), t('weather') + ' · ' + summary + ' · ' + t(weather.kind))
-  $('#report').textContent =
-    live && current
-      ? `${t(status)} · ${current.observed} ET · ${t(current.kind)} · ${Math.round(current.temp)}°C · ${Math.round(current.speed)} km/h`
-      : live
-        ? t(status)
-        : t(mode)
+  label(
+    $('#weather'),
+    t('weather') +
+      ' · ' +
+      summary +
+      ' · ' +
+      t(weather.kind) +
+      (reading ? ' · ' + reading.wind : ''),
+  )
+  $('#report').textContent = reading
+    ? `${t(status)} · ${current.observed} ET · ${t(current.kind)} · ${reading.temperature} · ${reading.wind}`
+    : summary
+}
+function weatherUI() {
+  weatherReport()
   choices('#skies', skies, mode, selectWeather)
   $('#season i').innerHTML = symbol(seasons[season])
   $('#season span').textContent = t(seasons[season])

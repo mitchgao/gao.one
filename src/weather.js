@@ -11,6 +11,20 @@ const url =
     daily: 'sunrise,sunset',
   })
 const interval = 15 * 60 * 1000
+
+// The simulation always uses °C and km/h. Round only for display.
+export function formatWeather({ temp, speed }, units = 'imperial') {
+  const metric = units === 'metric'
+  return {
+    temperature: metric
+      ? `${Math.round(temp)}°C`
+      : `${Math.round(temp * 1.8 + 32)}°F`,
+    wind: metric
+      ? `${Math.round(speed)} km/h`
+      : `${Math.round(speed / 1.609344)} mph`,
+  }
+}
+
 export function newYorkNow() {
   const fields = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',

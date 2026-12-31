@@ -19,6 +19,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 
 - Drag horizontally or use the side arrows to travel. Tap the sky to fly. A/D and the arrow keys move the bird, Space makes it jump and E activates a nearby object.
 - Scroll vertically to move through one day. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
+- Choose **Imperial** (°F and mph, the default) or **Metric** (°C and km/h) below the weather report. The browser remembers the unit preference locally when storage is available. Only displayed readings change.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to see each reaction. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
 - Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.

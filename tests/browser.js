@@ -28,6 +28,9 @@ try {
       if (msg.text().includes('Shader Error')) errors.push(msg.text())
     })
     await page.clock.setFixedTime(new Date('2026-12-01T17:00Z'))
+    await page.route('https://www.googletagmanager.com/**', (route) =>
+      route.abort(),
+    )
     const snow = weather === 'snow'
     await page.route('https://api.open-meteo.com/**', (route) =>
       weather === 'offline'
@@ -122,6 +125,30 @@ try {
     assert.equal(await page.locator('#dial').isVisible(), false)
     await tap('#menu')
     assert.equal(await page.locator('#settings #dial').isVisible(), true)
+    const imperial = '#units [value=imperial]'
+    const metric = '#units [value=metric]'
+    assert.equal(await page.getAttribute(imperial, 'aria-pressed'), 'true')
+    if (weather !== 'offline') {
+      assert.ok(
+        (await page.textContent('#report')).endsWith(
+          snow ? '23°F · 11 mph' : '48°F · 11 mph',
+        ),
+      )
+      assert.match(await page.textContent('#weather'), /°F/)
+    }
+    await tap(metric)
+    assert.equal(await page.getAttribute(metric, 'aria-pressed'), 'true')
+    if (weather === 'offline') {
+      assert.equal(await page.textContent('#report'), 'Offline')
+    } else {
+      assert.ok(
+        (await page.textContent('#report')).endsWith(
+          snow ? '-5°C · 18 km/h' : '9°C · 18 km/h',
+        ),
+      )
+      assert.match(await page.textContent('#weather'), /°C/)
+    }
+    await page.screenshot({ path: `.preview/${width}-units.png` })
     const selectTime = (minutes) =>
       page.locator('#scrub').evaluate((el, value) => {
         el.value = value
@@ -279,6 +306,8 @@ try {
     await tap('#menu')
     await tap('#lang')
     assert.equal(await page.getAttribute('html', 'lang'), 'zh')
+    assert.equal(await page.getAttribute(metric, 'aria-pressed'), 'true')
+    assert.match(await page.textContent(metric), /公制/)
     await tap('#close')
     const before = await page.textContent('time')
     await page.evaluate(() => scrollTo(0, document.body.offsetHeight * 0.3))
@@ -286,6 +315,18 @@ try {
       (t) => document.querySelector('time').textContent !== t,
       before,
     )
+    if (width === 1440) {
+      await page.reload()
+      await page.waitForSelector('#units [value=metric][aria-pressed=true]', {
+        state: 'attached',
+      })
+      await page.waitForFunction(() =>
+        document.querySelector('#report').textContent.includes('18 km/h'),
+      )
+      await tap('#menu')
+      await tap(imperial)
+      assert.match(await page.textContent('#report'), /48°F · 11 mph/)
+    }
     assert.deepEqual(errors, [])
     console.log(width, weather, 'interactions passed')
     await page.close()

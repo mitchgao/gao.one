@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { conditions } from '../src/weather.js'
+import { conditions, formatWeather } from '../src/weather.js'
 import { cast, sizeAt } from '../src/travelers.js'
 import { route } from '../src/drive.js'
 import { vehicle } from '../src/vehicles.js'
@@ -32,6 +32,21 @@ test('New York daylight, weather codes and invalid network data', () => {
   }))
     assert.equal(sample(overrides).kind, kind)
   assert.throws(() => sample({ precipitation: null }))
+})
+test('Weather units convert before rounding and leave simulation values unchanged', () => {
+  const sample = Object.freeze({ temp: -0.4, speed: 12.4 })
+  assert.deepEqual(formatWeather(sample), {
+    temperature: '31°F',
+    wind: '8 mph',
+  })
+  assert.deepEqual(formatWeather(sample, 'metric'), {
+    temperature: '0°C',
+    wind: '12 km/h',
+  })
+  assert.deepEqual(formatWeather({ temp: -40, speed: 0 }, 'imperial'), {
+    temperature: '-40°F',
+    wind: '0 mph',
+  })
 })
 test('Each child grows independently and has a carrier until walking', () => {
   for (const member of cast) {
