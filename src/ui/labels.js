@@ -49,7 +49,13 @@ export function labels(t) {
           ? t('window') + ' ' + (Number(key.slice(-1)) + 1)
           : t(key),
       )
-    for (const a of party.actors) label(a.button, t(a.action))
+    for (const a of party.actors)
+      label(
+        a.button,
+        a.name[Number(document.documentElement.lang === 'zh')] +
+          ' · ' +
+          t(a.action),
+      )
     button(
       'sound',
       'sound',

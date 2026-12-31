@@ -34,8 +34,8 @@ export const icon = (name) =>
 export const words = {
   release: ['Send up lanterns', '放天灯'],
   startTouch: [
-    'Drag to explore · Tap the sky to fly',
-    '左右探索，轻点天空起飞',
+    'Tap your portrait for skills and gear',
+    '轻点头像查看技能和装备',
   ],
   failed: ['Could not travel. Try again.', '暂时无法出发，请重试。'],
   skyline: ['Skyline', '天际线'],
@@ -48,8 +48,8 @@ export const words = {
   scope: ['Look for shooting stars', '看流星'],
   chimney: ['Send smoke rings into the sky', '吹烟圈'],
   controls: [
-    'Drag sideways to explore. Tap the sky to fly. Move with A / D, jump with Space and interact with F. Tab switches traveler, Z triggers their action and M opens the map.',
-    '左右拖动画面，轻点天空让小鸟起飞。A、D 移动，空格跳跃，F 互动。Tab 切换旅人，Z 触发动作，M 打开地图。',
+    'Tap a portrait or press P for travelers, gear and skills. Switch with 1–4 or Tab. Move with A / D, jump with Space, interact with F and cast with Z / X / C. M opens the map.',
+    '轻点头像或按 P 查看旅人、装备和技能。按 1–4 或 Tab 切换旅人，A、D 移动，空格跳跃，F 互动，Z、X、C 施放技能，M 打开地图。',
   ],
   bell: ['Ring the harbor bell', '敲响码头的钟'],
   balloon: ['Launch the balloon', '放飞气球'],
@@ -77,7 +77,7 @@ export const words = {
   pause: ['Pause the clock', '暂停时钟'],
   next: ['Skip ahead', '下一幕'],
   scrub: ['Time of day', '时辰'],
-  welcome: ['Scroll for time · Drag to explore', '上下看昼夜，左右游河岸'],
+  welcome: ['P · Travelers   /   Z X C · Skills', '上下看昼夜，左右游河岸'],
   season: ['Change season', '换季'],
   weather: ['Change weather', '变换天气'],
   units: ['Weather units', '天气单位'],

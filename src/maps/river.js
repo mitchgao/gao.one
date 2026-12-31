@@ -1,3 +1,6 @@
+import { partyState } from '../engine/party.ts'
+import { partyPanel } from '../ui/party.js'
+import { riverLights, spirits } from './spirits.js'
 import { dayClock } from '../ui/timeline.js'
 import { layout } from './layout.js'
 import { pan } from '../engine/pan.ts'
@@ -41,7 +44,8 @@ export async function start(maps, homeMap, save, version) {
   badge.querySelector('svg').setAttribute('aria-hidden', 'true')
   const rotor = badge.querySelector('#seal-rotor')
   let today = newYorkNow()
-  let still = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let still = motion.matches,
     zh = settings.zh ?? navigator.language.startsWith('zh')
   let width,
     height,
@@ -56,6 +60,14 @@ export async function start(maps, homeMap, save, version) {
     $('#hint').classList.add('on')
     hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3600)
   }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'gao.save' && !save.cleared)
+      hint(
+        zh
+          ? '存档已更改，请刷新后继续'
+          : 'Save changed in another tab. Reload to continue.',
+      )
+  })
   const timeline = dayClock(
     button,
     update,
@@ -65,6 +77,7 @@ export async function start(maps, homeMap, save, version) {
   const draw = world($('#sky'), $('#garden'), $('#front'))
 
   const destinations = homeMap.zones
+  const team = partyState(data)
   const player = spawn(homeMap.spawns.home)
   const journal = discoveries(save, t, go, () => still)
   const pad = gamepad(data, save.write, save.reset, version)
@@ -85,7 +98,8 @@ export async function start(maps, homeMap, save, version) {
     history.replaceState(null, '', location.pathname + location.search)
   const { session, ui } = nav
   const outside = () => session.map.id === homeMap.id
-  const blocked = () => menu.open || $('#atlas').open || session.busy
+  const blocked = () =>
+    menu.open || sheet.panel.open || $('#atlas').open || session.busy
   const input = controls($('#pad'), press, blocked)
   const garage = destinations.drive
   const skylineStops = Object.values(sites)
@@ -165,6 +179,28 @@ export async function start(maps, homeMap, save, version) {
   $('#park').onclick = () => go(garage)
   const air = atmosphere($('#air'))
   let party = travelers($('#cast'), today.year, interact)
+  const lights = riverLights(layer, save, team, hint, () => zh)
+  const sheet = partyPanel(
+    team,
+    save,
+    (id) =>
+      selectActor(
+        party.actors.find((a) => a.id === id),
+        false,
+      ),
+    castSkill,
+    () => ({
+      x: player.x,
+      bounds: homeMap.bounds,
+      spirits,
+      found: lights.found,
+    }),
+    () => zh,
+  )
+  sheet.panel.onclose = () => {
+    dirty = true
+    sheet.update(true)
+  }
   for (const car of [modelX, modelY])
     car.addEventListener('click', () => {
       party.notice(1)
@@ -201,6 +237,8 @@ export async function start(maps, homeMap, save, version) {
   )
   function render() {
     pad.render(zh)
+    sheet.update(true)
+    lights.render()
     document.documentElement.lang = zh ? 'zh' : 'en'
     document.documentElement.classList.toggle('still', still)
     journal.render()
@@ -264,14 +302,25 @@ export async function start(maps, homeMap, save, version) {
     walkTo = null
     player.x =
       x === 0
-        ? homeBird()
+        ? homePosition()
         : x === garage
           ? garage - 669 * carScale - 75
           : x - 150
     dirty = true
   }
-  function homeBird() {
-    return (view.width < 845 ? homeMap.spawns.portrait : homeMap.spawns.home).x
+  function homeStart() {
+    const start =
+      view.width < 845 ? homeMap.spawns.portrait : homeMap.spawns.home
+    return start.x
+  }
+  function homePosition() {
+    return homeStart() + party.walker(data.selected).slot
+  }
+  function rememberWalker() {
+    const walker = party.walker(data.selected)
+    walker.x = player.x
+    walker.facing = player.facing
+    data.roster[walker.id].hudsonX = player.x
   }
   function home() {
     return clamp(440 - view.width * 0.5, 0, 37)
@@ -352,7 +401,6 @@ export async function start(maps, homeMap, save, version) {
       today,
       ...climate.state,
       still,
-      close,
       lightOverride,
       switches,
     })
@@ -366,7 +414,7 @@ export async function start(maps, homeMap, save, version) {
       !init &&
       outside() &&
       Math.abs(target - home()) < 1 &&
-      Math.abs(player.x - homeBird()) < 1
+      Math.abs(player.x - homePosition()) < 1
     view = viewport(
       width,
       height,
@@ -375,8 +423,9 @@ export async function start(maps, homeMap, save, version) {
         : devicePixelRatio,
     )
     const w = view.width
+    party.layout(w, homeStart(), data.roster)
     if ((init || atHome) && outside()) {
-      player.x = homeBird()
+      player.x = homePosition()
       target = home()
       if (!fromUs || elapsed > 1) camera = target
     }
@@ -396,7 +445,6 @@ export async function start(maps, homeMap, save, version) {
     }
     timeline.resize(height)
     air.resize(width, height)
-    party.layout(w)
     carScale = Math.min(0.5, (w * 0.74) / 1338)
     for (const [el, dx, lift, depth] of [
       [modelY, -669, 51, 0.87],
@@ -437,7 +485,7 @@ export async function start(maps, homeMap, save, version) {
         selectLandmark(nearestSite(skyline + dx / skylineZoom(view.height)))
         return
       }
-      if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
+      if (Math.abs(player.x - camera) > view.width / 2) target = player.x
       if (outside() && y / view.scale < view.baseline - 140)
         player.vy = Math.sqrt(
           2 *
@@ -469,7 +517,7 @@ export async function start(maps, homeMap, save, version) {
         $('#lamp'),
         $('#mill'),
         $('#door'),
-        ...party.actors.map((a) => a.button),
+        ...lights.buttons,
       ],
       width / 2 + (player.x - camera) * view.scale,
       view.scale,
@@ -477,9 +525,52 @@ export async function start(maps, homeMap, save, version) {
   }
   function selectActor(actor, notify = true) {
     if (!actor || actor.id === data.selected) return
+    const leader = party.walker(actor.id)
+    if (outside() && leader !== party.walker(data.selected)) {
+      rememberWalker()
+      const x = clamp(leader.x, homeMap.bounds.left, homeMap.bounds.right)
+      Object.assign(player, spawn({ x, y: 0 }), { facing: leader.facing })
+      jumping = false
+      walkTo = null
+      if (Math.abs(target - x) > view.width * 0.39) target = x
+    }
     data.selected = actor.id
-    save.write()
+    dirty = true
+    sheet.update(true)
+    persist()
     if (notify) hint(actor.name[Number(zh)] + ' · ' + t(actor.action))
+  }
+  function castSkill(index) {
+    if (!outside() || trip.active || skyline !== null || blocked()) return
+    if (Math.abs(camera - player.x) > view.width * 0.4) target = player.x
+    const before = team.active().record.level
+    const result = team.castSkill(index)
+    if (!result) return hint(zh ? '技能尚未就绪' : 'Skill not ready')
+    const { skill, power } = result
+    const actor = party.actors.find((a) => a.id === data.selected)
+    if (skill.effect === 'launch') {
+      player.vy = power
+      player.ground = ''
+    }
+    actor.reaction = 1
+    party.walker(actor.id).cast = 0.65
+    if (!still) {
+      const ring = document.createElement('span')
+      ring.className = 'cast-ring'
+      ring.style.color = actor.coat
+      party.walker(actor.id).wrap.append(ring)
+      ring.addEventListener('animationend', () => ring.remove(), { once: true })
+      setTimeout(() => ring.remove(), 1200)
+    }
+    interact(actor.action, actor.button)
+    const level = team.active().record.level
+    hint(
+      skill.name[Number(zh)] +
+        (level > before ? ' · Lv ' + level + ' ↑' : ' · +10 XP'),
+    )
+    dirty = true
+    sheet.update()
+    save.write()
   }
   function press(a) {
     if (a === 'menu') {
@@ -505,18 +596,16 @@ export async function start(maps, homeMap, save, version) {
     if (a === 'switch')
       return selectActor(actors[(selected + 1) % actors.length])
     if (a.startsWith('party')) return selectActor(actors[Number(a.slice(5))])
-    if (a.startsWith('skill')) {
-      const actor = actors[(selected + Number(a.slice(5))) % actors.length]
-      if (actor) actor.button.click()
-      return
-    }
+    if (a === 'roster' && outside()) return sheet.open()
+    if (a.startsWith('skill')) return castSkill(Number(a.slice(5)))
     if (a === 'jump') {
+      if (Math.abs(player.x - camera) > view.width / 2) target = player.x
       jumping = true
       return
     }
     if (a === 'use' || a === 'up') return use()
     if (a === 'left' || a === 'right') {
-      if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
+      if (Math.abs(player.x - camera) > view.width / 2) target = player.x
       walkTo = null
     }
   }
@@ -525,7 +614,12 @@ export async function start(maps, homeMap, save, version) {
   })
   stage.addEventListener('contextmenu', (e) => e.preventDefault())
   function simulateStep(dt, time) {
-    if (blocked() || trip.active || skyline !== null) return
+    if (trip.active || skyline !== null) return
+    if (sheet.panel.open || !blocked()) team.tick(dt)
+    if (blocked()) return
+    const member = team.active()
+    const { stats, boosts, person } = member
+    const oldVelocity = player.vy
     const move = input.axis()
     const oldX = player.x,
       oldY = player.y,
@@ -533,8 +627,21 @@ export async function start(maps, homeMap, save, version) {
     const distance = walkTo === null ? 0 : walkTo - player.x
     advance(
       player,
-      session.map,
+      outside()
+        ? {
+            ...session.map,
+            physics: {
+              ...session.map.physics,
+              speed: stats.speed + (boosts.get('speed')?.power ?? 0),
+              jump: stats.jump + (boosts.get('jump')?.power ?? 0),
+            },
+          }
+        : session.map,
       {
+        double: person.mobility.includes('double-jump'),
+        glide:
+          boosts.has('glide') ||
+          (person.mobility.includes('glide') && input.active('jump')),
         axis: move || Math.sign(distance),
         vertical: input.vertical(),
         jump: jumping,
@@ -543,6 +650,14 @@ export async function start(maps, homeMap, save, version) {
       dt,
     )
     jumping = false
+    if (outside() && player.ground && oldVelocity < -670) {
+      const impact = team.land(-oldVelocity)
+      if (impact > 0) go(0)
+      if (impact) {
+        hint(impact > 0 ? (zh ? '回家恢复' : 'Recovered at home') : '−10 HP')
+        save.write()
+      }
+    }
     if (
       walkTo !== null &&
       (Math.abs(distance) < 1 || distance * (walkTo - player.x) <= 0)
@@ -560,6 +675,7 @@ export async function start(maps, homeMap, save, version) {
     }
   }
   function loop(dt) {
+    sheet.update()
     timeline.tick(dt)
     if (trip.active && !blocked()) {
       camera = target = garage + trip.step(dt, carScale)
@@ -620,21 +736,43 @@ export async function start(maps, homeMap, save, version) {
         watch: elapsed - sighting + (still ? 2 : 0),
         puff: elapsed - steam + (still ? 1.6 : 0),
       },
-      player,
+      trip.active
+        ? player
+        : { ...player, x: player.x + 75 * player.facing, y: player.y + 190 },
       active,
     )
     if (!$('#cast').hidden)
-      party.tick(delta, { ...scene, passing: trip.active })
+      party.tick(
+        delta,
+        {
+          ...scene,
+          passing: trip.active,
+          glide:
+            team.active().boosts.has('glide') ||
+            (team.active().person.mobility.includes('glide') &&
+              input.active('jump')),
+        },
+        player,
+        data,
+      )
     air.draw(delta, scene)
     dirty = false
   }
+  motion.addEventListener('change', (e) => {
+    still = e.matches
+    if (still && trip.active) go(garage)
+    timeline.stop()
+    render()
+    update()
+  })
   window.addEventListener('resize', resize)
   setInterval(() => {
     const now = newYorkNow()
     if (now.year !== today.year) {
+      if (outside() && !trip.active) rememberWalker()
       $('#cast').replaceChildren()
       party = travelers($('#cast'), now.year, interact)
-      party.layout(view.width)
+      party.layout(view.width, homeStart(), data.roster)
       render()
     }
     const before = today.season
@@ -646,16 +784,16 @@ export async function start(maps, homeMap, save, version) {
   resize()
   function persist() {
     if (save.cleared || trip.active || skyline !== null) return
+    if (outside()) rememberWalker()
     const p = { map: session.map.id, x: player.x, y: player.y, camera: target }
     if (
       !data.current &&
       outside() &&
-      player.x === homeBird() &&
+      player.x === homePosition() &&
       target === home() &&
       !player.y
     )
-      return
-    if (JSON.stringify(p) === JSON.stringify(data.current)) return
+      return save.write()
     data.current = p
     save.write()
   }

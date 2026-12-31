@@ -1,0 +1,268 @@
+#partyHud {
+  position: absolute;
+  top: calc(max(3.4vh, env(safe-area-inset-top)) + 58px);
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#partyOpen,
+#quick button {
+  background: #102f43dc;
+  border: 1px solid #fff8db6b;
+  box-shadow: 0 2px 8px #10233824;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px;
+}
+#partyOpen > span {
+  width: 82px;
+  text-align: left;
+  margin-right: 9px;
+  font-size: 11px;
+}
+.face {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffe6a8;
+  border-radius: 50%;
+}
+.face .portrait {
+  display: block;
+}
+.meter {
+  display: block;
+  background: #16394d;
+  border-radius: 8px;
+  margin-top: 3px;
+  position: relative;
+  overflow: hidden;
+  height: 4px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: #eb8067;
+}
+.mp i {
+  background: #55bcea;
+}
+.xp i {
+  background: #efbc47;
+}
+#partyOpen b {
+  display: none;
+}
+#quick {
+  display: flex;
+  gap: 5px;
+}
+#quick button {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  position: relative;
+}
+#quick small {
+  position: absolute;
+  bottom: -5px;
+  right: -2px;
+  background: #ffda84;
+  color: #193f4b;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 0 4px;
+}
+#quick svg,
+.p-line svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+.touch #quick,
+.skyline #partyHud,
+.touring #partyHud,
+.away #partyHud {
+  display: none;
+}
+#partyPanel {
+  padding: clamp(12px, 4vw, 24px);
+  width: min(94vw, 460px);
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+#partyPanel button {
+  min-height: 40px;
+  border-radius: 14px;
+  font-weight: 650;
+  padding: 0 10px;
+}
+.p-title,
+.p-meta,
+.p-line,
+.p-stats,
+.p-roster,
+.p-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.p-title h2 {
+  font: 30px var(--serif);
+}
+.p-title button {
+  font-size: 24px;
+  width: 40px;
+  background: #e9e6d8;
+}
+.p-roster {
+  margin: 14px 0;
+}
+#partyPanel .p-roster button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  padding: 8px 1px;
+  gap: 4px;
+  font-size: 13px;
+}
+.p-roster .face {
+  width: clamp(36px, 13vw, 56px);
+  height: auto;
+}
+#partyPanel [aria-pressed='true'],
+.p-line button:last-child {
+  background: #215664;
+  color: #fff8de;
+}
+.p-stats {
+  gap: 10px;
+  margin: 12px 0;
+}
+.p-stats > div {
+  flex: 1;
+}
+.p-stats strong {
+  font-size: 16px;
+}
+.p-stats .meter {
+  height: 16px;
+  background: #e1e1d6;
+}
+.p-stats .meter b {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  text-align: center;
+  color: #142e35;
+}
+#partyPanel small {
+  display: block;
+  color: #506660;
+  margin: 3px 0;
+  font-size: 12px;
+}
+.p-tabs {
+  background: #ebe8d9;
+  border-radius: 14px;
+  margin-top: 16px;
+}
+.p-tabs button {
+  flex: 1;
+}
+.p-meta {
+  color: #466560;
+  font-size: 13px;
+  min-height: 42px;
+}
+.p-meta button {
+  text-decoration: underline;
+}
+.p-line {
+  padding: 9px 0;
+  border-top: 1px solid #213f4126;
+}
+.p-line > div {
+  flex: 1;
+}
+.p-line i,
+.p-line [data-up] {
+  background: #f7e6be;
+  color: #945128;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.p-map {
+  height: 10px;
+  position: relative;
+  margin: 38px 8px 23px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #55baca, #eac891, #589e72);
+}
+.p-map > * {
+  position: absolute;
+  translate: -50% -95%;
+  color: #b57016;
+  font-size: 20px;
+}
+.p-map b {
+  translate: -50% 25%;
+  color: #205864;
+}
+@media (max-height: 540px), (max-width: 800px) {
+  #quick {
+    display: none;
+  }
+  #partyHud {
+    top: calc(max(3.4vh, env(safe-area-inset-top)) + 50px);
+  }
+  #partyOpen .face {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-height: 440px), (max-width: 340px) {
+  #partyOpen > span {
+    display: none;
+  }
+  #partyPanel .p-roster {
+    flex-wrap: wrap;
+  }
+  .p-line,
+  .p-tabs,
+  .p-stats {
+    flex-wrap: wrap;
+  }
+  .p-line > div {
+    min-width: 90px;
+  }
+}
+#partyPanel {
+  touch-action: pan-y;
+}
+#partyPanel button:enabled:hover {
+  box-shadow: inset 0 0 0 2px #d49b47;
+}
+#partyPanel button:active {
+  transform: translateY(1px);
+}
+@media (max-width: 319px) {
+  #partyHud {
+    top: 53px;
+    left: 8px;
+  }
+  .touch #hint {
+    top: 40%;
+    font-size: 10px;
+  }
+}

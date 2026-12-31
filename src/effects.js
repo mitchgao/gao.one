@@ -48,7 +48,7 @@ export function atmosphere(canvas) {
     canvas.height = h * d
     ctx.scale(d, d)
   }
-  function draw(dt, { weather, season, night, still, close }) {
+  function draw(dt, { weather, season, night, still }) {
     clock += dt
     const { kind, speed, direction, intensity } = weather
     drift -= dt * speed * 0.0013 * Math.sin((direction * Math.PI) / 180)
@@ -114,7 +114,7 @@ export function atmosphere(canvas) {
       }
     }
     if (!rain && !snow && !still) {
-      ctx.globalAlpha = (1 - night) * (1 - close) * 0.85
+      ctx.globalAlpha = (1 - night) * 0.85
       ctx.fillStyle = '#254262'
       for (let i = 0; i < 5; i++) {
         const x = (loops(t * 0.024 + 0.28) * 1.28 - 0.08) * w + (i - 2) * 31
