@@ -29,7 +29,7 @@ export function labels(t) {
       modelX = $('.car.x'),
       modelY = $('.car.y')
     $('#controls').textContent = t('controls')
-    badge.setAttribute('aria-label', '高 · ' + t('home'))
+    badge.setAttribute('aria-label', '高 · ' + t('family'))
     label(slider, t('scrub'))
     for (const id of ['driveY', 'driveX', 'park']) {
       $('#' + id).innerHTML =

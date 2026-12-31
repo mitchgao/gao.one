@@ -46,7 +46,11 @@ function crawlRig(button) {
     const rate = moving && !f.still ? Math.abs(f.speed) : 0
     phase += f.dt * rate * 0.085
     stride += (Math.min(1, rate / 100) - stride) * (1 - Math.exp(-18 * f.dt))
-    const bounce = f.crouch ? 10 : -4 * stride * Math.sin(phase) ** 2
+    const bounce = f.crouch
+      ? 10
+      : f.mood === 'wave'
+        ? -4 * Math.sin(actor.reaction * 12)
+        : -4 * stride * Math.sin(phase) ** 2
     torso.setAttribute('transform', `translate(0 ${bounce})`)
     const tilt = air
       ? -f.velocity * 0.025
@@ -175,6 +179,7 @@ export function travelers(root, year, interact) {
       reaction: 0,
     }
     button.onclick = () => {
+      actor.gesture = 'wave'
       actor.reaction = 2.6
       for (const other of actors)
         if (other !== actor) {
@@ -201,12 +206,14 @@ export function travelers(root, year, interact) {
       if (!a.size) continue
       a.slot = space * a.index
       const size = height * a.size * (a.height || 1)
+      a.heightPx = size
+      a.floor = a.index % 2 ? 27 : 14
       a.scale = size / 305
       a.wrap.style.height = size + 'px'
       a.wrap.style.width =
         (a.movement ? (size * 200) / 150 : (size * 160) / 305) + 'px'
       a.x ??= roster[a.id].hudsonX ?? start + a.slot
-      a.wrap.style.top = (a.index % 2 ? 27 : 14) + 'px'
+      a.wrap.style.top = a.floor + 'px'
       a.wrap.style.zIndex = String(2 + (a.index % 2))
     }
   }
@@ -312,7 +319,7 @@ export function travelers(root, year, interact) {
         mood: still
           ? 'idle'
           : a.reaction > 0 || passing
-            ? 'wave'
+            ? a.gesture || 'wave'
             : a.look
               ? 'watch'
               : idle || 'idle',

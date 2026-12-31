@@ -1,3 +1,5 @@
+import { family } from '../ui/family.js'
+import { companion } from '../pets/view.ts'
 import { partyState } from '../engine/party.ts'
 import { partyPanel } from '../ui/party.js'
 import { riverLights, spirits } from './spirits.js'
@@ -100,7 +102,11 @@ export async function start(maps, homeMap, save, version) {
   const { session, ui } = nav
   const outside = () => session.map.id === homeMap.id
   const blocked = () =>
-    menu.open || sheet.panel.open || $('#atlas').open || session.busy
+    menu.open ||
+    familyUI.panel.open ||
+    sheet.panel.open ||
+    $('#atlas').open ||
+    session.busy
   const input = controls($('#pad'), press, blocked)
   const garage = destinations.drive
   const skylineStops = Object.values(sites)
@@ -180,6 +186,22 @@ export async function start(maps, homeMap, save, version) {
   $('#park').onclick = () => go(garage)
   const air = atmosphere($('#air'))
   let party = travelers($('#cast'), today.year, interact)
+  const pet = companion($('#cast'), data.pet)
+  const familyUI = family({
+    stage,
+    save,
+    team,
+    actors: () => party.actors,
+    language: () => zh,
+    displayName,
+    choosePet(kind) {
+      data.pet = kind
+      pet.choose(kind)
+      dirty = true
+      save.write()
+    },
+    home: () => go(0),
+  })
   const lights = riverLights(layer, save, team, hint, () => zh)
   const sheet = partyPanel(
     team,
@@ -208,9 +230,13 @@ export async function start(maps, homeMap, save, version) {
       party.notice(1)
       journal.find(car === modelX ? 'wings' : 'flash')
     })
-  function interact(action, origin) {
+  function interact(action, origin, talk = true) {
     const actor = party.actors.find((a) => a.action === action)
-    if (actor) selectActor(actor, false)
+    if (actor) {
+      const greeting = actor.id !== data.selected
+      selectActor(actor, false)
+      if (talk) familyUI.speak(actor.id, greeting ? 'greet' : 'talk')
+    }
     if (!origin.getClientRects().length) origin = badge
     journal.find(action)
     chime()
@@ -288,6 +314,7 @@ export async function start(maps, homeMap, save, version) {
   }
   $('#landmark').onclick = () => go(0)
   function go(x) {
+    familyUI.cancel()
     if (!outside()) return
     Object.assign(player, spawn(homeMap.spawns.home))
     jumping = false
@@ -343,7 +370,15 @@ export async function start(maps, homeMap, save, version) {
   }
   $('#west').onclick = () => step(-1)
   $('#east').onclick = () => step(1)
-  badge.onclick = () => (outside() ? go(0) : ui.show(zh))
+  badge.onclick = () => {
+    if (!outside()) return ui.show(zh)
+    if (trip.active || skyline !== null) return go(0)
+    input.reset()
+    jumping = false
+    walkTo = null
+    player.vx = 0
+    familyUI.open()
+  }
   $('#menu').onclick = show
   const openMap = () => {
     menu.close()
@@ -551,7 +586,7 @@ export async function start(maps, homeMap, save, version) {
     dirty = true
     sheet.update(true)
     persist()
-    if (notify) hint(displayName(actor.id) + ' · ' + t(actor.action))
+    if (notify && outside()) familyUI.speak(actor.id, 'greet')
   }
   function castSkill(index) {
     if (!outside() || trip.active || skyline !== null || blocked()) return
@@ -565,6 +600,7 @@ export async function start(maps, homeMap, save, version) {
       player.vy = power
       player.ground = ''
     }
+    actor.gesture = 'wave'
     actor.reaction = 1
     party.walker(actor.id).cast = 0.65
     if (!still) {
@@ -575,7 +611,7 @@ export async function start(maps, homeMap, save, version) {
       ring.addEventListener('animationend', () => ring.remove(), { once: true })
       setTimeout(() => ring.remove(), 1200)
     }
-    interact(actor.action, actor.button)
+    interact(actor.action, actor.button, false)
     const level = team.active().record.level
     hint(
       skill.name[Number(zh)] +
@@ -611,6 +647,7 @@ export async function start(maps, homeMap, save, version) {
     if (a.startsWith('party')) return selectActor(actors[Number(a.slice(5))])
     if (a === 'roster' && outside()) return sheet.open()
     if (a.startsWith('skill')) return castSkill(Number(a.slice(5)))
+    if (a === 'talk' && outside()) return familyUI.speak(data.selected)
     if (a === 'jump') {
       if (Math.abs(player.x - camera) > view.width / 2) target = player.x
       jumping = true
@@ -713,7 +750,33 @@ export async function start(maps, homeMap, save, version) {
           : skyline + gap * (1 - Math.exp(-dt * 7))
       dirty = true
     }
+    familyUI.tick(dt, {
+      still,
+      scene,
+      garage,
+      camera,
+      view,
+      blocked:
+        blocked() ||
+        !outside() ||
+        trip.active ||
+        skyline !== null ||
+        gestures.dragging,
+      moving:
+        Math.abs(frame.vx) > 1 ||
+        frame.y > 0 ||
+        jumping ||
+        input.axis() !== 0 ||
+        walkTo !== null,
+    })
     if (still && !dirty) return
+    pet.tick(
+      dt,
+      frame.x,
+      frame.facing,
+      still,
+      outside() && !trip.active && skyline === null,
+    )
     const delta = still ? 0 : dt
     elapsed += delta
     const { weather } = scene
@@ -751,9 +814,7 @@ export async function start(maps, homeMap, save, version) {
         watch: elapsed - sighting + (still ? 2 : 0),
         puff: elapsed - steam + (still ? 1.6 : 0),
       },
-      trip.active
-        ? player
-        : { ...frame, x: frame.x + 75 * frame.facing, y: frame.y + 190 },
+      trip.active ? player : null,
       active,
     )
     if (!$('#cast').hidden)

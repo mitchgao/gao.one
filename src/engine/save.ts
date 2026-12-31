@@ -1,3 +1,4 @@
+import { species, type Species } from '../pets/motion.ts'
 import type { Equipment, Point } from './schema.ts'
 export const key = 'gao.save'
 type Member = {
@@ -14,6 +15,8 @@ type Member = {
 export interface Save {
   version: 1
   roster: Record<string, Member>
+  welcomed?: boolean
+  pet?: Species
   starterGear?: boolean
   party: string[]
   selected: string
@@ -77,6 +80,8 @@ export function migrate(
   const party = ids(old.party)
   return {
     ...old,
+    welcomed: old.welcomed === true,
+    pet: species(old.pet),
     version: 1,
     roster: members,
     party: party.length ? party : roster,

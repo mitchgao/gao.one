@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.0-beta.7 · 2026-12-31 · Playtest / 测试版
+
+- Meet the family through a skippable welcome. Tap a traveler or press T to talk. Look for exchanges between the brothers and comments about the weather, time and cars.
+- 首次进入时全家会依次打招呼，可以跳过。点击人物或按 T 对话。兄弟靠近时会互相问候，家人也会聊起天气、时间和汽车。
+- Open 高 to replay the welcome or choose a bird, dog or cat. Each companion moves independently when you jump.
+- 点击「高」可重播欢迎动画，或选择小鸟、小狗和小猫。宠物按自己的节奏跟随，人物跳跃时不会同步起跳。
+
 ## v2.0.0-beta.6 · 2026-12-31
 
 - Render travelers separately to reduce visual tearing as the camera moves.
