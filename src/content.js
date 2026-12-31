@@ -61,8 +61,6 @@ export const words = {
   family: ['Our Family', '我们一家'],
   home: ['Home', '回家'],
   door: ['Open the door', '开门'],
-  west: ['Go left', '向左走'],
-  east: ['Go right', '向右走'],
   pier: ['Pier', '码头'],
   forest: ['Forest', '树林'],
   sound: ['Background music', '背景音乐'],

@@ -1,6 +1,6 @@
 # GAO · Simply Us — project record
 
-Updated 2026-12-31, New York. **v2.0.0-beta.8** completes Phases 3.1 and 3.2. Development is paused at the owner's request. Save format **1** loads older characters in their original outfits. Character customization takes priority over holidays. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
+Updated 2026-12-31, New York. **v2.0.0-beta.9** removes the screen-edge arrows and free camera dragging in gameplay. Places and Journal guide the active traveler on foot. Skyline retains dragging, landmark taps and keyboard navigation. Phase 3.3 remains paused. Save format **1** loads older characters in their original outfits. Character customization takes priority over holidays. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
 
 ## Wardrobe checkpoint · 2026-12-31
 

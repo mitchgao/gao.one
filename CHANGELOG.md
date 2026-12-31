@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.0.0-beta.9 · 2026-12-31
+
+- Explore on foot. The side arrows are gone and dragging no longer moves the gameplay camera. Places and Journal start a walk.
+- 移除屏幕两侧的箭头，地图跟随人物移动。选择地点或日志条目后，当前角色会自行走过去。
+
 ## v2.0.0-beta.8 · 2026-12-31 · Playtest / 测试版
 
 - Tap the portrait or press P to try 22 styles across ten slots. Turn, walk or crawl in the preview and save each traveler's look separately.

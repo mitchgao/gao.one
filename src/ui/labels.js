@@ -56,8 +56,6 @@ export function labels(t) {
       'sound',
       $('#sound').getAttribute('aria-pressed') === 'true' ? 'sound' : 'mute',
     )
-    button('west', 'west', 'left')
-    button('east', 'east', 'right')
     button('map', 'map')
     button('menu', 'menu')
     button('close', 'close')
