@@ -3,7 +3,7 @@ import { pins } from '../roster/kits.ts'
 
 const icon = (item) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${item.icon}"/></svg>`
-function portrait({ person: p, record }) {
+export function portrait({ person: p, record }) {
   const pin = pins.get(record.equipment.accessory1)
   return `<svg class="face" aria-hidden="true" viewBox="8 -21 144 144" style="--hair:${p.hairColor};background:${p.coat}" stroke="#49302b" stroke-width="1.4">
     <path fill="#fff2c8" d="M18 140Q80 33 148 140Z"/>

@@ -2,7 +2,7 @@ import { journey } from '../engine/network.ts'
 import { layers } from '../engine/layers.ts'
 import { atlas } from '../ui/atlas.ts'
 import { spawn } from '../engine/physics.ts'
-import { bird } from '../world/stage.ts'
+import { bird } from '../pets/art.ts'
 import { Brush } from '../world/brush.ts'
 const $ = (s) => document.querySelector(s)
 export async function navigation(net, home, player, save, enter, fail) {

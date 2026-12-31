@@ -132,8 +132,73 @@ async function touchTest(page, width) {
   await page.waitForSelector('#debug[data-x]')
   assert.equal(await page.locator('#pad').isVisible(), false)
 }
+async function checkWalkTarget(width, height, touch) {
+  const p = await open(server.resolvedUrls.local[0], width, height, touch)
+  const tap = (x, y) => (touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y))
+  const goal = p.locator('#walkGoal')
+  await p.evaluate(() => {
+    const debug = document.querySelector('#debug')
+    debug.style.opacity = '0'
+    const track = () => {
+      if (Number(debug.dataset.y) > 0) debug.dataset.leftGround = 'yes'
+    }
+    new MutationObserver(track).observe(debug, {
+      attributes: true,
+      attributeFilter: ['data-y'],
+    })
+  })
+  const x = Math.round(width * 0.76)
+  await tap(x, Math.round(height * 0.26))
+  await goal.waitFor({ state: 'attached' })
+  const target = await goal.evaluate((el) => parseFloat(el.style.left))
+  await p.waitForTimeout(160)
+  const bounds = await goal.boundingBox()
+  assert.ok(Math.abs(bounds.x + bounds.width / 2 - x) < 2)
+  await p.screenshot({ path: '.preview/walk-target-' + width + '.png' })
+  assert.equal(
+    await goal.evaluate((el) => getComputedStyle(el).pointerEvents),
+    'none',
+  )
+  await goal.waitFor({ state: 'detached' })
+  assert.ok(
+    Math.abs(Number(await p.getAttribute('#debug', 'data-x')) - target) < 0.1,
+  )
+  assert.equal(await p.getAttribute('#debug', 'data-left-ground'), null)
+  // Redirect before arrival, then take over with manual movement.
+  await tap(Math.round(width * 0.25), Math.round(height * 0.24))
+  await goal.waitFor({ state: 'attached' })
+  const first = await goal.evaluate((el) => parseFloat(el.style.left))
+  await tap(Math.round(width * 0.45), Math.round(height * 0.24))
+  assert.equal(await goal.count(), 1)
+  assert.ok((await goal.evaluate((el) => parseFloat(el.style.left))) > first)
+  await p.keyboard.down('a')
+  await goal.waitFor({ state: 'detached' })
+  await p.keyboard.up('a')
+  assert.equal(await p.getAttribute('#debug', 'data-left-ground'), null)
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  await p.keyboard.press('4')
+  await p.waitForSelector('#debug[data-selected=star]')
+  await tap(Math.round(width * 0.21), Math.round(height * 0.22))
+  await goal.waitFor({ state: 'attached' })
+  assert.equal(
+    await goal.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  )
+  await goal.waitFor({ state: 'detached' })
+  assert.equal(await p.getAttribute('#debug', 'data-left-ground'), null)
+  if (touch) await p.tap('[data-action="jump"]')
+  else await p.keyboard.press('Alt')
+  await p.waitForSelector('#debug[data-left-ground="yes"]')
+  await p.close()
+  console.log(
+    'Ground click, redirect, manual control and explicit jump passed',
+    width,
+  )
+}
 let dev
 try {
+  await checkWalkTarget(390, 844, true)
+  await checkWalkTarget(1280, 800, false)
   for (const w of [390, 1024]) {
     const p = await open(server.resolvedUrls.local[0], w, w === 390 ? 844 : 768)
     await touchTest(p, w)

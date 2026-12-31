@@ -115,6 +115,8 @@ try {
     assert.equal(await page.locator('#home #gao').count(), 1)
     if (fromUs) assert.equal(new URL(page.url()).hash, '')
     await tap('#home')
+    await page.waitForSelector('#family[open]')
+    await tap('.return-home')
     assert.equal(await page.locator('#signature, #quest, #discover').count(), 0)
     if (width === 1440) {
       const menuSize = await page.locator('#menu').boundingBox()

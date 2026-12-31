@@ -4,6 +4,7 @@ export type Action =
   | 'up'
   | 'down'
   | 'jump'
+  | 'talk'
   | 'use'
   | 'switch'
   | 'menu'
@@ -20,6 +21,7 @@ const keys: Record<string, Action> = {
   arrowdown: 'down',
   ' ': 'jump',
   alt: 'jump',
+  t: 'talk',
   f: 'use',
   e: 'use',
   tab: 'switch',

@@ -7,54 +7,7 @@ import { discoveries, sailboats } from './discover'
 import { constellation } from './wishes'
 import { sky } from './sky'
 
-export function bird(b: Brush, t: number, facing: number) {
-  b.c.scale(facing, 1)
-  const ink = '#493039'
-  b.at(
-    -15,
-    3,
-    () => {
-      b.path('M0 2Q-17 -7 -40 2L-31 6L-36 12Q-18 5 0 13Z', '#ef4931', ink, 2.4)
-      b.line(-27, 2, -26, 8, '#ffce59', 3)
-    },
-    1,
-    Math.sin(t * 5) * 0.21,
-  )
-  for (const x of [-8, 7]) b.oval(x, 19, 7, 4, '#eb8230', ink)
-  b.oval(0, 4, 22, 18, '#fff4d7', ink, 2.4)
-  b.oval(0, 1, 22, 8, '#eb4929', ink, 2)
-  b.path(
-    'M-18 -14Q-21 -34 -9 -25Q-10 -40 5 -25Q24 -24 23 -6Q22 8 3 6Q-22 7 -18 -14Z',
-    '#fffdf2',
-    ink,
-    2.4,
-  )
-  b.path('M17 -8L31 -4L18 0Z', '#ffbf33', ink)
-  b.oval(11, -8, 3.5, 4.5, ink)
-  b.oval(12, -10, 1.6, 1.6, '#fff')
-  b.oval(3, -2, 4, 2, '#ffae82')
-  b.line(-17, -12, 18, -22, '#713526', 5)
-  for (const x of [0, 15]) {
-    b.oval(x, -21, 8, 7, '#2b6878', ink, 4)
-    b.oval(x, -21, 7, 6, '#4197ba', '#ffbd46', 2)
-    b.line(x - 3, -21, x, -24, '#e3fffd', 2)
-  }
-  b.at(
-    -14,
-    7,
-    () => {
-      b.path(
-        'M3 4Q-7 18 -24 4L-19 1Q-30 -5 -21 -7L-23 -11Q-10 -13 3 -3Z',
-        '#fffad9',
-        ink,
-        2.4,
-      )
-      b.oval(-4, 1, 5, 5, '#f0ad46', ink)
-    },
-    1,
-    Math.sin(t * 12) * 0.67,
-  )
-}
+import { bird } from '../pets/art.ts'
 export function world(
   skyCanvas: HTMLCanvasElement,
   garden: HTMLCanvasElement,
@@ -70,7 +23,7 @@ export function world(
     layout = ''
   return function draw(
     f: Frame,
-    player: { x: number; y: number; facing: number; crouched?: boolean },
+    ride: { x: number; y: number; facing: number } | null,
     active: Set<string>,
   ) {
     const {
@@ -278,19 +231,12 @@ export function world(
       })
     }
     discoveries(a, f, active)
-    const bob = player.crouched ? 22 : 5 * Math.sin(t * 3.6)
-    a.oval(player.x, 16, clamp(25 - player.y * 0.08, 9, 25), 5, '#2c213b46')
-    a.at(
-      player.x,
-      -51 - player.y + bob,
-      () => {
-        if (player.crouched) a.c.scale(1.05, 0.76)
-        bird(a, t, player.facing)
-      },
-      1.11,
-    )
-    if (night > 0.24)
-      a.glow(player.x - 5, -39 - player.y + bob, 56, '#ffdc5337')
+    if (ride) {
+      const bob = 5 * Math.sin(t * 3.6)
+      a.oval(ride.x, 16, clamp(25 - ride.y * 0.08, 9, 25), 5, '#2c213b46')
+      a.at(ride.x, -51 - ride.y + bob, () => bird(a, t, ride.facing), 1.11)
+      if (night > 0.24) a.glow(ride.x - 5, -39 - ride.y + bob, 56, '#ffdc5337')
+    }
     for (let i = 0; night > 0 && i < 37; i++) {
       const u = mod(i * 77.47 + t * 12, w + 90) - w / 2 - 45 + x,
         v = -56 - 95 * Math.sin(i * 351) ** 2 + 29 * Math.sin(t + i)

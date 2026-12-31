@@ -17,7 +17,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 
 ## Exploring
 
-- Drag horizontally or use the side arrows to travel. Tap the sky to leap toward a spot. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
+- Drag horizontally or use the side arrows to travel. Click or tap open scenery to walk or crawl to the star on the ground. Tap again to redirect. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
 - During normal gameplay, scrolling and swiping vertically leave the time unchanged. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
 - Choose **Imperial** (°F and mph, the default) or **Metric** (°C and km/h) below the weather report. The browser remembers the unit preference locally when storage is available. Only displayed readings change.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to see each reaction. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
@@ -44,9 +44,13 @@ Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed public NYC 
 
 `npm run build` type-checks the TypeScript renderer and builds `dist/`. The Pages workflow publishes that directory on pushes to main or master, or on manual dispatch. The domain is copied from `public/CNAME`.
 
-## Phase 2 play guide
+## Phase 2.5 play guide
 
-Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. Only the selected traveler moves. Switch back to resume where you left each walker. The bird flies alongside the active traveler. Little Bro crawls independently and starts walking in 2028. Open Travelers and choose Rename to set a local nickname. Use default restores the localized name. Saves use stable roster IDs across name and growth changes.
+Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. Only the selected traveler moves. Switch back to resume where you left each walker. One pet follows the active traveler. Little Bro crawls independently and starts walking in 2028. Open Travelers and choose Rename to set a local nickname. Use default restores the localized name. Saves use stable roster IDs across name and growth changes.
+
+The first welcome introduces the family in English or Chinese. Move, jump or choose Skip to dismiss it. Choose **高 → Our Family** to replay it, choose a companion or return to the cottage. The pet and welcome status stay in this browser. Resetting progress clears both. A bird flies ahead at its own height, a dog trots behind and a cat pauses before catching up. Jumping never lifts a pet.
+
+Tap a traveler to switch and greet them. Tap again or press **T** for another line. The original discovery effects still play. When the family rests, weather, time, nearby cars and the distance between the brothers can trigger conversation.
 
 | Traveler | Movement and role | Z | X | C | Starter pin |
 | --- | --- | --- | --- | --- | --- |
@@ -57,11 +61,12 @@ Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Hold a direction and tap Jump. The down arrow crouches |
+| Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Tap open scenery or hold a direction to move. Tap Jump to jump. The down arrow crouches |
 | Use nearby object or departure | F, E or ↑ | Tap the object or use ↑ |
 | Climb or drop on compatible terrain | ↑/↓, ↓ + jump | Same D-pad combinations |
 | Travelers panel | P | Tap the portrait in the upper left |
 | Select traveler | Tab from the scene, 1–4 for roster positions | Tap a traveler in the scene or panel |
+| Talk | T | Tap the active traveler |
 | Cast a skill | Z, X or C | Travelers → Skills → Cast |
 | World map | M or the header button | Settings → World map |
 | Settings and exit | Esc closes a dialog, stops a drive or leaves the skyline. Otherwise it opens settings | Menu, close button, Park or the skyline title |
@@ -75,6 +80,8 @@ Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates f
 Open **Little Lights / 拾光** in settings to see eleven discoveries. Choose an entry to go to its location. Try the four travelers, windmill, house lantern, both cars, bell, balloon and treehouse. Collecting all eleven unlocks the lantern display. Settings can reset local progress after confirmation.
 
 ## Engine and content guide
+
+Dialogue scripts live in `src/roster/lines.ts`. Use stable speaker IDs and pairs of English and Chinese lines. `src/engine/dialogue.ts` chooses lines and context independently of the UI. For another companion, add a species and follow behavior in `src/pets/motion.ts`, a painter in `src/pets/art.ts` and a localized description in the family panel. The renderer receives a pet pose and never needs the traveler's jump height.
 
 `src/main.js` starts a versioned save and dynamically loads the Hudson definition and scene. `src/engine/` owns the fixed 60 Hz simulation, interpolation between physics steps for each display frame, movement, camera, input, content validation, loading, travel and saves. `src/maps/river.js` connects those systems to the existing Hudson painters. `src/ui/` owns the settings, time controls, discoveries, touch layout, map and audio. No new game framework or server is needed.
 
