@@ -95,7 +95,7 @@ export function family({
     say(
       id,
       t(en, zh),
-      [2.2, 2.7, 1.8, 1.4][sequence],
+      [2.2, 3.5, 1.8, 1.4][sequence],
       ['✦', '♥', '!', '★'][sequence],
     )
   }

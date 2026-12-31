@@ -30,12 +30,14 @@ try {
     await p.goto(server.resolvedUrls.local[0] + '?debug=1')
     await wait('pilot')
     await wait('dreamer')
-    await p.waitForFunction(() =>
-      document
-        .querySelector('.words span:last-child')
-        .textContent.includes(
-          document.documentElement.lang === 'zh' ? '纽约' : 'NYC',
-        ),
+    const introduction = await p.textContent('.words span:first-child')
+    assert.ok(
+      introduction.includes(mobile ? 'Greater New York City area' : '纽约地区'),
+    )
+    await p.waitForFunction(
+      (line) =>
+        document.querySelector('.words span:last-child').textContent === line,
+      introduction,
     )
     await p.screenshot({ path: '.preview/intro-' + width + '.png' })
     if (mobile) {
@@ -51,6 +53,7 @@ try {
     )
     await tap('#home')
     await p.waitForSelector('#family[open]')
+    assert.equal(await p.textContent('#family > p:first-of-type'), introduction)
     await p.screenshot({ path: '.preview/family-' + width + '.png' })
     await tap('#family [data-pet="dog"]')
     await tap('#family .replay')

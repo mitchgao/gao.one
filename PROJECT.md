@@ -45,7 +45,7 @@ A playful, bilingual EN/中文, side-scrolling 2.5D family world on the Hudson. 
   | Speaker | English welcome | 中文欢迎词 |
   | --- | --- | --- |
   | Dad | Hey there! Welcome to our little world! | 你好！欢迎来到我们的小世界！ |
-  | Mom | We're the Gao family. We live in the NYC area. | 我们是高家，住在纽约一带。 |
+  | Mom | We're the Gao family from the Greater New York City area. Come on in! | 我们一家姓高，住在纽约地区。常来串门呀！ |
   | Big Bro | Come explore with us! | 一起来探险吧！ |
   | Little Bro | Ba-ba-ba! | 咿呀呀！ |
 

@@ -7,8 +7,8 @@ export const welcome = [
   ],
   [
     'dreamer',
-    "We're the Gao family. We live in the NYC area.",
-    '我们是高家，住在纽约一带。',
+    "We're the Gao family from the Greater New York City area. Come on in!",
+    '我们一家姓高，住在纽约地区。常来串门呀！',
   ],
   ['runner', 'Come explore with us!', '一起来探险吧！'],
   ['star', 'Ba-ba-ba!', '咿呀呀！'],
