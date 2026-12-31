@@ -1,6 +1,6 @@
 # GAO · Simply Us — project record
 
-Updated 2026-12-31, New York. The live site runs **v2.0.0-beta.6**. Phase 2.5 and the separate companion module are ready for playtesting on **v2.0.0-beta.7**. Save format **1**. The owner moved playable characters ahead of holidays. Review the beta before release. Wait for approval before Phase 3. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
+Updated 2026-12-31, New York. **v2.0.0-beta.7** includes Phase 2.5 family dialogue, independent pet companions and tap-to-walk controls. Save format **1**. The owner moved playable characters ahead of holidays. Review the beta before release. Wait for approval before Phase 3. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
 
 ## Vision and boundaries
 
