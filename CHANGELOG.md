@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.0-beta.5 · 2026-12-31 · Playtest / 测试版
+
+- Rename Dad, Mom, Big Bro and Little Bro locally. Little Bro crawls on his own until he can walk. Scene objects and travelers use a glow for keyboard focus.
+- 爸爸、妈妈、哥哥和弟弟都可以在本机改名。弟弟能独立爬行，长大后会走路。选中人物和场景物件时去掉方框，键盘操作保留发光提示。
+- Scroll or swipe vertically in Skyline to preview time. Leaving the tour restores your clock. Ordinary movement and scrolling leave the clock alone.
+- 仅在天际线模式下滚动或上下滑动可预览时间。退出后恢复原来的时钟，日常操作不会改变时间。
+- Smooth running and jumping between physics steps, keep the camera and companion in sync, and remove the sudden surge at takeoff.
+- 在物理更新之间平滑绘制跑动和跳跃，让镜头与小鸟同步，消除起跳时的突然加速。
+
 ## v2.0.0-beta.4 · 2026-12-31 · Character playtest / 角色测试
 
 - Milo, Ace, Ivy and Lumi have new portraits, outfits, strides and casting gestures. Jumps now bend the knees at takeoff, tuck in the air and absorb the landing. Ace flips on a second jump.

@@ -23,7 +23,7 @@ export function labels(t) {
       }),
     )
   }
-  function paintLabels({ party, playing }) {
+  function paintLabels({ party, playing, displayName }) {
     const badge = $('#home'),
       slider = $('#scrub'),
       modelX = $('.car.x'),
@@ -50,12 +50,7 @@ export function labels(t) {
           : t(key),
       )
     for (const a of party.actors)
-      label(
-        a.button,
-        a.name[Number(document.documentElement.lang === 'zh')] +
-          ' · ' +
-          t(a.action),
-      )
+      label(a.button, displayName(a.id) + ' · ' + t(a.action))
     button(
       'sound',
       'sound',

@@ -55,6 +55,17 @@ try {
             ]),
           ),
         )
+    for (const selector of ['.leader button', '#lamp', '.river-spirit']) {
+      const el = p.locator(selector).first()
+      await el.focus()
+      assert.deepEqual(
+        await el.evaluate((b) => {
+          const style = getComputedStyle(b)
+          return [style.outlineStyle, style.webkitTapHighlightColor]
+        }),
+        ['none', 'rgba(0, 0, 0, 0)'],
+      )
+    }
     const stopped = await positions()
     const cdp = touch ? await p.context().newCDPSession(p) : null
     for (const id of ['pilot', 'runner', 'dreamer', 'star']) {
@@ -64,11 +75,11 @@ try {
       await p.waitForSelector('#debug[data-selected="' + id + '"]')
       if (id === 'star')
         assert.equal(
-          await p.locator('.leader .baby').count(),
+          await p.locator('.leader .crawler').count(),
           year < 2028 ? 1 : 0,
         )
       const x = Number(await p.getAttribute('#debug', 'data-x'))
-      const walker = id === 'star' && year < 2028 ? 'dreamer' : id
+      const walker = id
       assert.ok(Math.abs(x - stopped[walker]) < 0.01)
       if (touch) await tap('[data-action="jump"]')
       else await p.keyboard.press('Alt')
@@ -88,6 +99,8 @@ try {
         (x) => Number(document.querySelector('#debug').dataset.x) > x + 50,
         x,
       )
+      if (id === 'star' && year < 2028)
+        await p.waitForSelector('.leader[data-state="crawl"]')
       if (touch)
         await cdp.send('Input.dispatchTouchEvent', {
           type: 'touchEnd',
@@ -98,7 +111,10 @@ try {
         () => Number(document.querySelector('#debug').dataset.y) === 0,
       )
       await p.waitForFunction(
-        () => !document.querySelector('.leader[data-state="walk"]'),
+        () =>
+          !document.querySelector(
+            '.leader[data-state="walk"],.leader[data-state="crawl"]',
+          ),
       )
       const after = await positions()
       assert.ok(after[walker] > x + 50)
@@ -116,6 +132,13 @@ try {
     await tap('#lang')
     await tap('#close')
     await tap('#partyOpen')
+    await tap('[data-rename]')
+    await p.fill('#nickname', ' A&B <B> ')
+    await tap('.p-rename [type=submit]')
+    assert.equal(
+      await p.textContent('.p-roster [data-member="star"] span'),
+      'A&B <B>',
+    )
     await tap('[data-tab="2"]')
     await p.screenshot({ path: '.preview/journey-' + width + '.png' })
     assert.equal(await p.textContent('.p-title h2'), '旅人')
@@ -139,6 +162,15 @@ try {
     assert.equal(await p.locator('.river-spirit.met').count(), 3)
     await p.waitForSelector('.leader')
     assert.deepEqual(await positions(), stopped)
+    assert.match(await p.textContent('#partyOpen strong'), /A&B <B>/)
+    await tap('#partyOpen')
+    await tap('[data-rename]')
+    await tap('[data-default]')
+    assert.equal(
+      await p.textContent('.p-roster [data-member="star"] span'),
+      '弟弟',
+    )
+    await tap('[data-close]')
     await p.keyboard.press('1')
     await p.waitForSelector('#debug[data-selected="pilot"]')
     assert.deepEqual(await positions(), stopped)

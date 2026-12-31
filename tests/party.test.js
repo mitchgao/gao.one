@@ -97,3 +97,22 @@ test('stale tabs cannot replace a save, undo reset or downgrade it', (t) => {
   b.write()
   assert.equal(JSON.parse(store.get(key)).version, 2)
 })
+
+test('nickname and growth preserve the same member and gear', () => {
+  const data = fresh()
+  data.selected = 'star'
+  const team = partyState(data, 2026)
+  assert.equal(team.displayName('star', false), 'Little Bro')
+  assert.equal(team.active().movement.mode, 'crawl')
+  assert.equal(team.active().stats.jump, 345)
+  team.rename('  Blue   Sky ')
+  const restored = partyState(fresh(JSON.parse(JSON.stringify(data))), 2027)
+  assert.equal(restored.displayName('star', true), 'Blue Sky')
+  assert.equal(restored.displayName('runner', false), 'Big Bro')
+  restored.updateYear(2028)
+  assert.equal(restored.active().movement, undefined)
+  assert.equal(restored.active().stats.jump, 655)
+  assert.equal(restored.displayName('star', false), 'Blue Sky')
+  restored.rename(' ')
+  assert.equal(restored.displayName('star', true), '弟弟')
+})

@@ -39,6 +39,10 @@ export const words = {
   ],
   failed: ['Could not travel. Try again.', '暂时无法出发，请重试。'],
   skyline: ['Skyline', '天际线'],
+  tourTime: [
+    'Scroll or swipe up and down to preview time',
+    '滚动或上下滑动预览时间',
+  ],
   map: ['World map', '世界地图'],
   window: ['Window light', '窗灯'],
   driveX: ['Drive X', '开 X'],
@@ -77,7 +81,10 @@ export const words = {
   pause: ['Pause the clock', '暂停时钟'],
   next: ['Skip ahead', '下一幕'],
   scrub: ['Time of day', '时辰'],
-  welcome: ['P · Travelers   /   Z X C · Skills', '上下看昼夜，左右游河岸'],
+  welcome: [
+    'P · Travelers   /   Z X C · Skills',
+    'P · 旅人   /   Z X C · 技能',
+  ],
   season: ['Change season', '换季'],
   weather: ['Change weather', '变换天气'],
   units: ['Weather units', '天气单位'],

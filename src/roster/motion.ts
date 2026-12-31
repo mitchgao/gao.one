@@ -229,7 +229,7 @@ export function motion(id: string, offset: number) {
       hipX,
       hipY,
       lean,
-      lift: f.height * (windup ? smooth((air - 0.035) / 0.065) : 1),
+      lift: f.height,
       spin: turn && !f.still ? 360 * smooth(air / 0.48) : 0,
       head:
         -lean * 0.48 +

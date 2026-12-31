@@ -7,9 +7,9 @@ export function dayClock(button, update, localHour, scene) {
   let playing = false,
     timeJump = null,
     autopos = 0,
-    maxScroll = 1,
+    tourHour = null,
     live = true,
-    clockOffset = 0
+    manualHour = 0
   function stop() {
     timeJump = null
     if (playing) {
@@ -37,14 +37,15 @@ export function dayClock(button, update, localHour, scene) {
   }
   function setHour(h) {
     live = false
-    clockOffset = h - (24 * scrollY) / maxScroll
+    tourHour = null
+    manualHour = ((h % 24) + 24) % 24
     update()
   }
   slider.oninput = () => {
     stop()
     setHour(Number(slider.value) / 60)
   }
-  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(
       type,
       (e) => {
@@ -54,17 +55,17 @@ export function dayClock(button, update, localHour, scene) {
     )
   }
 
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (live && scrollY === 0) return
-      stop()
-      if (live) clockOffset = localHour()
-      live = false
-      update()
-    },
-    { passive: true },
-  )
+  // A sightseeing gesture temporarily overrides the display clock only.
+  function preview(hours) {
+    stop()
+    tourHour = (((hour() + hours) % 24) + 24) % 24
+    update()
+  }
+  function endPreview() {
+    if (tourHour === null) return
+    tourHour = null
+    update()
+  }
   function tower(still) {
     const { hour, rise, set } = scene()
     const moments = [rise + 0.15, 12, set - 0.45, set + 0.7, 23.9]
@@ -75,9 +76,7 @@ export function dayClock(button, update, localHour, scene) {
     else timeJump = { start: hour, distance: next - hour, progress: 0 }
   }
   function hour() {
-    return live
-      ? localHour()
-      : (((clockOffset + (scrollY / maxScroll) * 24) % 24) + 24) % 24
+    return tourHour ?? (live ? localHour() : manualHour)
   }
   function tick(dt) {
     if (timeJump) {
@@ -92,6 +91,8 @@ export function dayClock(button, update, localHour, scene) {
     }
   }
   return {
+    preview,
+    endPreview,
     tower,
     tick,
     hour,
@@ -100,10 +101,8 @@ export function dayClock(button, update, localHour, scene) {
       return playing
     },
     sync() {
+      tourHour = null
       live = true
-    },
-    resize(height) {
-      maxScroll = Math.max(1, $('main').offsetHeight - height)
     },
   }
 }

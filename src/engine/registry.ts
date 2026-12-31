@@ -63,9 +63,16 @@ export function characters(list: CharacterDefinition[]) {
         typeof c.portrait === 'function',
       c.id,
     )
-    c.growth?.forEach(([year, h], i, all) =>
+    c.growth?.forEach(([year, h, movement], i, all) =>
       check(
-        h >= 0 && (i === 0 || year > all[i - 1][0]) && (h || c.carrier),
+        h >= 0 &&
+          (i === 0 || year > all[i - 1][0]) &&
+          (h || c.carrier) &&
+          (!movement ||
+            (h > 0 &&
+              movement.speed > 0 &&
+              movement.jump > 0 &&
+              c.poses.includes(movement.mode))),
         c.id,
       ),
     )

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { motion, solveLeg } from '../src/roster/motion.ts'
+import { motionFrames, ticker } from '../src/engine/loop.ts'
 import { cast } from '../src/roster/index.ts'
 const ground = {
   dt: 1 / 60,
@@ -69,5 +70,42 @@ test('distinct strides, glide and double jump with reduced motion fallback', () 
     pose({ ...fall, still })
     const second = pose({ ...fall, velocity: 500, still })
     assert.equal(second.spin > 0, !still)
+  }
+})
+
+test('rendered positions advance evenly across uneven frame intervals and high refresh rates', () => {
+  for (const pattern of [
+    [16.6, 16.7, 16.7],
+    [1000 / 90],
+    [1000 / 120],
+    [1000 / 144],
+  ]) {
+    const body = { x: 0, y: 0 }
+    const frames = motionFrames(body, (dt) => {
+      body.x += dt * 400
+      body.y += dt * 300
+    })
+    const tick = ticker(frames.update)
+    let last
+    for (let i = 0; i < 180; i++) {
+      const dt = pattern[i % pattern.length] / 1000
+      const sample = frames.sample(tick(dt))
+      if (i > 4) {
+        assert.ok(Math.abs(sample.x - last.x - 400 * dt) < 1e-6)
+        assert.ok(Math.abs(sample.y - last.y - 300 * dt) < 1e-6)
+      }
+      last = { ...sample }
+    }
+    body.x = -900
+    assert.equal(frames.sample(0.5).x, -900)
+  }
+})
+test('jump lift follows the physical arc without a second takeoff acceleration', () => {
+  const pose = motion('pilot', 0)
+  for (let i = 1; i <= 55; i++) {
+    const t = i / 60
+    const height = 510 * t - 550 * t * t
+    const frame = pose({ ...ground, height, velocity: 510 - 1100 * t })
+    assert.equal(frame.lift, height)
   }
 })

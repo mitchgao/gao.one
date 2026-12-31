@@ -1,10 +1,10 @@
-import type { Save } from './save.ts'
+import { nickname, type Save } from './save.ts'
 import { startCast } from './registry.ts'
-import { cast, roster } from '../roster/index.ts'
+import { cast, roster, growthAt } from '../roster/index.ts'
 import { abilities, pins } from '../roster/kits.ts'
 import type { Stats } from './schema.ts'
 
-export function partyState(save: Save) {
+export function partyState(save: Save, year = new Date().getFullYear()) {
   if (!roster.has(save.selected)) save.selected = cast[0].id
   let time = 0
   const members = cast.map((person) => {
@@ -17,6 +17,7 @@ export function partyState(save: Save) {
     return {
       person,
       record,
+      movement: growthAt(person, year).movement,
       hp: record.hp ?? Infinity,
       mp: record.mp ?? Infinity,
       busyUntil: 0,
@@ -35,6 +36,10 @@ export function partyState(save: Save) {
   }
   function refresh(m: Member) {
     const stats = { ...m.person.stats }
+    if (m.movement) {
+      stats.speed = m.movement.speed
+      stats.jump = m.movement.jump
+    }
     stats.hp += (m.record.level - 1) * 5
     stats.mp += (m.record.level - 1) * 3
     for (const id of Object.values(m.record.equipment)) {
@@ -44,6 +49,18 @@ export function partyState(save: Save) {
     }
     m.stats = stats
     sync(m)
+  }
+  function updateYear(next: number) {
+    for (const m of members) {
+      m.movement = growthAt(m.person, next).movement
+      refresh(m)
+    }
+  }
+  function displayName(id: string, zh: boolean) {
+    return save.roster[id].nickname ?? roster.get(id)!.name[Number(zh)]
+  }
+  function rename(value: string) {
+    active().record.nickname = nickname(value)
   }
   members.forEach(refresh)
   function owner(id: string) {
@@ -140,6 +157,9 @@ export function partyState(save: Save) {
   }
   return {
     active,
+    displayName,
+    rename,
+    updateYear,
     members,
     owner,
     equip,

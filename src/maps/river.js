@@ -77,7 +77,8 @@ export async function start(maps, homeMap, save, version) {
   const draw = world($('#sky'), $('#garden'), $('#front'))
 
   const destinations = homeMap.zones
-  const team = partyState(data)
+  const team = partyState(data, today.year)
+  const displayName = (id) => team.displayName(id, zh)
   const player = spawn(homeMap.spawns.home)
   const journal = discoveries(save, t, go, () => still)
   const pad = gamepad(data, save.write, save.reset, version)
@@ -196,6 +197,7 @@ export async function start(maps, homeMap, save, version) {
       found: lights.found,
     }),
     () => zh,
+    () => paintLabels({ party, playing: timeline.playing, displayName }),
   )
   sheet.panel.onclose = () => {
     dirty = true
@@ -242,7 +244,7 @@ export async function start(maps, homeMap, save, version) {
     document.documentElement.lang = zh ? 'zh' : 'en'
     document.documentElement.classList.toggle('still', still)
     journal.render()
-    paintLabels({ party, playing: timeline.playing })
+    paintLabels({ party, playing: timeline.playing, displayName })
     climate.render()
     selectLandmark(landmark)
     if (menu.open) show()
@@ -262,7 +264,7 @@ export async function start(maps, homeMap, save, version) {
           skyline = sites.empire[0]
           selectLandmark(sites.empire)
           stage.classList.add('skyline')
-          $('#hint').classList.remove('on')
+          hint(t('tourTime'))
           compose()
         } else go(key === 'house' ? cottage : destinations[key])
       },
@@ -291,6 +293,7 @@ export async function start(maps, homeMap, save, version) {
     jumping = false
     skyline = null
     stage.classList.remove('skyline')
+    timeline.endPreview()
     if (trip.active) {
       trip.park()
       player.y = 0
@@ -374,7 +377,6 @@ export async function start(maps, homeMap, save, version) {
     resetLights()
     timeline.sync()
     climate.local(today.season)
-    window.scrollTo(0, 0)
     update()
   }
   const position = layout({
@@ -439,11 +441,19 @@ export async function start(maps, homeMap, save, version) {
         p.y <= b.top &&
         Number.isFinite(p.camera)
       ) {
-        Object.assign(player, spawn(p))
+        // A former carried traveler shared the carrier's coordinates.
+        const member = team.active()
+        if (
+          outside() &&
+          member.movement &&
+          member.record.hudsonX === undefined
+        ) {
+          player.x = p.x + 110 <= b.right ? p.x + 110 : p.x - 110
+          player.y = 0
+        } else Object.assign(player, spawn(p))
         camera = target = clamp(p.camera, b.left, b.right)
       }
     }
-    timeline.resize(height)
     air.resize(width, height)
     carScale = Math.min(0.5, (w * 0.74) / 1338)
     for (const [el, dx, lift, depth] of [
@@ -498,6 +508,9 @@ export async function start(maps, homeMap, save, version) {
         session.map.bounds.right,
       )
     },
+    (dy) => {
+      if (skyline !== null && dy) timeline.preview((dy / height) * 6)
+    },
   )
   function use() {
     if (ui.interact(zh)) return
@@ -538,7 +551,7 @@ export async function start(maps, homeMap, save, version) {
     dirty = true
     sheet.update(true)
     persist()
-    if (notify) hint(actor.name[Number(zh)] + ' · ' + t(actor.action))
+    if (notify) hint(displayName(actor.id) + ' · ' + t(actor.action))
   }
   function castSkill(index) {
     if (!outside() || trip.active || skyline !== null || blocked()) return
@@ -674,7 +687,7 @@ export async function start(maps, homeMap, save, version) {
       dirty = true
     }
   }
-  function loop(dt) {
+  function loop(dt, frame) {
     sheet.update()
     timeline.tick(dt)
     if (trip.active && !blocked()) {
@@ -685,8 +698,10 @@ export async function start(maps, homeMap, save, version) {
       player.facing = trip.active ? -1 : 1
       dirty = true
     }
-    if (Math.abs(target - camera) > 0.05 || dirty) {
-      camera = follow(camera, target, dt, still)
+    if (still) frame = player
+    const cameraGoal = target === player.x && !trip.active ? frame.x : target
+    if (Math.abs(cameraGoal - camera) > 0.05 || dirty) {
+      camera = follow(camera, cameraGoal, dt, still)
       compose()
       dirty = true
     }
@@ -717,7 +732,7 @@ export async function start(maps, homeMap, save, version) {
     const open = Number($('#door').getAttribute('aria-pressed') === 'true')
     door = still ? open : door + clamp(open - door, -dt * 2.8, dt * 2.8)
     if (!outside()) {
-      nav.paint(session.map, view, player, camera, elapsed)
+      nav.paint(session.map, view, frame, camera, elapsed)
       dirty = false
       return
     }
@@ -738,7 +753,7 @@ export async function start(maps, homeMap, save, version) {
       },
       trip.active
         ? player
-        : { ...player, x: player.x + 75 * player.facing, y: player.y + 190 },
+        : { ...frame, x: frame.x + 75 * frame.facing, y: frame.y + 190 },
       active,
     )
     if (!$('#cast').hidden)
@@ -752,7 +767,7 @@ export async function start(maps, homeMap, save, version) {
             (team.active().person.mobility.includes('glide') &&
               input.active('jump')),
         },
-        player,
+        frame,
         data,
       )
     air.draw(delta, scene)
@@ -770,6 +785,7 @@ export async function start(maps, homeMap, save, version) {
     const now = newYorkNow()
     if (now.year !== today.year) {
       if (outside() && !trip.active) rememberWalker()
+      team.updateYear(now.year)
       $('#cast').replaceChildren()
       party = travelers($('#cast'), now.year, interact)
       party.layout(view.width, homeStart(), data.roster)

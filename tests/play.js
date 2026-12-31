@@ -160,8 +160,8 @@ try {
   await p.evaluate(() => {
     for (const selector of [
       '.walker[data-style=satchel]',
-      '.walker[data-style=bag]',
-      '.baby',
+      '[data-traveler="runner"]',
+      '[data-traveler="star"]',
       '.walker[data-style=ribbon]',
       '#mill',
       '#lamp',

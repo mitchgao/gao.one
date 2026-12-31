@@ -18,11 +18,11 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 ## Exploring
 
 - Drag horizontally or use the side arrows to travel. Tap the sky to leap toward a spot. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
-- Scroll vertically on desktop to move through one day. Touch play reserves gestures for game input. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
+- During normal gameplay, scrolling and swiping vertically leave the time unchanged. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
 - Choose **Imperial** (°F and mph, the default) or **Metric** (°C and km/h) below the weather report. The browser remembers the unit preference locally when storage is available. Only displayed readings change.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to see each reaction. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
-- Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
+- Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag horizontally, tap a building or use the arrows. In Skyline only, scroll vertically or swipe up and down to preview different times. Leaving the tour restores the previous clock setting. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
 - Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
 - Play or pause **Hudson Pinwheel**, the original instrumental theme, with the speaker button in **World settings**. Web screens also keep the map button in the header. Playback requires a gesture. The offline cache includes the looping MP3. Reduced motion follows the system preference.
 
@@ -46,14 +46,14 @@ Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed public NYC 
 
 ## Phase 2 play guide
 
-Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. Only the selected traveler moves. Switch back to resume where you left each walker. The bird flies alongside the active traveler. Lumi moves with Ivy while carried and walks independently at the later growth stage. Both stages use Lumi’s own skills, equipment and progress.
+Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. Only the selected traveler moves. Switch back to resume where you left each walker. The bird flies alongside the active traveler. Little Bro crawls independently and starts walking in 2028. Open Travelers and choose Rename to set a local nickname. Use default restores the localized name. Saves use stable roster IDs across name and growth changes.
 
 | Traveler | Movement and role | Z | X | C | Starter pin |
 | --- | --- | --- | --- | --- | --- |
-| Milo | Long stride, hold Jump to glide | Paper plane | Updraft | Tailwind | Sky (+15 MP) |
-| Ace | Sprint and double jump with a forward flip | Sky kite | Quickstep | High vault | Wind (+40 speed) |
-| Ivy | Light stride, healing and MP support | Bloom | Spring breeze | Golden pollen | Rose (+25 HP) |
-| Lumi | Springy high jumps and gliding | Wish | Comet | Moonlight | Wish (+45 jump) |
+| Dad | Long stride, hold Jump to glide | Paper plane | Updraft | Tailwind | Sky (+15 MP) |
+| Big Bro | Sprint and double jump with a forward flip | Sky kite | Quickstep | High vault | Wind (+40 speed) |
+| Mom | Light stride, healing and MP support | Bloom | Spring breeze | Golden pollen | Rose (+25 HP) |
+| Little Bro | Crawling and hops, later high jumps and gliding | Wish | Comet | Moonlight | Wish (+45 jump) |
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Open **Little Lights / 拾光** in settings to see eleven discoveries. Choose an
 
 ## Engine and content guide
 
-`src/main.js` starts a versioned save and dynamically loads the Hudson definition and scene. `src/engine/` owns the fixed 60 Hz simulation, movement, camera, input, content validation, loading, travel and saves. `src/maps/river.js` connects those systems to the existing Hudson painters. `src/ui/` owns the settings, time controls, discoveries, touch layout, map and audio. No new game framework or server is needed.
+`src/main.js` starts a versioned save and dynamically loads the Hudson definition and scene. `src/engine/` owns the fixed 60 Hz simulation, interpolation between physics steps for each display frame, movement, camera, input, content validation, loading, travel and saves. `src/maps/river.js` connects those systems to the existing Hudson painters. `src/ui/` owns the settings, time controls, discoveries, touch layout, map and audio. No new game framework or server is needed.
 
 Content contracts are in [schema.ts](src/engine/schema.ts). Each bilingual value is an English/Chinese pair. Use stable IDs, retain old save IDs, and keep drawing code procedural. All content examples below are documentation only. The tests include complete runnable schema examples in [engine.test.js](tests/engine.test.js) and [indoor.ts](tests/fixtures/indoor.ts). Production does not import the test directory.
 
