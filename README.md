@@ -75,7 +75,11 @@ Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates f
 
 **Skills** cost MP and grant 10 XP per successful cast. MP regenerates during play. Each 100 XP grants a level, a skill point and full HP and MP. Use ↑ to upgrade a skill through rank 3. Reset ranks returns the points for that traveler. High falls cost 10 HP. At zero HP the party recovers at home.
 
-**Gear** shows four shared pins. Remove a pin from its wearer before equipping it on someone else. Each traveler wears one pin at a time. **Journey** tracks the three river spirits on a map. Meet each once for 25 XP. Saves include the selected traveler, levels, ranks, HP, MP, equipment and quest progress. Timed bonuses and cooldowns last for the current session. Reload a stale tab before continuing after a save changes elsewhere.
+**Closet** opens when you tap the upper-left portrait or press P. Pick a traveler, then select any of the ten slots around the preview. Try several pieces together, flip the figure or preview walking and crawling. **Wear outfit** saves the look. **Undo** restores the saved outfit. **Reset outfit** previews the original clothes. Switching travelers or closing the panel discards unsaved changes. Everyone can wear the same style.
+
+**Gear** groups four pins and eight other items into eight equipment slots. Remove an item before giving it to another traveler. Swapping shoes replaces the old bonus immediately. Gear changes stats independently of closet choices. Pins are also visible on the character.
+
+**Journey** tracks the three river spirits on a map. Meet each once for 25 XP. Saves include the selected traveler, levels, ranks, HP, MP, equipment and quest progress. Timed bonuses and cooldowns last for the current session. Reload a stale tab before continuing after a save changes elsewhere.
 
 Open **Little Lights / 拾光** in settings to see eleven discoveries. Choose an entry to go to its location. Try the four travelers, windmill, house lantern, both cars, bell, balloon and treehouse. Collecting all eleven unlocks the lantern display. Settings can reset local progress after confirmation.
 
@@ -143,8 +147,8 @@ These examples use the constructors in `src/engine/registry.ts`. See `src/roster
 
 1. **Character** — export a `CharacterDefinition` from a file in `src/roster/`. Reference the shared portrait, choose appearance, poses, stats, action and skills. Add it to `cast` in `index.ts` and verify the layout and growth tests. A zero-height stage requires a walking carrier. Use a codename and broad year stages only.
 2. **Skill** — export a `SkillDefinition`, register with `skills([...])` and append its ID to the character's skill list. Bind an effect implementation, set cooldown and cast time in seconds, and test cost, failure and upgrade tiers. The panel displays the active kit.
-3. **Item** — export an `ItemDefinition`, register with `items([...])` and associate its ID with a drop, shop or reward. Test the SVG painter at each scale and pose. The shared bag supports personal pins with visible layers and stat effects. Phase 4 will expand the wardrobe and economy.
-4. **Holiday** — export a `HolidayDefinition`, register a dynamic import with `holidays({ id: loader })`, then test its dates, priority and anchor names. The Phase 3 calendar will evaluate local dates, fixed or lunar month/day, nth weekday or explicit year tables. The window is inclusive with day offsets around the date. Higher priority decorates while overlapping greetings and quests may coexist. The planned preview is **Settings → Holiday mode → On → holiday**. Auto will follow real time, Off will suppress themes. This menu is planned for Phase 3.
+3. **Item** — export an `ItemDefinition`, register with `items([...])` and associate its ID with a drop, shop or reward. Test the SVG painter at each scale and pose. The shared bag supports personal pins with visible layers and stat effects. Add field gear to `supplies` in `src/roster/kits.ts`. Add cosmetic styles in `src/roster/wardrobe.ts` and check their placement in `src/roster/art.ts` and `src/roster/dress.ts`.
+4. **Holiday** — export a `HolidayDefinition`, register a dynamic import with `holidays({ id: loader })`, then test its dates, priority and anchor names. The Phase 5 calendar will evaluate local dates, fixed or lunar month/day, nth weekday or explicit year tables. The window is inclusive with day offsets around the date. Higher priority decorates while overlapping greetings and quests may coexist. The planned preview is **Settings → Holiday mode → On → holiday**. Auto will follow real time, Off will suppress themes. This menu is planned for Phase 5.
 
 ```ts
 const guest = { ...cast[0], id: 'guest', name: ['Guest', '旅客'], coat: '#377667' } satisfies CharacterDefinition

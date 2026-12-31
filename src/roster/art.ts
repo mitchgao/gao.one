@@ -1,3 +1,5 @@
+import { layer, styledFace, aura } from './dress.ts'
+import type { Look } from './wardrobe.ts'
 import type { CharacterDefinition } from '../engine/schema.ts'
 
 // The HUD, walking figures and carrier use the same hand-drawn head.
@@ -51,13 +53,14 @@ export function face(style: string) {
       )
       .join('')}
     ${young ? '<path fill="#c64849" d="M76 77Q88 82 98 76Q89 96 76 77Z"/>' : '<path fill="none" d="M78 79Q88 86 98 78"/>'}
-    ${looks[style] ?? looks.pilot}
+    <g class="original-style">${looks[style] ?? looks.pilot}</g>
     </g>`
 }
-function leg(far: boolean) {
+function leg(far: boolean, look: Look) {
   return `<g class="thigh" fill="var(--pants)">
     <path d="M-17-4Q0-16 17-4L15 47Q12 66-14 56Z"/>
     <path stroke="none" fill="#fff" opacity=".17" d="M8 6L15 6L11 45L5 40Z"/>
+    ${layer(look, 'bottom', 'translate(0 0)')}
     <g class="shin">
       <path d="M-14-5Q-2-13 14-4L12 46L-12 49Z"/>
       <path class="summer" fill="#ffbd88" d="M-12 6H12L10 40H-10Z"/>
@@ -66,10 +69,11 @@ function leg(far: boolean) {
        <path fill="var(--boot)" d="M-14-11H11L16 0Q36 2 31 16L-15 16Z"/>
        <path fill="#fff0c7" d="M-16 10Q9 14 32 9L32 17L-16 17Z"/>
        <path fill="none" stroke="#ffcf7f" stroke-width="3" d="M5-4L14-7M9 1L17-2"/>
+       ${layer(look, 'shoes', 'translate(0 0)')}
       </g>
     </g>${far ? '<path opacity=".2" stroke="none" fill="#132544" d="M-15 0H16L12 38L-12 55Z"/>' : ''}</g>`
 }
-function arm(far: boolean) {
+function arm(far: boolean, look: Look) {
   return `<g class="upper" fill="var(--coat)">
     <path d="M-14 3Q-12-16 6-12Q16-9 14 5L12 38L-13 39Z"/>
     <path fill="var(--trim)" d="M-14 7L14 4V12L-13 16Z"/>
@@ -77,7 +81,8 @@ function arm(far: boolean) {
       <path d="M-13-4Q5-12 12-3L11 33L-11 33Z"/>
       <path fill="#ffbd87" d="M-9 29Q-16 51 2 50Q13 48 11 37L6 29Z"/>
       <path fill="var(--trim)" d="M-13 23H12V34H-13Z"/>
-      ${far ? '' : `<g class="hand-lamp"><path d="M0 43Q-13 49-12 60H12Q14 48 0 43" fill="none"/><rect x="-12" y="58" width="24" height="30" rx="6" fill="#ffbf46"/><path fill="#fff7af" d="M-6 62H6V83H-6Z"/></g>`}
+      ${far ? '' : layer(look, 'hand', 'translate(0 43)')}
+      ${far || look.hand ? '' : `<g class="hand-lamp"><path d="M0 43Q-13 49-12 60H12Q14 48 0 43" fill="none"/><rect x="-12" y="58" width="24" height="30" rx="6" fill="#ffbf46"/><path fill="#fff7af" d="M-6 62H6V83H-6Z"/></g>`}
     </g></g>`
 }
 const coats: Record<string, string> = {
@@ -98,59 +103,73 @@ const coats: Record<string, string> = {
     <path fill="#338f87" d="M48 154Q82 167 113 151L109 181Q72 198 51 182Z"/>
     <path fill="#fce784" d="M79 148L85 159L100 161L90 171L93 184L80 177L67 184L69 169L59 160L73 159Z"/>`,
 }
-export function outfit(p: CharacterDefinition, young: boolean) {
+export function outfit(
+  p: CharacterDefinition,
+  young: boolean,
+  look: Look = {},
+) {
   const ivy = p.id === 'dreamer'
   return `<svg class="figure" viewBox="0 0 160 305" stroke="#372837" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    ${leg(true)}${leg(false)}
+    ${aura(look, false)}${leg(true, look)}${leg(false, look)}
     <g class="torso">
-      ${arm(true)}
-      ${ivy ? `<path class="tresses" fill="var(--hair)" d="M42 36Q28 130-16 148L6 147L-9 165Q62 160 77 95L98 47Z"/>` : ''}
+      ${arm(true, look)}
+      ${ivy && !look.hair ? `<path class="tresses" fill="var(--hair)" d="M42 36Q28 130-16 148L6 147L-9 165Q62 160 77 95L98 47Z"/>` : ''}
       <path class="stream" fill="var(--trim)" d="M65 110Q23 97 5 111T-33 113L-23 127L-36 135Q-8 142 12 125T63 127Z"/>
       ${
-        ivy
+        ivy && !look.bottom
           ? '<path class="hem" fill="#b73151" d="M47 150L112 153Q122 192 146 208Q97 237 9 211Q37 187 47 150Z"/><path fill="#f47263" d="M53 164L84 172L65 218L29 209Z"/>'
-          : '<rect x="19" y="110" width="48" height="65" rx="16" fill="var(--boot)"/>'
+          : look.back || ivy
+            ? ''
+            : '<rect x="19" y="110" width="48" height="65" rx="16" fill="var(--boot)"/>'
       }
+      ${layer(look, 'back', 'translate(24 140)')}
       <path fill="#ed9566" d="M65 84H96L98 113H63Z"/>
       <path fill="var(--coat)" d="M48 110L74 97L104 101Q125 105 121 135L116 154L123 188Q84 202 37 188L44 157Q32 130 48 110Z"/>
       <path stroke="none" fill="#172435" opacity=".26" d="M42 125L64 134L57 171L106 190Q67 196 39 185L44 158Z"/>
       <path fill="none" stroke="#fff6c3" stroke-width="3" d="M87 113L90 187"/>
-      ${coats[p.id] ?? ''}
+      ${layer(look, 'top', 'translate(80 148)') || coats[p.id] || ''}
       <path class="winter" fill="var(--trim)" d="M37 92Q73 101 122 91L121 112Q83 125 38 113Z"/>
-      ${arm(false)}
-      <g class="head"><g transform="translate(80 101) scale(${young ? 1.22 : 1}) translate(-80 -101)">${p.portrait(p.hair)}</g></g>
+      ${layer(look, 'accessory', 'translate(80 104)')}
+      ${arm(false, look)}
+      <g class="head"><g transform="translate(80 101) scale(${young ? 1.22 : 1}) translate(-80 -101)">${styledFace(p, look)}</g></g>
       <g class="canopy"><path stroke-width="5" d="M127 139L104-44"/><path fill="var(--coat)" d="M-44 1Q90-118 219-11Q185-18 158-1Q128-18 94 5Q44-11 28 9Q-5-3-44 1Z"/><path fill="#ffedb6" d="M25 6Q41-34 95-52Q75-24 94 5Q56-10 25 6Z"/></g>
     </g></svg>`
 }
-export function infant(p: CharacterDefinition) {
+export function infant(p: CharacterDefinition, look: Look = {}) {
   return `<svg viewBox="0 0 100 135" stroke="#493340" stroke-width="3" stroke-linejoin="round">
   <path fill="#184d5e" d="M6 61L17 3H25L22 62L79 61L86 0H98L93 86Z"/>
-  <g class="peek"><g transform="translate(-6 3) scale(.7)">${p.portrait(p.hair)}</g></g>
+  <g class="peek"><g transform="translate(-6 3) scale(.7)">${styledFace(p, look)}</g></g>
   <path fill="#277a80" d="M4 62Q42 88 96 63L90 112Q53 146 10 114Z"/>
   <path fill="#ffcf69" d="M2 57Q46 83 98 57V71Q50 94 2 71Z"/>
   <path fill="#ffcd93" d="M10 69Q18 50 32 73L30 81L13 80ZM70 76Q78 54 90 69L87 81L71 82Z"/></svg>`
 }
 
-export function crawling(p: CharacterDefinition) {
+export function crawling(p: CharacterDefinition, look: Look = {}) {
   const limbs = (
     near: boolean,
-  ) => `<g fill="${near ? 'var(--coat)' : '#23857f'}">
-    <g class="knee" transform="translate(${near ? 0 : 12} 0)">
+  ) => `<g fill="${near || look.top ? 'var(--coat)' : '#23857f'}">
+    <g class="knee" fill="${look.bottom ? 'var(--pants)' : 'inherit'}" transform="translate(${near ? 0 : 12} 0)">
       <path fill="#fff3cc" d="M37 123Q13 97 9 120Q5 141 37 141Z"/>
+      ${layer(look, 'shoes', 'translate(28 131) scale(-.66 .66)')}
       <path d="M45 86Q23 100 33 119Q22 126 26 141Q93 156 73 116Z"/>
+      ${layer(look, 'bottom', 'translate(48 102) scale(.8)')}
     </g>
-    <g class="palm" transform="translate(${near ? 0 : 25} 0)">
+    <g class="palm"  transform="translate(${near ? 0 : 25} 0)">
+      ${near ? layer(look, 'hand', 'translate(119 138) scale(-.74 .74)') : ''}
       <path fill="#ffdaad" d="M99 123Q91 148 109 146H133Q140 136 120 130V118Z"/>
       <path d="M92 87Q79 97 96 129L123 125L119 91Z"/>
     </g>
   </g>`
   return `<svg viewBox="0 0 200 150" aria-hidden="true" stroke="#3c2831" stroke-width="3" stroke-linejoin="round">
-    ${limbs(false)}
+    ${aura(look, true)}${limbs(false)}
     <g class="torso">
+      ${layer(look, 'back', 'translate(72 60) rotate(25) scale(.7)')}
       <path fill="var(--coat)" d="M38 100Q29 58 89 68L133 75Q152 129 76 121Z"/>
       <path fill="#ffce60" d="M101 71Q84 110 132 115L149 84Z"/>
+      ${layer(look, 'top', 'translate(82 93) rotate(64) scale(.56 .77)')}
+      ${layer(look, 'accessory', 'translate(124 94) rotate(26) scale(.74)')}
     </g>
     ${limbs(true)}
-    <g class="crawl-head"><g transform="translate(79 12) scale(.82)">${p.portrait(p.hair)}</g></g>
+    <g class="crawl-head"><g transform="translate(79 12) scale(.82)">${styledFace(p, look)}</g></g>
   </svg>`
 }

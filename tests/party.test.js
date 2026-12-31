@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { storage, key, migrate } from '../src/engine/save.ts'
 import { partyState } from '../src/engine/party.ts'
 import { cast } from '../src/roster/index.ts'
+import { slots, wardrobe } from '../src/roster/wardrobe.ts'
 const ids = cast.map((p) => p.id)
 const fresh = (raw) => migrate(raw, ['plane'], 'metric', ids, 'hudson')
 
@@ -115,4 +116,42 @@ test('nickname and growth preserve the same member and gear', () => {
   assert.equal(restored.displayName('star', false), 'Blue Sky')
   restored.rename(' ')
   assert.equal(restored.displayName('star', true), '弟弟')
+})
+
+test('closet accepts registered styles only in their intended slots', () => {
+  assert.equal(slots.length, 10)
+  assert.equal(wardrobe.size, 22)
+  for (const slot of slots)
+    assert.ok([...wardrobe.values()].filter((i) => i.slot === slot).length >= 2)
+  const data = fresh()
+  assert.deepEqual(data.roster.pilot.look, {})
+  data.roster.pilot.look = {
+    hat: 'sailor',
+    top: 'sailor',
+    hand: 'invalid',
+    unknown: 'specs',
+  }
+  assert.deepEqual(fresh(data).roster.pilot.look, { hat: 'sailor' })
+})
+test('cosmetics persist independently of gear bonuses, swaps and owners', () => {
+  const data = fresh()
+  const team = partyState(data)
+  const base = { ...team.active().stats }
+  team.wear({ shoes: 'sneaker' })
+  assert.deepEqual(team.active().stats, base)
+  assert.ok(team.equip('runners'))
+  assert.equal(team.active().stats.speed, base.speed + 24)
+  assert.ok(team.equip('springs'))
+  assert.equal(team.active().stats.speed, base.speed)
+  assert.equal(team.active().stats.jump, base.jump + 32)
+  assert.ok(team.equip('flask'))
+  data.selected = 'runner'
+  assert.equal(team.equip('springs'), false)
+  assert.ok(team.equip('runners'))
+  team.wear({ shoes: 'sneaker' })
+  data.selected = 'pilot'
+  const restored = partyState(fresh(JSON.parse(JSON.stringify(data))))
+  assert.equal(restored.active().stats.mp, base.mp + 10)
+  assert.equal(restored.active().stats.jump, base.jump + 32)
+  assert.deepEqual(restored.active().record.look, { shoes: 'sneaker' })
 })
