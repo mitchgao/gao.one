@@ -535,8 +535,6 @@ dialog .row,
   html:not(.still) #home:hover {
     transform: rotate(6deg) scale(1.1);
   }
-  .walker:hover,
-  .baby:hover,
   .car:hover,
   #mill:hover {
     filter: drop-shadow(0 0 5px #fff2b9);
@@ -687,7 +685,6 @@ html.still *::after {
   filter: brightness(var(--exposure, 1)) saturate(1.12) sepia(var(--amber, 0))
     hue-rotate(var(--cool, 0deg));
 }
-#cast,
 #driveway {
   filter: brightness(var(--people, 1));
 }

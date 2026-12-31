@@ -301,7 +301,7 @@ summary:focus-visible {
 #world button:focus {
   outline: none;
 }
-#world button:focus-visible {
+#world button:not([data-traveler]):focus-visible {
   filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffbe42);
 }
 #world button:not(.car):focus-visible::after {
