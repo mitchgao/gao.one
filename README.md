@@ -17,7 +17,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 
 ## Exploring
 
-- Drag horizontally or use the side arrows to travel. Tap the sky to leap toward a spot. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
+- Drag horizontally or use the side arrows to travel. Click or tap open scenery to walk or crawl to the star on the ground. Tap again to redirect. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
 - During normal gameplay, scrolling and swiping vertically leave the time unchanged. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
 - Choose **Imperial** (°F and mph, the default) or **Metric** (°C and km/h) below the weather report. The browser remembers the unit preference locally when storage is available. Only displayed readings change.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to see each reaction. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
@@ -61,7 +61,7 @@ Tap a traveler to switch and greet them. Tap again or press **T** for another li
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Hold a direction and tap Jump. The down arrow crouches |
+| Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Tap open scenery or hold a direction to move. Tap Jump to jump. The down arrow crouches |
 | Use nearby object or departure | F, E or ↑ | Tap the object or use ↑ |
 | Climb or drop on compatible terrain | ↑/↓, ↓ + jump | Same D-pad combinations |
 | Travelers panel | P | Tap the portrait in the upper left |

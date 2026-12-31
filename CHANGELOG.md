@@ -2,6 +2,8 @@
 
 ## v2.0.0-beta.7 · 2026-12-31 · Playtest / 测试版
 
+- Click or tap open scenery to walk to the star. Use Jump or Space to jump.
+- 点击场景空白处，人物会走到地面星标。用跳跃键或空格起跳。
 - Meet the family through a skippable welcome. Tap a traveler or press T to talk. Look for exchanges between the brothers and comments about the weather, time and cars.
 - 首次进入时全家会依次打招呼，可以跳过。点击人物或按 T 对话。兄弟靠近时会互相问候，家人也会聊起天气、时间和汽车。
 - Open 高 to replay the welcome or choose a bird, dog or cat. Each companion moves independently when you jump.

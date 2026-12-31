@@ -1,3 +1,4 @@
+import { destination } from '../ui/destination.js'
 import { family } from '../ui/family.js'
 import { companion } from '../pets/view.ts'
 import { partyState } from '../engine/party.ts'
@@ -84,6 +85,11 @@ export async function start(maps, homeMap, save, version) {
   const player = spawn(homeMap.spawns.home)
   const journal = discoveries(save, t, go, () => still)
   const pad = gamepad(data, save.write, save.reset, version)
+  const marker = destination(stage, layer)
+  function stopWalking(arrived = false) {
+    walkTo = null
+    marker.clear(arrived)
+  }
   const nav = await navigation(
     maps,
     homeMap,
@@ -91,7 +97,7 @@ export async function start(maps, homeMap, save, version) {
     save,
     (p) => {
       camera = target = p.x
-      walkTo = null
+      stopWalking()
       dirty = true
       compose()
     },
@@ -176,7 +182,7 @@ export async function start(maps, homeMap, save, version) {
   function startRide(car) {
     if (trip.active) return
     input.reset()
-    walkTo = null
+    stopWalking()
     player.vx = player.vy = 0
     trip.start(car, still)
     dirty = true
@@ -329,7 +335,7 @@ export async function start(maps, homeMap, save, version) {
     stop()
     menu.close()
     target = x === 0 ? home() : x
-    walkTo = null
+    stopWalking()
     player.x =
       x === 0
         ? homePosition()
@@ -375,7 +381,7 @@ export async function start(maps, homeMap, save, version) {
     if (trip.active || skyline !== null) return go(0)
     input.reset()
     jumping = false
-    walkTo = null
+    stopWalking()
     player.vx = 0
     familyUI.open()
   }
@@ -507,7 +513,7 @@ export async function start(maps, homeMap, save, version) {
     () => blocked() || trip.active,
     () => skyline ?? camera,
     (start, dx) => {
-      walkTo = null
+      stopWalking()
       if (skyline !== null) {
         skyline = clamp(
           start - dx / (view.scale * skylineZoom(view.height)),
@@ -530,18 +536,15 @@ export async function start(maps, homeMap, save, version) {
         selectLandmark(nearestSite(skyline + dx / skylineZoom(view.height)))
         return
       }
-      if (Math.abs(player.x - camera) > view.width / 2) target = player.x
-      if (outside() && y / view.scale < view.baseline - 140)
-        player.vy = Math.sqrt(
-          2 *
-            homeMap.physics.gravity *
-            clamp(view.baseline - y / view.scale - 50, 0, view.baseline - 126),
-        )
+      // Keep a visible destination under the pointer even during camera easing.
+      target = Math.abs(player.x - camera) > view.width / 2 ? player.x : camera
       walkTo = clamp(
         camera + dx,
         session.map.bounds.left,
         session.map.bounds.right,
       )
+      if (outside())
+        marker.mark(x, y, walkTo, party.walker(data.selected).floor, still)
     },
     (dy) => {
       if (skyline !== null && dy) timeline.preview((dy / height) * 6)
@@ -579,7 +582,7 @@ export async function start(maps, homeMap, save, version) {
       const x = clamp(leader.x, homeMap.bounds.left, homeMap.bounds.right)
       Object.assign(player, spawn({ x, y: 0 }), { facing: leader.facing })
       jumping = false
-      walkTo = null
+      stopWalking()
       if (Math.abs(target - x) > view.width * 0.39) target = x
     }
     data.selected = actor.id
@@ -656,7 +659,7 @@ export async function start(maps, homeMap, save, version) {
     if (a === 'use' || a === 'up') return use()
     if (a === 'left' || a === 'right') {
       if (Math.abs(player.x - camera) > view.width / 2) target = player.x
-      walkTo = null
+      stopWalking()
     }
   }
   window.addEventListener('blur', () => {
@@ -674,7 +677,14 @@ export async function start(maps, homeMap, save, version) {
     const oldX = player.x,
       oldY = player.y,
       crouched = player.crouched
+    if (move && walkTo !== null) stopWalking()
     const distance = walkTo === null ? 0 : walkTo - player.x
+    // Limit automatic approach speed to what the actor can brake before the target.
+    const speed = stats.speed + (boosts.get('speed')?.power ?? 0)
+    const braking = session.map.physics.acceleration ?? 3000
+    const approach = outside()
+      ? Math.min(1, Math.sqrt(2 * braking * Math.abs(distance)) / speed)
+      : 1
     advance(
       player,
       outside()
@@ -682,7 +692,7 @@ export async function start(maps, homeMap, save, version) {
             ...session.map,
             physics: {
               ...session.map.physics,
-              speed: stats.speed + (boosts.get('speed')?.power ?? 0),
+              speed,
               jump: stats.jump + (boosts.get('jump')?.power ?? 0),
             },
           }
@@ -692,7 +702,7 @@ export async function start(maps, homeMap, save, version) {
         glide:
           boosts.has('glide') ||
           (person.mobility.includes('glide') && input.active('jump')),
-        axis: move || Math.sign(distance),
+        axis: move || Math.sign(distance) * approach,
         vertical: input.vertical(),
         jump: jumping,
       },
@@ -714,11 +724,14 @@ export async function start(maps, homeMap, save, version) {
     ) {
       player.x = walkTo
       player.vx = 0
-      walkTo = null
+      stopWalking(true)
     }
     if (crouched !== player.crouched) dirty = true
     if (player.x !== oldX || player.y !== oldY) {
-      if (move || Math.abs(player.x - camera) > view.width * 0.36)
+      // Don't pan back toward a traveler already walking away from the edge.
+      const offset = player.x - camera
+      const nearEdge = Math.abs(offset) > view.width * 0.36
+      if (move || (nearEdge && (walkTo === null || offset * distance > 0)))
         target = player.x
       nav.check()
       dirty = true

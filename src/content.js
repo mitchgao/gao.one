@@ -52,8 +52,8 @@ export const words = {
   scope: ['Look for shooting stars', '看流星'],
   chimney: ['Send smoke rings into the sky', '吹烟圈'],
   controls: [
-    'Tap a portrait or press P for travelers, gear and skills. Switch with 1–4 or Tab. Move with A / D, jump with Space, interact with F and cast with Z / X / C. T talks. M opens the map. Tap 高 for family and pets.',
-    '轻点头像或按 P 查看旅人、装备和技能。按 1–4 或 Tab 切换旅人，A、D 移动，空格跳跃，F 互动，Z、X、C 施放技能，T 对话，M 打开地图。点击「高」查看家庭与宠物。',
+    'Tap a portrait or press P for travelers, gear and skills. Switch with 1–4 or Tab. Tap open scenery to walk, or use A / D. Jump with Space, interact with F and cast with Z / X / C. T talks. M opens the map. Tap 高 for family and pets.',
+    '轻点头像或按 P 查看旅人、装备和技能。按 1–4 或 Tab 切换旅人，点击空白处或按 A、D 移动，空格跳跃，F 互动，Z、X、C 施放技能，T 对话，M 打开地图。点击「高」查看家庭与宠物。',
   ],
   bell: ['Ring the harbor bell', '敲响码头的钟'],
   balloon: ['Launch the balloon', '放飞气球'],
