@@ -1,12 +1,20 @@
+/* Suppress double-tap zoom even in scrollable dialogs and with the pad off. */
+html,
+body,
+dialog,
+dialog * {
+  touch-action: manipulation;
+}
 #stage {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 .touch #stage,
+.touch #stage *,
 #pad button {
   touch-action: none;
 }
-.touch:has(body:not(:has(dialog[open]))) {
+.touch:not(:has(dialog[open])) {
   overscroll-behavior: none;
 }
 #pad {
@@ -77,12 +85,16 @@
 }
 #actions {
   right: var(--right);
-  bottom: calc(var(--floor) + 1.16 * var(--key));
-  gap: 5px;
+  bottom: calc(var(--floor) + 0.725 * var(--key));
+  margin-right: 12px;
 }
 #pad [data-action='jump'] {
   width: calc(1.55 * var(--key));
   height: calc(1.55 * var(--key));
+  align-content: center;
+  gap: 1px;
+  font-weight: 700;
+  font-size: calc(var(--key) * 0.26);
   color: #fff3c3;
   background: radial-gradient(
     circle,
@@ -92,26 +104,11 @@
     transparent 65%
   );
 }
+#pad [data-action='jump'] svg {
+  width: calc(var(--key) * 0.47);
+}
 #pad [data-action='jump'].held {
   background: #e99e51;
-}
-#quick {
-  bottom: var(--floor);
-  right: var(--right);
-}
-#quick button[aria-pressed='true'] {
-  color: #ffdf93;
-  background: radial-gradient(
-    circle,
-    #1f4d60e6 55%,
-    #ffdf93 56%,
-    #ffdf93 61%,
-    transparent 64%
-  );
-}
-#tools {
-  right: var(--right);
-  top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 52px);
 }
 .touch #focus,
 .touch #trips:not([hidden]) ~ #focus {
@@ -145,8 +142,8 @@
   text-align: center;
   top: max(19%, calc(116px + env(safe-area-inset-top)));
 }
-.skyline #pad > :not(#tools),
-.touring #pad > :not(#tools) {
+.skyline #pad,
+.touring #pad {
   display: none;
 }
 @media (max-width: 620px) {
@@ -157,20 +154,6 @@
   }
   .touch #trips:not([hidden]) {
     z-index: 1;
-  }
-}
-@media (max-width: 370px) {
-  #pad {
-    --right: 4px;
-    --left: 4px;
-  }
-  #quick {
-    flex-direction: row-reverse;
-    flex-wrap: wrap;
-    width: 96px;
-  }
-  #actions {
-    bottom: calc(var(--floor) + 95px);
   }
 }
 @media (max-width: 319px), (max-height: 299px) {
@@ -190,11 +173,6 @@
   }
 }
 @media (max-height: 540px) and (min-width: 600px) {
-  #tools {
-    top: max(5px, env(safe-area-inset-top));
-    right: 50%;
-    translate: 50% 0;
-  }
   .touch #focus,
   .touch #trips:not([hidden]) ~ #focus {
     top: max(9px, env(safe-area-inset-top));
@@ -323,14 +301,6 @@ summary:focus-visible {
   .touch #menu {
     width: 48px;
     height: 48px;
-  }
-  .touch #tools {
-    top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 56px);
-  }
-}
-@media (max-height: 540px) and (min-width: 600px) {
-  .touch #tools {
-    top: max(8px, env(safe-area-inset-top));
   }
 }
 @media (max-height: 540px) and (max-width: 940px) {

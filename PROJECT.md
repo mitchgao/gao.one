@@ -1,6 +1,6 @@
 # GAO · Simply Us — project record
 
-Updated 2026-12-30, New York. Current release **v2.0.0-beta.1** for Phase 1. Save format **1**. The next step is to **wait for explicit approval for Phase 2**. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
+Updated 2026-12-30, New York. Current release **v2.0.0-beta.2** for Phase 1. Save format **1**. The next step is to **wait for explicit approval for Phase 2**. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
 
 ## Vision and boundaries
 
@@ -22,7 +22,8 @@ A playful, bilingual EN/中文, side-scrolling 2.5D family world on the Hudson. 
 
 ## Roadmap and status
 
-- [x] **Phase 1 — v2.0.0-beta.1.** Engine and validation, Hudson port, menu-only journal and build version, map screen, shared keyboard and multitouch actions, fullscreen with orientation request and fallback hint, local migration and offline shell. Phone and tablet controls reserve four action slots independently of roster size. Native fullscreen and landscape lock depend on browser support.
+- [x] **Phase 1 — v2.0.0-beta.1.** Engine and validation, Hudson port, menu-only journal and build version, map screen, shared keyboard and multitouch actions, fullscreen with orientation request and fallback hint, local migration and offline shell. The original mobile layout was superseded in beta.2. Native fullscreen and landscape lock depend on browser support.
+- [x] **Phase 1 follow-up — v2.0.0-beta.2, 2026-12-30.** At the owner’s request, keep the D-pad and a single labeled Jump action. Remove the traveler switch, skill buttons, separate interaction button and fullscreen request from the touch overlay. Use direct scene taps and open the map through settings. Preserve keyboard shortcuts and Home Screen launch. Suppress double-tap zoom on the game surface and in menus. Revisit touch skills with the owner before Phase 3.
 - [ ] **Phase 2 — next, awaiting approval.** Start with local date fixtures and calendar tests. Implement CN and US holidays, current/next countdown in settings and map, Auto/On preview/Off, lazy overlays, decorations, greetings, particles, themed sound, quests and limited items. Fully theme the next upcoming holiday and decorate the others. Start with theme outfit layers. Use local New York dates, fixed dates, nth weekdays and verified lunar/solar rules for at least 2026–2040. Cover New Year, Spring Festival, Lantern Festival, Valentine's, St Patrick's, Qingming, Easter, Mother's and Father's Days, Memorial Day, Dragon Boat, July 4, Qixi, Labor Day, Mid-Autumn, Double Ninth, Halloween, Thanksgiving, winter solstice, Christmas and New Year's Eve. Higher priority decorates and overlapping greetings or quests may coexist.
 - [ ] **Phase 3 — planned.** Full playable party and management, followers, bird companion, per-character mobility and three or four original skills per traveler, MP and cooldown bar, portraits, HP/XP, HUD, minimap, NPC dialogue, quest tracker, gentle sprites, nonfatal recovery, levels, skill tiers, respec and expanded save behavior. Reuse current paper plane, kite, bloom and wish reactions.
 - [ ] **Phase 4 — planned.** Shared inventory, currency, drops, shops, consumables, wardrobe preview, equipment layers for clothing, bags, tools and two accessories. Respect growth, poses and facing. Migrate seasonal outfit layers and rewards to real items.
@@ -37,6 +38,6 @@ A playful, bilingual EN/中文, side-scrolling 2.5D family world on the Hudson. 
 
 ## Open checks and backlog
 
-- Physical mid-range phone GPU performance and iPhone Home Screen behavior still need hardware verification. Chrome emulation exercises fallback, resizing, pointer cancellation and fullscreen. The FPS overlay at `/?debug=1` measures frame cadence. Slow software rendering and orientation changes can miss 60 FPS.
+- Physical mid-range phone GPU performance and iPhone Home Screen behavior still need hardware verification. Chrome emulation exercises double taps, resizing and pointer cancellation. The FPS overlay at `/?debug=1` measures frame cadence. Slow software rendering and orientation changes can miss 60 FPS.
 - Decide on the lunar calculation or reviewed date table in Phase 2. Decide how carried travelers become active in Phase 3. Hardware gamepad support is optional.
 - A storage purge removes saves and the offline cache. Audio may need a fresh tap after navigation. Browser-level orientation lock may be declined. Custom ride painters, full regional weather integration beyond Hudson and real routes wait for approved future content.

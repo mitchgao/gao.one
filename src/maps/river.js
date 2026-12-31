@@ -12,7 +12,7 @@ import { cars, setupCars } from '../cars.js'
 import { words } from '../content.js'
 import { atmosphere, flyPlane, magic } from '../effects.js'
 import { newYorkNow } from '../weather.js'
-import { travelers, cast } from '../travelers.js'
+import { travelers } from '../travelers.js'
 import { cottage } from './hudson.ts'
 import { spawn, advance } from '../engine/physics.ts'
 import { viewport, follow } from '../engine/camera.ts'
@@ -69,7 +69,7 @@ export async function start(maps, homeMap, save, version) {
   const destinations = homeMap.zones
   const player = spawn(homeMap.spawns.home)
   const journal = discoveries(save, t, go, () => still)
-  const pad = gamepad(data, save.write, save.reset, cast, hint, version, t)
+  const pad = gamepad(data, save.write, save.reset, version)
   const nav = await navigation(
     maps,
     homeMap,
@@ -494,12 +494,10 @@ export async function start(maps, homeMap, save, version) {
   function selectActor(actor, notify = true) {
     if (!actor || actor.id === data.selected) return
     data.selected = actor.id
-    pad.render(zh)
     save.write()
     if (notify) hint(actor.name[Number(zh)] + ' · ' + t(actor.action))
   }
   function press(a) {
-    if (a === 'fullscreen') return pad.fullscreen()
     if (a === 'menu') {
       if (trip.active) return go(garage)
       if (skyline !== null) return go(0)

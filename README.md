@@ -51,15 +51,14 @@ Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Hold a direction and tap Jump. The down arrow crouches |
-| Use nearby object or departure | F, E or ↑ | Speech bubble or ↑. Direct scene taps still work |
+| Use nearby object or departure | F, E or ↑ | Tap the object or use ↑ |
 | Climb or drop on compatible terrain | ↑/↓, ↓ + jump | Same D-pad combinations |
-| Select traveler | Tab from the scene, 1–9 for roster positions | Circular arrows, or tap the traveler |
-| Trigger action | Z for selected traveler, X/C/V for the next three in order | The four matching icons rotate with the selection |
-| World map | M | Folded map icon or settings |
+| Select traveler | Tab from the scene, 1–9 for roster positions | Tap the traveler |
+| Trigger action | Z for selected traveler, X/C/V for the next three in order | Tap a family member directly |
+| World map | M | Settings → World map |
 | Settings and exit | Esc closes a dialog, stops a drive or leaves the skyline. Otherwise it opens settings | Menu, close button, Park or the skyline title |
-| Fullscreen | Browser fullscreen controls | Corner brackets enter or exit. Landscape lock is best effort |
 
-Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates focused controls, Enter activates them. In **World settings**, **Touch controls** remembers Auto, On or Off. Auto follows a coarse pointer or a viewport up to 800 CSS pixels wide. Watch-sized views below 320 × 300 on either axis keep direct scene taps without covering the world with the pad. Use the settings clock when touch controls are active. On iPhones without element fullscreen, rotate the device or choose **Share → Add to Home Screen** and launch from the icon.
+Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates focused controls, Enter activates them. In **World settings**, **Touch controls** remembers Auto, On or Off. Auto follows a coarse pointer or a viewport up to 800 CSS pixels wide. Watch-sized views below 320 × 300 on either axis keep direct scene taps without covering the world with the pad. Use the settings clock when touch controls are active. The D-pad and Jump are the only play controls. Double taps should leave the page scale unchanged. For a larger view, rotate the device or choose **Share → Add to Home Screen** and launch from the icon.
 
 Open **Little Lights / 拾光** in settings to see eleven discoveries. Choose an entry to go to its location. Try the four travelers, windmill, house lantern, both cars, bell, balloon and treehouse. Collecting all eleven unlocks the lantern display. Settings can reset local progress after confirmation.
 

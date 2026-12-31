@@ -62,11 +62,7 @@ async function touchTest(page, width) {
   }
   const send = (type, ...touchPoints) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
-  const [move, jump, skill] = await Promise.all([
-    point('right', 1),
-    point('jump', 2),
-    point('skill0', 3),
-  ])
+  const [move, jump] = await Promise.all([point('right', 1), point('jump', 2)])
   await page.waitForSelector('#debug[data-fps]')
   const before = await state()
   const frames = await page.evaluate(async () => {
@@ -82,7 +78,6 @@ async function touchTest(page, width) {
   await page.screenshot({ path: '.preview/pad-' + width + '.png' })
   await send('touchStart', move)
   await send('touchStart', move, jump)
-  await send('touchStart', move, jump, skill)
   await page.waitForFunction((x) => {
     const d = document.querySelector('#debug').dataset
     return Number(d.x) > x && Number(d.y) > 0
@@ -90,44 +85,36 @@ async function touchTest(page, width) {
   await send('touchCancel')
   await page.waitForFunction(() => !document.querySelector('.held'))
   assert.equal(await page.evaluate(() => scrollY), 0)
-  assert.equal(
-    await page.evaluate(() =>
-      JSON.parse(localStorage['gao.save']).quests.lights.includes('plane'),
-    ),
-    true,
+  assert.deepEqual(
+    await page
+      .locator('#pad button')
+      .evaluateAll((bs) => bs.map((b) => b.dataset.action)),
+    ['left', 'right', 'up', 'down', 'jump'],
   )
-  await button('switch').tap()
-  await page.waitForSelector('#debug[data-selected=runner]')
-  await button('skill0').tap()
-  assert.ok(
-    await page.evaluate(() =>
-      JSON.parse(localStorage['gao.save']).quests.lights.includes('kite'),
-    ),
-  )
-  await button('map').tap()
+  assert.equal(await button('jump').innerText(), 'Jump')
+  async function doubleTap(x, y) {
+    const initial = await page.evaluate(() => visualViewport.scale)
+    await page.touchscreen.tap(x, y)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(350)
+    assert.equal(await page.evaluate(() => visualViewport.scale), initial)
+  }
+  await doubleTap(width / 2, 210)
+  await doubleTap(jump.x, jump.y)
+  await page.tap('#menu')
+  const title = await page.locator('#panel-title').boundingBox()
+  await doubleTap(title.x + 12, title.y + 12)
+  await page.tap('#mapLabel')
   await page.waitForSelector('#atlas[open]')
   assert.equal(await page.locator('#chart button').count(), 1)
   await page.tap('#atlasClose')
   if (width === 390) {
-    await page.evaluate(() => {
-      document.documentElement.requestFullscreen = undefined
-    })
-    await button('fullscreen').tap()
-    await page.waitForFunction(() =>
-      document.querySelector('#hint').textContent.includes('Home Screen'),
-    )
     await page.setViewportSize({ width: 844, height: 390 })
     await page.waitForTimeout(450)
     await page.screenshot({ path: '.preview/pad-landscape.png' })
-    assert.equal((await state()).selected, 'runner')
-  } else {
-    await button('fullscreen').tap()
-    await page.waitForFunction(() => !!document.fullscreenElement)
-    await button('fullscreen').tap()
-    await page.waitForFunction(() => !document.fullscreenElement)
   }
   console.log(
-    'touch, cancel and fullscreen',
+    'touch, cancel and double-tap',
     width,
     'FPS sample',
     (await state()).fps,
@@ -137,11 +124,12 @@ async function touchTest(page, width) {
   await page.tap('#touch [value=off]')
   await page.tap('#close')
   assert.equal(await page.locator('#pad').isVisible(), false)
+  await doubleTap(width / 2, 210)
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
   await page.reload()
-  await page.waitForSelector('#debug[data-selected=runner]')
+  await page.waitForSelector('#debug[data-x]')
   assert.equal(await page.locator('#pad').isVisible(), false)
 }
 let dev

@@ -5,6 +5,27 @@ export function pan(
   move: (start: number, dx: number) => void,
   tap: (x: number, y: number) => void,
 ) {
+  // Some touch browsers still synthesize a zoom on a second tap. Scene and
+  // pad actions already use pointer events, so the native gesture can be
+  // cancelled here without suppressing clicks on the house or cars.
+  let lastTap = -Infinity
+  stage.addEventListener(
+    'touchend',
+    (e) => {
+      const target = e.target
+      if (
+        e.touches.length ||
+        !(target instanceof Element) ||
+        (target !== stage && !target.closest('#pad'))
+      ) {
+        lastTap = -Infinity
+        return
+      }
+      if (e.cancelable && e.timeStamp - lastTap < 350) e.preventDefault()
+      lastTap = e.timeStamp
+    },
+    { passive: false },
+  )
   let drag: {
     id: number
     x: number

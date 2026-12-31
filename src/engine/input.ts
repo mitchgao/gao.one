@@ -8,7 +8,6 @@ export type Action =
   | 'switch'
   | 'menu'
   | 'map'
-  | 'fullscreen'
   | `skill${number}`
   | `party${number}`
 const keys: Record<string, Action> = {
@@ -49,7 +48,7 @@ export function controls(
     if (held.has(id)) return
     held.set(id, a)
     paint(a)
-    if (a !== 'fullscreen') press(a)
+    press(a)
   }
   function up(id: string) {
     const a = held.get(id)
@@ -95,10 +94,7 @@ export function controls(
     'pointercancel',
   ] as const)
     root.addEventListener(name, (e) => {
-      const id = String(e.pointerId)
-      if (name === 'pointerup' && held.get(id) === 'fullscreen')
-        press('fullscreen')
-      up(id)
+      up(String(e.pointerId))
     })
   root.addEventListener('click', (e) => {
     // Keyboard / screen reader activation does not generate pointerdown.

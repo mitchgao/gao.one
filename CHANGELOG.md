@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.0-beta.2 · 2026-12-30
+
+### What's new / 新增
+
+- Simplified phone and tablet play to the D-pad and a labeled Jump button. Tap travelers and objects directly. Open the world map from settings. Removed the traveler switch, extra actions and fullscreen button.
+- 手机和平板只保留方向键和跳跃键。直接轻点旅人或物件即可互动，世界地图可从设置打开。移除了旅人切换、额外动作和全屏按钮。
+
+### Fixes / 修复
+
+- Prevent double-tap zoom while playing and in settings. Keep simultaneous movement and jumping.
+- 抑制游玩和设置界面中的双击缩放，保留边移动边跳跃的多点触控。
+
 ## v2.0.0-beta.1 · 2026-12-30
 
 ### What's new / 新增
