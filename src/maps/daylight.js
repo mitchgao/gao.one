@@ -10,7 +10,6 @@ export function daylight({
   current,
   weather,
   still,
-  close,
   lightOverride,
   switches,
 }) {
@@ -72,7 +71,6 @@ export function daylight({
       season === today.season ? weather : { ...weather, temp: undefined },
     night,
     still,
-    close,
     gold,
     sun,
     lights,

@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.0.0-beta.4 · 2026-12-31 · Character playtest / 角色测试
+
+- Milo, Ace, Ivy and Lumi have new portraits, outfits, strides and casting gestures. Jumps now bend the knees at takeoff, tuck in the air and absorb the landing. Ace flips on a second jump.
+- 米洛、艾斯、艾薇和露米拥有新头像、服装、步伐和施法动作。起跳时屈膝，空中收腿，落地缓冲。艾斯二段跳时会翻跟头。
+- Play as any of four travelers. Tap the portrait or press P to switch, inspect stats, cast skills, upgrade ranks and share pins. Other walkers stay in place while the bird follows the active traveler.
+- 四位旅人均可操控。轻点头像或按 P 切换旅人、查看属性、施放和升级技能、交换徽章。其他旅人留在原地，小鸟跟随当前旅人。
+- Find three river spirits through the Journey map. Save individual progression and keep earlier discoveries.
+- 在旅程地图上寻找三位河畔精灵。每位旅人的成长单独保存，原有发现继续保留。
+- Detect stale saves across tabs, follow live motion preferences and restore the flock’s nighttime fade.
+- 检测不同标签页的存档变化，实时响应减少动态效果设置，恢复夜间鸟群渐隐效果。
+
 ## v2.0.0-beta.3 · 2026-12-30
 
 ### What's new / 新增

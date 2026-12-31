@@ -2,6 +2,9 @@ import type { Equipment, Point } from './schema.ts'
 export const key = 'gao.save'
 type Member = {
   level: number
+  hudsonX?: number
+  hp?: number
+  mp?: number
   xp: number
   points: number
   skills: Record<string, number>
@@ -10,6 +13,7 @@ type Member = {
 export interface Save {
   version: 1
   roster: Record<string, Member>
+  starterGear?: boolean
   party: string[]
   selected: string
   inventory: Record<string, number>
@@ -44,10 +48,23 @@ export function migrate(
   const quests = {
     ...record(old.quests),
     lights: ids(old.quests?.lights ?? stars),
+    riverLights: ids(old.quests?.riverLights),
   }
   const members = { ...old.roster }
-  for (const id of roster)
-    members[id] ??= { level: 1, xp: 0, points: 0, skills: {}, equipment: {} }
+  for (const id of roster) {
+    const m = members[id]
+    members[id] = {
+      ...m,
+      level: Number.isSafeInteger(m?.level) && m.level > 0 ? m.level : 1,
+      xp: Number.isSafeInteger(m?.xp) && m.xp >= 0 && m.xp < 100 ? m.xp : 0,
+      points: Number.isSafeInteger(m?.points) && m.points > 0 ? m.points : 0,
+      hudsonX: Number.isFinite(m?.hudsonX) ? m.hudsonX : undefined,
+      hp: Number.isFinite(m?.hp) && m.hp! > 0 ? m.hp : undefined,
+      mp: Number.isFinite(m?.mp) && m.mp! >= 0 ? m.mp : undefined,
+      skills: { ...m?.skills },
+      equipment: { ...m?.equipment },
+    }
+  }
   const party = ids(old.party)
   return {
     ...old,
@@ -79,7 +96,13 @@ export function storage(roster: string[], home: string) {
       return null
     }
   }
-  const old = read(key)
+  // A second tab may have saved, reset or upgraded since this page opened.
+  let snapshot: string | null = null
+  let old: Partial<Save> | null = null
+  try {
+    snapshot = localStorage.getItem(key)
+    old = JSON.parse(snapshot ?? 'null')
+  } catch {}
   let units = null
   try {
     units = localStorage.getItem('gao.weatherUnits')
@@ -87,9 +110,14 @@ export function storage(roster: string[], home: string) {
   const data = migrate(old, read('gao.stars'), units, roster, home)
   let cleared = false
   function write() {
-    if (cleared || old?.version > data.version) return
+    if (cleared || (old?.version ?? 0) > data.version) return
     try {
-      localStorage.setItem(key, JSON.stringify(data))
+      if (localStorage.getItem(key) !== snapshot) return false
+      const next = JSON.stringify(data)
+      if (next === snapshot) return true
+      localStorage.setItem(key, next)
+      snapshot = next
+      return true
     } catch {
       /* Private browsing */
     }

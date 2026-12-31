@@ -8,6 +8,7 @@ export type Action =
   | 'switch'
   | 'menu'
   | 'map'
+  | 'roster'
   | `skill${number}`
   | `party${number}`
 const keys: Record<string, Action> = {
@@ -24,6 +25,7 @@ const keys: Record<string, Action> = {
   tab: 'switch',
   escape: 'menu',
   m: 'map',
+  p: 'roster',
   z: 'skill0',
   x: 'skill1',
   c: 'skill2',

@@ -17,7 +17,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 
 ## Exploring
 
-- Drag horizontally or use the side arrows to travel. Tap the sky to fly. A/D and the arrow keys move the bird, Space makes it jump and E activates a nearby object.
+- Drag horizontally or use the side arrows to travel. Tap the sky to leap toward a spot. A/D and the arrow keys move the active traveler, Space jumps and E activates a nearby object.
 - Scroll vertically on desktop to move through one day. Touch play reserves gestures for game input. Open settings for the time slider, three-hour step and playback controls. Choose **NYC time** in the menu to resume local time, season and weather.
 - Choose **Imperial** (°F and mph, the default) or **Metric** (°C and km/h) below the weather report. The browser remembers the unit preference locally when storage is available. Only displayed readings change.
 - Tap family members, the mill, lantern, vehicles, harbor bell, balloon and treehouse to see each reaction. The cottage also has a door, a clock that cycles through the day, a chimney that makes smoke rings and a telescope that reveals a constellation. Switch on all four downstairs windows to light the garland.
@@ -32,7 +32,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 - `src/world/landmarks.ts` pairs the tour stops with their illustrated buildings and bridges. Keep entries in shoreline order so the arrows follow the view.
 - `src/world/harbor.ts` draws simulated traffic. Daylight, cloud cover, wind and temperature control recreation on the river. The ferry runs around the clock. Fog and high winds hide the helicopter.
 - `src/world/stage.ts` shares a world coordinate system with the controls. It caches procedurally drawn scenery at the active resolution and discards offscreen tiles. `garden.ts`, `house.ts` and `discover.ts` draw foreground objects and moving parts. Spring buds and summer flowers give way to autumn grasses and winter seed heads. Snow covers the beds and eaves without changing the season of the trees.
-- `src/travelers.js` renders generated SVG limbs and behavior for the definitions in `src/roster/index.ts`. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.
+- `src/travelers.js` renders generated SVG limbs and behavior for the definitions in `src/roster/index.ts`. Portrait art and articulated limbs live in `src/roster/art.ts`. Motion profiles and two-link leg geometry live in `src/roster/motion.ts`. The stride follows travel distance. Jump compression, tuck and recovery follow the physics body. A carried child references another actor by ID. Growth uses broad calendar stages. Keep private names and dates out of the repository and site.
 - `src/vehicles.js` assembles vector panels, wheels and wipers using a shared axle projection. `src/cars.js` controls both Falcon Wing hinges, lighting and the Juniper flash sequence. `src/drive.js` tracks the loop, tunnel transition and wheel rotation.
 - `src/content.js` contains English and Chinese labels. Update the local Chinese font subsets when adding glyphs. Font licenses are in `public/fonts`.
 
@@ -40,25 +40,37 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 
 Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed public NYC coordinates. A visible tab checks for updates every 15 minutes. A recent reading may be reused for up to an hour on errors. Offline mode uses simulated conditions. The site does not request device location.
 
-`npm test` checks weather, growth, vehicle projection and the driving route. `npm run test:browser` builds the site, starts a temporary preview and exercises the controls in local Chrome using Playwright. Set `BROWSER_CHANNEL=chromium` to use an installed Playwright Chromium browser. Test screenshots stay under `.preview/`.
+`npm test` checks movement, content, saves, skills, equipment, weather, growth and driving. `npm run test:browser` builds the site, starts a temporary preview and exercises the controls in local Chrome using Playwright. Set `BROWSER_CHANNEL=chromium` to use an installed Playwright Chromium browser. Test screenshots stay under `.preview/`.
 
 `npm run build` type-checks the TypeScript renderer and builds `dist/`. The Pages workflow publishes that directory on pushes to main or master, or on manual dispatch. The domain is copied from `public/CNAME`.
 
-## Phase 1 play guide
+## Phase 2 play guide
 
-Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. The bird is the player in this beta. Selecting a traveler selects an action. Party movement and MP-based skills are scheduled for Phase 3.
+Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining phases. [CHANGELOG.md](CHANGELOG.md) mirrors the GitHub releases. Hudson is the whole playable world. Only the selected traveler moves. Switch back to resume where you left each walker. The bird flies alongside the active traveler. Lumi moves with Ivy while carried and walks independently at the later growth stage. Both stages use Lumi’s own skills, equipment and progress.
+
+| Traveler | Movement and role | Z | X | C | Starter pin |
+| --- | --- | --- | --- | --- | --- |
+| Milo | Long stride, hold Jump to glide | Paper plane | Updraft | Tailwind | Sky (+15 MP) |
+| Ace | Sprint and double jump with a forward flip | Sky kite | Quickstep | High vault | Wind (+40 speed) |
+| Ivy | Light stride, healing and MP support | Bloom | Spring breeze | Golden pollen | Rose (+25 HP) |
+| Lumi | Springy high jumps and gliding | Wish | Comet | Moonlight | Wish (+45 jump) |
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Walk, jump, crouch | A/D or ←/→, Space or Alt, ↓ | Hold a direction and tap Jump. The down arrow crouches |
 | Use nearby object or departure | F, E or ↑ | Tap the object or use ↑ |
 | Climb or drop on compatible terrain | ↑/↓, ↓ + jump | Same D-pad combinations |
-| Select traveler | Tab from the scene, 1–9 for roster positions | Tap the traveler |
-| Trigger action | Z for selected traveler, X/C/V for the next three in order | Tap a family member directly |
+| Travelers panel | P | Tap the portrait in the upper left |
+| Select traveler | Tab from the scene, 1–4 for roster positions | Tap a traveler in the scene or panel |
+| Cast a skill | Z, X or C | Travelers → Skills → Cast |
 | World map | M or the header button | Settings → World map |
 | Settings and exit | Esc closes a dialog, stops a drive or leaves the skyline. Otherwise it opens settings | Menu, close button, Park or the skyline title |
 
-Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates focused controls, Enter activates them. In **World settings**, **Touch controls** remembers Auto, On or Off. Auto follows a coarse pointer or a viewport up to 800 CSS pixels wide. Watch-sized views below 320 × 300 on either axis keep direct scene taps without covering the world with the pad. Use the settings clock when touch controls are active. The D-pad and Jump are the only play controls. Double taps should leave the page scale unchanged. For a larger view, rotate the device or choose **Share → Add to Home Screen** and launch from the icon.
+Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates focused controls, Enter activates them. In **World settings**, **Touch controls** remembers Auto, On or Off. Auto follows a coarse pointer or a viewport up to 800 CSS pixels wide. Watch-sized views below 320 × 300 on either axis keep direct scene taps without covering the world with the pad. Use the settings clock when touch controls are active. The movement pad keeps the D-pad and Jump. Open the portrait for other actions. Double taps should leave the page scale unchanged. For a larger view, rotate the device or choose **Share → Add to Home Screen** and launch from the icon.
+
+**Skills** cost MP and grant 10 XP per successful cast. MP regenerates during play. Each 100 XP grants a level, a skill point and full HP and MP. Use ↑ to upgrade a skill through rank 3. Reset ranks returns the points for that traveler. High falls cost 10 HP. At zero HP the party recovers at home.
+
+**Gear** shows four shared pins. Remove a pin from its wearer before equipping it on someone else. Each traveler wears one pin at a time. **Journey** tracks the three river spirits on a map. Meet each once for 25 XP. Saves include the selected traveler, levels, ranks, HP, MP, equipment and quest progress. Timed bonuses and cooldowns last for the current session. Reload a stale tab before continuing after a save changes elsewhere.
 
 Open **Little Lights / 拾光** in settings to see eleven discoveries. Choose an entry to go to its location. Try the four travelers, windmill, house lantern, both cars, bell, balloon and treehouse. Collecting all eleven unlocks the lantern display. Settings can reset local progress after confirmation.
 
@@ -120,12 +132,12 @@ The following network is an illustration only. Every proposed destination is fut
 
 ### A character, skill, item or holiday
 
-These examples use the constructors in `src/engine/registry.ts`. Only characters and the lights quest have player-facing content in Phase 1. The other registries establish contracts and validation for later phases.
+These examples use the constructors in `src/engine/registry.ts`. See `src/roster/kits.ts` for the shipped abilities and pins, `src/engine/party.ts` for progression and `src/ui/party.js` for the panel.
 
 1. **Character** — export a `CharacterDefinition` from a file in `src/roster/`. Reference the shared portrait, choose appearance, poses, stats, action and skills. Add it to `cast` in `index.ts` and verify the layout and growth tests. A zero-height stage requires a walking carrier. Use a codename and broad year stages only.
-2. **Skill** — export a `SkillDefinition`, register with `skills([...])` and append its ID to the character's skill list. Bind an effect implementation, set cooldown and cast time in seconds, and test cost, failure and upgrade tiers. Phase 3 will supply the visible kits and skill bar.
-3. **Item** — export an `ItemDefinition`, register with `items([...])` and associate its ID with a drop, shop or reward. Test the SVG painter at each scale and pose. Phase 4 will composite equipped layers and handle inventory.
-4. **Holiday** — export a `HolidayDefinition`, register a dynamic import with `holidays({ id: loader })`, then test its dates, priority and anchor names. The Phase 2 calendar will evaluate local dates, fixed or lunar month/day, nth weekday or explicit year tables. The window is inclusive with day offsets around the date. Higher priority decorates while overlapping greetings and quests may coexist. The planned preview is **Settings → Holiday mode → On → holiday**. Auto will follow real time, Off will suppress themes. This menu is absent in Phase 1.
+2. **Skill** — export a `SkillDefinition`, register with `skills([...])` and append its ID to the character's skill list. Bind an effect implementation, set cooldown and cast time in seconds, and test cost, failure and upgrade tiers. The panel displays the active kit.
+3. **Item** — export an `ItemDefinition`, register with `items([...])` and associate its ID with a drop, shop or reward. Test the SVG painter at each scale and pose. The shared bag supports personal pins with visible layers and stat effects. Phase 4 will expand the wardrobe and economy.
+4. **Holiday** — export a `HolidayDefinition`, register a dynamic import with `holidays({ id: loader })`, then test its dates, priority and anchor names. The Phase 3 calendar will evaluate local dates, fixed or lunar month/day, nth weekday or explicit year tables. The window is inclusive with day offsets around the date. Higher priority decorates while overlapping greetings and quests may coexist. The planned preview is **Settings → Holiday mode → On → holiday**. Auto will follow real time, Off will suppress themes. This menu is planned for Phase 3.
 
 ```ts
 const guest = { ...cast[0], id: 'guest', name: ['Guest', '旅客'], coat: '#377667' } satisfies CharacterDefinition

@@ -100,7 +100,7 @@ const hudson: MapDefinition = {
   ],
   climbs: [],
   water: [],
-  spawns: { home: { x: -346, y: 0 }, portrait: { x: 146, y: 0 } },
+  spawns: { home: { x: -346, y: 0 }, portrait: { x: -212, y: 0 } },
   portals: [],
   npcs: [],
   interactables: [

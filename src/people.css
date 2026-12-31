@@ -49,289 +49,165 @@
   height: auto;
   overflow: visible;
 }
+
+.walker,
 .baby {
-  inset: 21% auto auto 22%;
-  width: 56%;
-  height: 40%;
-  animation: breathe 3.8s ease-in-out infinite alternate;
+  top: var(--altitude, 0px);
+  --trim: #ffbd53;
+  --pants: #263f59;
+  --boot: #914c32;
 }
-.figure .body {
-  transform-origin: 80px 294px;
+.walker {
+  transform-origin: 50% 54%;
 }
-.figure .torso,
+.actor::before {
+  opacity: var(--contact, 1);
+}
+.actor::after {
+  opacity: calc(0.7 * var(--contact, 1));
+}
+#cast .leader::before {
+  left: -3%;
+  width: 106%;
+  height: 8%;
+  background: #ffdd674a;
+  border: 3px solid #ffdf86;
+  box-shadow: 0 0 12px #ffbe4d;
+}
+#cast .leader {
+  z-index: 5 !important;
+}
+.chosen {
+  filter: drop-shadow(0 1px 2px #ffe5a1);
+}
+[data-traveler='runner'] {
+  --trim: #fff2bd;
+  --pants: #264660;
+  --boot: #ea4429;
+}
+[data-traveler='dreamer'] {
+  --trim: #ffdc91;
+  --pants: #492d50;
+  --boot: #a83649;
+}
+[data-traveler='star'] {
+  --trim: #ffdb75;
+  --pants: #116b73;
+  --boot: #e9912f;
+}
+.baby {
+  inset: calc(var(--altitude, 0px) + 34%) auto auto 4%;
+  width: 50%;
+  height: 36%;
+}
+.baby.chosen .peek {
+  filter: drop-shadow(0 0 4px #ffe584);
+}
 .baby .peek {
-  animation: breathe 3.8s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
+  transform-origin: 50% 55%;
+  animation: nuzzle 3.2s ease-in-out infinite alternate;
 }
-.head {
-  transition: transform 0.7s;
-  transform: rotate(var(--lean));
+.baby.happy .peek {
+  animation: cheer 0.42s ease-in-out infinite alternate;
 }
-.stream,
-.skirt {
-  transform-box: fill-box;
-  transform-origin: 0 15%;
-  animation: flutter 2.8s ease-in-out infinite alternate;
-}
-.skirt {
-  transform-origin: 50% 0;
-}
-.windy .stream,
-.windy .skirt {
-  animation-duration: 0.8s;
-}
-.arm {
-  animation: arms 3s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-.left {
-  animation-direction: alternate-reverse;
-}
-.wool,
-.umbrella,
-.scarf,
-.lantern,
-.rain .straw,
-.cold .straw,
-.rain .wool,
-.cold.rain .wool {
-  display: none;
-}
-.cold .wool,
-.rain .umbrella,
-.cold .scarf,
-.dark .right .lantern {
-  display: block;
-}
-.lantern {
-  filter: drop-shadow(0 0 10px #f89405) drop-shadow(0 0 3px #ffffae);
-}
-.eyes {
-  transform-origin: 45px 36px;
-  animation: blink 4.3s infinite;
-}
-.rest .eyes {
-  transform: scaleY(0.1);
-  animation: none;
-}
-/* Resting travelers sway, scan the river and swing their arms so the
-   family reads as alive through the night. */
-.rest .body {
-  animation: sway 4.6s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-.rest .head {
-  animation: gaze 5.8s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-.rest .arm {
-  animation: rest-arms 5.2s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-.rest .arm.left {
-  animation-direction: alternate-reverse;
-}
-@keyframes sway {
+@keyframes nuzzle {
   from {
-    transform: rotate(-2.4deg);
+    transform: rotate(-5deg) translateY(2px);
   }
   to {
-    transform: rotate(2.8deg);
+    transform: rotate(4deg) translateY(-2px);
   }
 }
-@keyframes gaze {
-  from {
-    transform: rotate(calc(var(--lean) - 6deg));
-  }
+@keyframes cheer {
   to {
-    transform: rotate(calc(var(--lean) + 6deg));
+    transform: translateY(-9px) rotate(8deg);
   }
 }
-@keyframes rest-arms {
-  from {
-    transform: rotate(-5deg);
-  }
-  to {
-    transform: rotate(6deg);
-  }
+.eye {
+  animation: traveler-blink 4.2s infinite;
+  animation-delay: var(--delay);
 }
-[data-state='walk'] .leg {
-  animation: stride 0.37s ease-in-out infinite alternate;
-}
-[data-state='walk'] .leg.left {
-  animation-direction: alternate-reverse;
-}
-[data-state='walk'] .body {
-  animation: bob 0.37s ease infinite;
-}
-[data-state='hop'] .body,
-.baby[data-state='hop'] .peek {
-  animation: leap 0.84s ease infinite;
-}
-[data-state='hop'] .arm.left {
-  transform: rotate(36deg);
-  animation: none;
-}
-[data-state='hop'] .arm.right {
-  transform: rotate(-40deg);
-  animation: none;
-}
-[data-state='wave'] .arm.left,
-[data-state='stretch'] .arm.left {
-  animation: greet 1.5s ease-in-out infinite;
-}
-.actor[data-state='wave'] .torso {
-  animation: nod 1.5s ease-in-out infinite;
-}
-.actor[data-state='walk'] .baby {
-  animation: bob 0.37s ease infinite;
-}
-@keyframes greet {
+@keyframes traveler-blink {
   0%,
-  100% {
-    transform: rotate(0);
-  }
-  30%,
-  70% {
-    transform: rotate(120deg);
-  }
-  50% {
-    transform: rotate(100deg);
-  }
-}
-@keyframes stride {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(8deg) translateY(-5px);
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-3px);
-  }
-}
-@keyframes leap {
-  0%,
-  95%,
-  100% {
-    transform: translateY(0);
-  }
-  12%,
-  84% {
-    transform: scaleY(0.95);
-  }
-  47% {
-    transform: translateY(-25px) rotate(4deg);
-  }
-}
-@keyframes arms {
-  from {
-    transform: rotate(-2deg);
-  }
-  to {
-    transform: rotate(3deg);
-  }
-}
-@keyframes nod {
-  50% {
-    transform: rotate(5deg);
-  }
-}
-@keyframes breathe {
-  from {
-    transform: translateY(1px);
-  }
-  to {
-    transform: translateY(-2px) rotate(1deg);
-  }
-}
-@keyframes flutter {
-  from {
-    transform: rotate(1deg);
-  }
-  to {
-    transform: rotate(-6deg);
-  }
-}
-@keyframes blink {
-  0%,
-  90%,
+  92%,
   100% {
     transform: scaleY(1);
   }
-  95% {
+  96% {
     transform: scaleY(0.06);
   }
 }
-.shorts,
-.warm .jeans,
-[data-style='satchel'] .pom {
+.rest .baby:not(.chosen) .eye {
+  animation: none;
+  transform: scaleY(0.15);
+}
+.summer,
+.winter,
+.canopy,
+.hand-lamp {
   display: none;
 }
-.warm .shorts {
+.warm .summer,
+.cold .winter,
+.rain .canopy,
+.dark
+  .actor:not(.airborne)
+  .walker:is([data-state='idle'], [data-state='watch'])
+  .hand-lamp {
   display: block;
 }
-[data-style='bag'] {
-  --shoe: #b8342c;
+.hand-lamp {
+  filter: drop-shadow(0 0 8px #ffc65a);
 }
-[data-style='ribbon'] {
-  --shoe: #924531;
+.river-spirit {
+  position: absolute;
+  width: 84px;
+  top: -142px;
+  translate: -50% -50%;
+  pointer-events: auto;
+  filter: drop-shadow(0 0 13px #edffae);
+  animation: spirit-float 2.5s ease-in-out infinite alternate;
 }
-[data-style='ribbon'] .wool {
-  transform: scale(1.18, 0.85) rotate(-9deg);
-  transform-origin: 80px 20px;
+.river-spirit.met {
+  filter: saturate(0.5);
+  opacity: 0.78;
 }
-[data-style='ribbon'] .wool path:first-child {
-  fill: #b62d33;
+@keyframes spirit-float {
+  to {
+    transform: translateY(-20px);
+  }
 }
-[data-style='ribbon'] .pom {
-  display: none;
+.cast-ring {
+  position: absolute;
+  inset: auto -25% 0;
+  height: 20%;
+  border-radius: 50%;
+  border: 4px solid #ffdf77;
+  box-shadow:
+    0 0 15px currentColor,
+    inset 0 0 12px currentColor;
+  animation: cast-ring 0.75s ease-out forwards;
 }
-[data-style='satchel'] .wool path:last-child {
-  fill: #304960;
+@keyframes cast-ring {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    scale: 1.65;
+    translate: 0 -450%;
+    opacity: 0;
+  }
 }
-[data-style='satchel'] .wool path:nth-child(2) {
-  stroke: #76a3c0;
+
+.windy .stream {
+  animation: gust-tail 0.52s alternate infinite ease-in-out;
 }
-[data-style='ribbon'] .leg {
-  scale: 0.8 1;
-  transform-origin: 80px 150px;
-}
-[data-style='bag'] .stream {
-  scale: 0.7;
-}
-[data-style='ribbon'] .scarf .stream {
-  fill: #ffae4b;
-}
-.rain [data-state='wave'] .arm.left {
-  animation: none;
-}
-.cold .scarf .stream {
-  scale: var(--drift) 1;
-  transform-origin: center left;
-}
-.portrait {
-  display: none;
-}
-.front .portrait {
-  display: inline;
-}
-.gaze {
-  transform-origin: 80px 34px;
-  animation: blink 4s infinite;
-  animation-delay: var(--delay);
-}
-.front .bag {
-  display: none;
-}
-.cold .portrait {
-  transform: translateY(4px);
-}
-[data-style='ribbon'] .head {
-  transform-origin: 80px 58px;
-}
-.baby {
-  top: 23%;
+@keyframes gust-tail {
+  to {
+    translate: -3px -5px;
+  }
 }

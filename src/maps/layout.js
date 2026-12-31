@@ -23,7 +23,7 @@ export function layout({
       skyline !== null,
       trip.active,
     ].join(',')
-    if (composed === signature) return close
+    if (composed === signature) return
     composed = signature
     const { scale, width: w, baseline } = view
     layer.style.transform = `translate3d(${width / 2 - camera * scale}px,${baseline * scale}px,0) scale(${scale})`
@@ -37,8 +37,7 @@ export function layout({
       el.inert = Math.abs(houseActions[el.id][0] - camera) > w / 2 + 20
     for (const el of secrets)
       el.inert = Math.abs(stops[el.id].x - camera) > w / 2 + 25
-    const away =
-      skyline !== null || camera - w / 2 > 60 || camera + w / 2 < -350
+    const away = skyline !== null || trip.active
     $('#cast').inert = away
     $('#cast').hidden = away
     for (const [el, x] of [
