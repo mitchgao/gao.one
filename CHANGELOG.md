@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.0-beta.3 · 2026-12-30
 
 ### What's new / 新增
 
