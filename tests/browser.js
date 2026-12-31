@@ -292,7 +292,8 @@ try {
     await swipe()
     assert.notEqual(await page.textContent('time'), wheelHour)
     assert.equal(await title.innerText(), 'Empire State Building')
-    await tap('#east')
+    assert.equal(await page.locator('#east, #west').count(), 0)
+    await page.keyboard.press('ArrowRight')
     assert.equal(await title.innerText(), 'Flatiron Building')
     if (width === 390) {
       const seen = new Set()

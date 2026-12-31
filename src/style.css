@@ -209,19 +209,6 @@ canvas,
     #061b3080
   );
 }
-#west,
-#east {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  opacity: 0.78;
-}
-#west {
-  left: var(--pad);
-}
-#east {
-  right: var(--pad);
-}
 header,
 footer {
   position: absolute;
@@ -547,10 +534,6 @@ dialog .row,
   }
 }
 @media (min-width: 801px) {
-  #west,
-  #east {
-    top: 44%;
-  }
   #stage .capsule,
   #weather {
     padding-inline: 0.82em;
@@ -688,21 +671,6 @@ html.still *::after {
 #driveway {
   filter: brightness(var(--people, 1));
 }
-@media (max-width: 600px) {
-  #west,
-  #east {
-    top: 41%;
-    width: 32px;
-    height: 32px;
-  }
-}
-@media (max-width: 320px) {
-  #stage:not(.skyline) #west,
-  #stage:not(.skyline) #east {
-    display: none;
-  }
-}
-
 .secret {
   pointer-events: auto;
   position: absolute;

@@ -83,11 +83,12 @@ export async function start(maps, homeMap, save, version) {
   const team = partyState(data, today.year)
   const displayName = (id) => team.displayName(id, zh)
   const player = spawn(homeMap.spawns.home)
-  const journal = discoveries(save, t, go, () => still)
+  const journal = discoveries(save, t, walkToPlace, () => still)
   const pad = gamepad(data, save.write, save.reset, version)
   const marker = destination(stage, layer)
   function stopWalking(arrived = false) {
     walkTo = null
+    placeFocus = null
     marker.clear(arrived)
   }
   const nav = await navigation(
@@ -128,6 +129,7 @@ export async function start(maps, homeMap, save, version) {
     boost = 0,
     door = 0,
     walkTo = null,
+    placeFocus = null,
     dirty = true
   let view,
     jumping = false
@@ -206,7 +208,7 @@ export async function start(maps, homeMap, save, version) {
       dirty = true
       save.write()
     },
-    home: () => go(0),
+    home: () => walkToPlace(0),
   })
   const lights = riverLights(layer, save, team, hint, () => zh)
   const sheet = partyPanel(
@@ -298,7 +300,7 @@ export async function start(maps, homeMap, save, version) {
           stage.classList.add('skyline')
           hint(t('tourTime'))
           compose()
-        } else go(key === 'house' ? cottage : destinations[key])
+        } else walkToPlace(key === 'house' ? cottage : destinations[key])
       },
     )
     if (!menu.open) menu.showModal()
@@ -319,6 +321,18 @@ export async function start(maps, homeMap, save, version) {
     )
   }
   $('#landmark').onclick = () => go(0)
+  function walkToPlace(x) {
+    if (!outside()) return
+    familyUI.cancel()
+    menu.close()
+    stopWalking()
+    placeFocus = x === 0 ? home() : x
+    walkTo = approachPoint(x)
+  }
+  function approachPoint(x) {
+    if (x === 0) return homePosition()
+    return x === garage ? garage - 669 * carScale - 75 : x - 150
+  }
   function go(x) {
     familyUI.cancel()
     if (!outside()) return
@@ -336,12 +350,7 @@ export async function start(maps, homeMap, save, version) {
     menu.close()
     target = x === 0 ? home() : x
     stopWalking()
-    player.x =
-      x === 0
-        ? homePosition()
-        : x === garage
-          ? garage - 669 * carScale - 75
-          : x - 150
+    player.x = approachPoint(x)
     dirty = true
   }
   function homeStart() {
@@ -361,21 +370,12 @@ export async function start(maps, homeMap, save, version) {
   function home() {
     return clamp(440 - view.width * 0.5, 0, 37)
   }
-  function step(direction) {
-    if (skyline !== null) {
-      const n = skylineStops.length
-      const next = (skylineStops.indexOf(landmark) + direction + n) % n
-      selectLandmark(skylineStops[next])
-      // A tap can follow the key event before the next animation frame.
-      if (still) skyline = landmark[0]
-      return
-    }
-    const places = Object.values(destinations)
-    if (direction === -1) places.reverse()
-    go(places.find((n) => (n - target) * direction > 180) ?? places[0])
+  function stepLandmark(direction) {
+    const n = skylineStops.length
+    const next = (skylineStops.indexOf(landmark) + direction + n) % n
+    selectLandmark(skylineStops[next])
+    if (still) skyline = landmark[0]
   }
-  $('#west').onclick = () => step(-1)
-  $('#east').onclick = () => step(1)
   badge.onclick = () => {
     if (!outside()) return ui.show(zh)
     if (trip.active || skyline !== null) return go(0)
@@ -492,7 +492,12 @@ export async function start(maps, homeMap, save, version) {
           player.x = p.x + 110 <= b.right ? p.x + 110 : p.x - 110
           player.y = 0
         } else Object.assign(player, spawn(p))
-        camera = target = clamp(p.camera, b.left, b.right)
+        // Older saves may have panned completely away from the active traveler.
+        const savedCamera = clamp(p.camera, b.left, b.right)
+        camera = target =
+          Math.abs(savedCamera - player.x) > view.width * 0.48
+            ? player.x
+            : savedCamera
       }
     }
     air.resize(width, height)
@@ -513,21 +518,14 @@ export async function start(maps, homeMap, save, version) {
     () => blocked() || trip.active,
     () => skyline ?? camera,
     (start, dx) => {
-      stopWalking()
-      if (skyline !== null) {
-        skyline = clamp(
-          start - dx / (view.scale * skylineZoom(view.height)),
-          skylineStops[0][0],
-          skylineStops.at(-1)[0],
-        )
-        const site = nearestSite(skyline)
-        if (site !== landmark) selectLandmark(site)
-      } else
-        target = camera = clamp(
-          start - dx / view.scale,
-          session.map.bounds.left,
-          session.map.bounds.right,
-        )
+      if (skyline === null) return
+      skyline = clamp(
+        start - dx / (view.scale * skylineZoom(view.height)),
+        skylineStops[0][0],
+        skylineStops.at(-1)[0],
+      )
+      const site = nearestSite(skyline)
+      if (site !== landmark) selectLandmark(site)
       dirty = true
     },
     (x, y) => {
@@ -538,6 +536,7 @@ export async function start(maps, homeMap, save, version) {
       }
       // Keep a visible destination under the pointer even during camera easing.
       target = Math.abs(player.x - camera) > view.width / 2 ? player.x : camera
+      placeFocus = null
       walkTo = clamp(
         camera + dx,
         session.map.bounds.left,
@@ -637,7 +636,7 @@ export async function start(maps, homeMap, save, version) {
     }
     if (trip.active) return
     if (skyline !== null) {
-      if (a === 'left' || a === 'right') step(a === 'left' ? -1 : 1)
+      if (a === 'left' || a === 'right') stepLandmark(a === 'left' ? -1 : 1)
       return
     }
     const actors = party.actors
@@ -718,6 +717,7 @@ export async function start(maps, homeMap, save, version) {
         save.write()
       }
     }
+    const destination = placeFocus
     if (
       walkTo !== null &&
       (Math.abs(distance) < 1 || distance * (walkTo - player.x) <= 0)
@@ -727,11 +727,13 @@ export async function start(maps, homeMap, save, version) {
       stopWalking(true)
     }
     if (crouched !== player.crouched) dirty = true
-    if (player.x !== oldX || player.y !== oldY) {
+    if (player.x !== oldX || player.y !== oldY || destination !== null) {
       // Don't pan back toward a traveler already walking away from the edge.
       const offset = player.x - camera
       const nearEdge = Math.abs(offset) > view.width * 0.36
-      if (move || (nearEdge && (walkTo === null || offset * distance > 0)))
+      if (destination !== null)
+        target = walkTo === null ? destination : player.x
+      else if (move || (nearEdge && (walkTo === null || offset * distance > 0)))
         target = player.x
       nav.check()
       dirty = true
