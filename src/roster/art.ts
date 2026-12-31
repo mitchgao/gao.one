@@ -129,3 +129,27 @@ export function infant(p: CharacterDefinition) {
   <path fill="#ffcf69" d="M2 57Q46 83 98 57V71Q50 94 2 71Z"/>
   <path fill="#ffcd93" d="M10 69Q18 50 32 73L30 81L13 80ZM70 76Q78 54 90 69L87 81L71 82Z"/></svg>`
 }
+
+export function crawling(p: CharacterDefinition) {
+  const limbs = (
+    near: boolean,
+  ) => `<g fill="${near ? 'var(--coat)' : '#23857f'}">
+    <g class="knee" transform="translate(${near ? 0 : 12} 0)">
+      <path fill="#fff3cc" d="M37 123Q13 97 9 120Q5 141 37 141Z"/>
+      <path d="M45 86Q23 100 33 119Q22 126 26 141Q93 156 73 116Z"/>
+    </g>
+    <g class="palm" transform="translate(${near ? 0 : 25} 0)">
+      <path fill="#ffdaad" d="M99 123Q91 148 109 146H133Q140 136 120 130V118Z"/>
+      <path d="M92 87Q79 97 96 129L123 125L119 91Z"/>
+    </g>
+  </g>`
+  return `<svg viewBox="0 0 200 150" aria-hidden="true" stroke="#3c2831" stroke-width="3" stroke-linejoin="round">
+    ${limbs(false)}
+    <g class="torso">
+      <path fill="var(--coat)" d="M38 100Q29 58 89 68L133 75Q152 129 76 121Z"/>
+      <path fill="#ffce60" d="M101 71Q84 110 132 115L149 84Z"/>
+    </g>
+    ${limbs(true)}
+    <g class="crawl-head"><g transform="translate(79 12) scale(.82)">${p.portrait(p.hair)}</g></g>
+  </svg>`
+}

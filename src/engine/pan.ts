@@ -4,6 +4,7 @@ export function pan(
   origin: () => number,
   move: (start: number, dx: number) => void,
   tap: (x: number, y: number) => void,
+  preview: (dy: number) => void,
 ) {
   // Some touch browsers still synthesize a zoom on a second tap. Scene and
   // pad actions already use pointer events, so the native gesture can be
@@ -31,7 +32,8 @@ export function pan(
     x: number
     y: number
     start: number
-    active: boolean
+    axis: 'x' | 'y' | null
+    lastY: number
   } | null = null
   stage.addEventListener('pointerdown', (e) => {
     if (blocked() || drag || e.target !== stage || e.button !== 0) return
@@ -42,21 +44,44 @@ export function pan(
       x: e.clientX,
       y: e.clientY,
       start: origin(),
-      active: false,
+      axis: null,
+      lastY: e.clientY,
     }
     stage.setPointerCapture(e.pointerId)
   })
   stage.addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId) return
     const dx = e.clientX - drag.x
-    if (Math.abs(dx) > 6 || drag.active) {
-      drag.active = true
-      move(drag.start, dx)
+    const dy = e.clientY - drag.y
+    if (!drag.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return
+      drag.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
+    }
+    if (drag.axis === 'x') move(drag.start, dx)
+    else if (e.pointerType === 'touch') {
+      preview(drag.lastY - e.clientY)
+      drag.lastY = e.clientY
     }
   })
+  stage.addEventListener(
+    'wheel',
+    (e) => {
+      if (
+        blocked() ||
+        e.ctrlKey ||
+        e.metaKey ||
+        Math.abs(e.deltaY) <= Math.abs(e.deltaX)
+      )
+        return
+      const scale =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1
+      preview(e.deltaY * scale)
+    },
+    { passive: true },
+  )
   stage.addEventListener('pointerup', (e) => {
     if (!drag || drag.id !== e.pointerId) return
-    if (!drag.active && Math.abs(e.clientY - drag.y) < 12)
+    if (!drag.axis && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7)
       tap(e.clientX, e.clientY)
     drag = null
   })

@@ -177,8 +177,8 @@ try {
     }
     for (const selector of [
       '[data-style=satchel]',
-      '.walker[data-style=bag]',
-      '.baby',
+      '[data-traveler="runner"]',
+      '[data-traveler="star"]',
       '[data-style=ribbon]',
     ]) {
       const box = await page.locator(selector).boundingBox()
@@ -259,10 +259,37 @@ try {
       )
     }
     await tap('#menu')
+    const originalHour = await page.textContent('time')
+    const swipe = async () => {
+      const session = await page.context().newCDPSession(page)
+      for (let i = 0; i <= 8; i++)
+        await session.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [
+            { x: width * 0.45 + i / 2, y: height * (0.52 - i * 0.023) },
+          ],
+        })
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
+      await session.detach()
+    }
+    const wheel = async () => {
+      await page.mouse.move(width * 0.4, height * 0.45)
+      await page.mouse.wheel(0, 150)
+      await page.waitForTimeout(160)
+    }
     await tap('#places button:last-child')
     const title = page.locator('#landmark span')
     assert.equal(await title.innerText(), 'Empire State Building')
     assert.equal(await page.locator('#world').isVisible(), false)
+    await wheel()
+    const wheelHour = await page.textContent('time')
+    assert.notEqual(wheelHour, originalHour)
+    await swipe()
+    assert.notEqual(await page.textContent('time'), wheelHour)
+    assert.equal(await title.innerText(), 'Empire State Building')
     await tap('#east')
     assert.equal(await title.innerText(), 'Flatiron Building')
     if (width === 390) {
@@ -278,6 +305,10 @@ try {
     }
     await tap('#landmark')
     assert.equal(await title.isVisible(), false)
+    assert.equal(await page.textContent('time'), originalHour)
+    await wheel()
+    await swipe()
+    assert.equal(await page.textContent('time'), originalHour)
     assert.equal(await page.locator('#world').isVisible(), true)
     if (width === 390) {
       const music = page.locator('#music')
@@ -315,10 +346,8 @@ try {
     await tap('#close')
     const before = await page.textContent('time')
     await page.evaluate(() => scrollTo(0, document.body.offsetHeight * 0.3))
-    await page.waitForFunction(
-      (t) => document.querySelector('time').textContent !== t,
-      before,
-    )
+    assert.equal(await page.evaluate(() => scrollY), 0)
+    assert.equal(await page.textContent('time'), before)
     if (width === 1440) {
       await page.reload()
       await page.waitForSelector('#units [value=metric][aria-pressed=true]', {

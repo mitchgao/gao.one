@@ -11,7 +11,15 @@ function portrait({ person: p, record }) {
     ${pin ? `<g fill="#ffe099" stroke="#643b27" transform="translate(70 99) scale(.85)"><path d="${pin.icon}"/></g>` : ''}
   </svg>`
 }
-export function partyPanel(state, save, select, cast, location, language) {
+export function partyPanel(
+  state,
+  save,
+  select,
+  cast,
+  location,
+  language,
+  renamed,
+) {
   const hud = document.createElement('div')
   hud.id = 'partyHud'
   document.querySelector('#stage').append(hud)
@@ -20,6 +28,14 @@ export function partyPanel(state, save, select, cast, location, language) {
   document.body.append(panel)
   const t = (en, zh) => (language() ? zh : en)
   const name = (pair) => pair[Number(language())]
+  // Names may contain arbitrary text. Escape before inserting into panel markup.
+  const traveler = (m) =>
+    state
+      .displayName(m.person.id, language())
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
   const current = state.active
   const key = (k) =>
     ({ speed: t('Speed', '速度'), jump: t('Jump', '跳跃') })[k] ||
@@ -58,11 +74,11 @@ export function partyPanel(state, save, select, cast, location, language) {
     }
     if (force || hud.dataset.member !== m.person.id) {
       hud.dataset.member = m.person.id
-      hud.innerHTML = `<button id="partyOpen" aria-haspopup="dialog" aria-label="${t('Travelers', '旅人')} · ${name(m.person.name)}">${portrait(m)}<span></span></button>
+      hud.innerHTML = `<button id="partyOpen" aria-haspopup="dialog" aria-label="${t('Travelers', '旅人')} · ${traveler(m)}">${portrait(m)}<span></span></button>
       <div id="quick">${m.kit.map((s, i) => `<button data-quick="${i}" title="${s.key} · ${name(s.name)} · ${s.cost} MP">${icon(s)}<small></small></button>`).join('')}</div>`
     }
     hud.querySelector('#partyOpen span').innerHTML =
-      `<strong>${name(m.person.name)} · Lv ${m.record.level} ▾</strong>${bars(m)}`
+      `<strong>${traveler(m)} · Lv ${m.record.level} ▾</strong>${bars(m)}`
     hud.querySelectorAll('[data-quick]').forEach((b, i) => {
       b.disabled = timers[i] > 0 || m.mp < m.kit[i].cost
       b.setAttribute('aria-label', b.title)
@@ -96,7 +112,7 @@ export function partyPanel(state, save, select, cast, location, language) {
             ? t('Equip', '装备')
             : owner === m
               ? t('Remove', '卸下')
-              : name(owner.person.name)
+              : traveler(owner)
           return `<div class="p-line"><i>${icon(p)}</i><div><strong>${name(p.name)}</strong><small>${Object.entries(
             p.stats,
           )
@@ -126,11 +142,19 @@ export function partyPanel(state, save, select, cast, location, language) {
     )
     const scroll = panel.scrollTop
     panel.innerHTML = `<div class="p-title"><h2>${title}</h2><button data-close aria-label="${t('Close', '关闭')}">×</button></div>
-    <div class="p-roster">${state.members.map((a) => `<button data-member="${a.person.id}" aria-pressed="${a === m}">${portrait(a)}${name(a.person.name)}</button>`).join('')}</div>
-    <div class="p-stats"><div><strong>Lv ${m.record.level} · ${name(m.person.name)}</strong>
+    <div class="p-roster">${state.members.map((a) => `<button data-member="${a.person.id}" aria-pressed="${a === m}">${portrait(a)}<span>${traveler(a)}</span></button>`).join('')}</div>
+    <div class="p-stats"><div><strong>Lv ${m.record.level} · ${traveler(m)}</strong>
       <small>${key('speed')} ${m.stats.speed} · ${key('jump')} ${m.stats.jump}</small>
-      <small>${m.person.mobility.includes('double-jump') ? t('Double jump', '二段跳') : m.person.mobility.includes('glide') ? t('Hold Jump to glide', '长按跳跃滑翔') : t('Party healer', '全队治疗')}</small></div>
+      <small>${m.movement?.mode === 'crawl' ? t('Crawl · Hop', '爬行 · 小跳') : m.person.mobility.includes('double-jump') ? t('Double jump', '二段跳') : m.person.mobility.includes('glide') ? t('Hold Jump to glide', '长按跳跃滑翔') : t('Party healer', '全队治疗')}</small></div>
       <div>${bars(m)}</div></div>
+    <div class="p-name"><span>${name(m.person.title)}</span><button data-rename>${t('Rename', '改名')}</button></div>
+    <form class="p-rename" hidden>
+      <label for="nickname">${t('Nickname on this device', '本机昵称')}</label>
+      <input id="nickname" autocomplete="off" maxlength="16" placeholder="${name(m.person.name)}">
+      <button type="submit">${t('Save', '保存')}</button>
+      <button type="button" data-default>${t('Use default', '恢复默认')}</button>
+      <button type="button" data-cancel>${t('Cancel', '取消')}</button>
+    </form>
     <div class="p-tabs">${tabs.map((label, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${label}</button>`).join('')}</div>
     ${[skills, gear, journey][tab](m)}`
     if (focus >= 0)
@@ -148,11 +172,38 @@ export function partyPanel(state, save, select, cast, location, language) {
     if (b.dataset.quick !== undefined) cast(+b.dataset.quick)
     else open()
   }
+  function changeName(value) {
+    state.rename(value)
+    save.write()
+    renamed()
+    update(true)
+    render()
+    panel.querySelector('[data-rename]').focus({ preventScroll: true })
+  }
+  panel.onsubmit = (e) => {
+    e.preventDefault()
+    changeName(panel.querySelector('#nickname').value)
+  }
   panel.onclick = (e) => {
     const b = e.target.closest('button')
     if (!b) return
     const d = b.dataset
     if ('close' in d) return panel.close()
+    if (b.type === 'submit' && b.form) return
+    if ('rename' in d) {
+      panel.querySelector('.p-name').hidden = true
+      panel.querySelector('.p-rename').hidden = false
+      const input = panel.querySelector('#nickname')
+      input.value = current().record.nickname ?? ''
+      input.focus()
+      return
+    }
+    if ('default' in d) return changeName('')
+    if ('cancel' in d) {
+      render()
+      panel.querySelector('[data-rename]').focus()
+      return
+    }
     if ('member' in d) select(d.member)
     if ('tab' in d) tab = +d.tab
     if ('cast' in d) {

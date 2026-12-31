@@ -52,7 +52,6 @@
 
 .walker,
 .baby {
-  top: var(--altitude, 0px);
   --trim: #ffbd53;
   --pants: #263f59;
   --boot: #914c32;
@@ -96,7 +95,7 @@
   --boot: #e9912f;
 }
 .baby {
-  inset: calc(var(--altitude, 0px) + 34%) auto auto 4%;
+  inset: 34% auto auto 4%;
   width: 50%;
   height: 36%;
 }

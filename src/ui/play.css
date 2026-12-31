@@ -291,3 +291,30 @@ summary:focus-visible {
     padding: 0;
   }
 }
+
+/* The rectangular scene buttons are hit areas around irregular artwork. */
+#stage,
+#stage *,
+#partyPanel button {
+  -webkit-tap-highlight-color: transparent;
+}
+#world button:focus {
+  outline: none;
+}
+#world button:focus-visible {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffbe42);
+}
+#world button:not(.car):focus-visible::after {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  translate: -50% -50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #563221;
+  background: #ffdb69;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}

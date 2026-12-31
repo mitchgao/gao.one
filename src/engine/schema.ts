@@ -30,7 +30,8 @@ export type Paint = (
   },
 ) => void
 export type Layer = { parallax: number } & (
-  { paint: Paint } | { shader: string }
+  | { paint: Paint }
+  | { shader: string }
 )
 export type MapNode = Named & {
   description: Text
@@ -107,7 +108,11 @@ export type CharacterDefinition = Named & {
   action: string
   height?: number
   silver?: number
-  growth?: [number, number][]
+  growth?: [
+    year: number,
+    scale: number,
+    movement?: { mode: 'crawl'; speed: number; jump: number },
+  ][]
   carrier?: string
   stats: Stats
   mobility: ('double-jump' | 'swim' | 'glide')[]

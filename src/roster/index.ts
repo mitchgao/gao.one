@@ -39,7 +39,7 @@ export const cast: CharacterDefinition[] = [
     mobility: ['glide'],
     skills: ['plane', 'gust', 'lift'],
     equipment: { accessory1: 'compass' },
-    name: ['Milo', '米洛'],
+    name: ['Dad', '爸爸'],
     title: ['Pilot', '飞行家'],
     coat: '#23608c',
     hair: 'short',
@@ -55,7 +55,7 @@ export const cast: CharacterDefinition[] = [
     mobility: ['double-jump'],
     skills: ['kite', 'sprint', 'vault'],
     equipment: { accessory1: 'wing' },
-    name: ['Ace', '艾斯'],
+    name: ['Big Bro', '哥哥'],
     title: ['Runner', '追风者'],
     coat: '#f8a523',
     hair: 'tuft',
@@ -76,7 +76,7 @@ export const cast: CharacterDefinition[] = [
     mobility: [],
     skills: ['bloom', 'breeze', 'pollen'],
     equipment: { accessory1: 'rose' },
-    name: ['Ivy', '艾薇'],
+    name: ['Mom', '妈妈'],
     title: ['Dreamer', '寻梦人'],
     coat: '#df4b5c',
     hair: 'long',
@@ -88,19 +88,19 @@ export const cast: CharacterDefinition[] = [
   {
     ...base('star'),
     id: 'star',
+    poses: [...base('star').poses, 'crawl'],
     stats: { hp: 85, mp: 95, speed: 380, jump: 610 },
     mobility: ['glide'],
     skills: ['spark', 'comet', 'orbit'],
     equipment: { accessory1: 'moon' },
-    name: ['Lumi', '露米'],
+    name: ['Little Bro', '弟弟'],
     title: ['Star', '小星星'],
     coat: '#41b4a2',
     hair: 'tuft',
     prop: 'bag',
     action: 'spark',
-    carrier: 'dreamer',
     growth: [
-      [0, 0],
+      [0, 0.37, { mode: 'crawl', speed: 185, jump: 300 }],
       [2028, 0.42],
       [2030, 0.56],
       [2032, 0.64],
@@ -111,3 +111,8 @@ export const cast: CharacterDefinition[] = [
   },
 ]
 export const roster = characters(cast)
+
+export function growthAt(person: CharacterDefinition, year: number) {
+  const stage = person.growth?.filter(([start]) => year >= start).at(-1)
+  return { size: stage?.[1] ?? 1, movement: stage?.[2] }
+}

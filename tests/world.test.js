@@ -48,18 +48,13 @@ test('Weather units convert before rounding and leave simulation values unchange
     wind: '0 mph',
   })
 })
-test('Each child grows independently and has a carrier until walking', () => {
+test('All four travelers grow or maintain size and move independently', () => {
   for (const member of cast) {
     let before = 0
     for (let year = 2026; year <= 2060; year++) {
       const size = sizeAt(member, year)
       assert.ok(size >= before)
-      if (!size)
-        assert.ok(
-          cast.some(
-            (actor) => actor.id === member.carrier && sizeAt(actor, year) > 0,
-          ),
-        )
+      assert.ok(size > 0)
       before = size
     }
   }

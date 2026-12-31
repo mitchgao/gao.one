@@ -1,11 +1,71 @@
 import { pins } from './roster/kits.ts'
-import { cast } from './roster/index.ts'
-import { outfit, infant } from './roster/art.ts'
+import { cast, growthAt } from './roster/index.ts'
+import { outfit, infant, crawling } from './roster/art.ts'
 import { motion } from './roster/motion.ts'
 export { cast }
 export function sizeAt(person, year) {
-  return person.growth?.filter(([stage]) => year >= stage).at(-1)?.[1] ?? 1
+  return growthAt(person, year).size
 }
+// Alternate diagonally paired hands and knees, advancing the cycle by distance.
+function crawlRig(button) {
+  const torso = button.querySelector('.torso')
+  const head = button.querySelector('.crawl-head')
+  const limbs = [...button.querySelectorAll('.knee,.palm')]
+  let phase = 0,
+    stride = 0,
+    resting = false
+  return (actor, f) => {
+    const air = f.height > 0
+    const moving = !air && Math.abs(f.speed) > 1
+    const state = air
+      ? f.velocity > 0
+        ? 'jump'
+        : 'fall'
+      : moving
+        ? 'crawl'
+        : f.crouch
+          ? 'crouch'
+          : 'idle'
+    const rest =
+      !moving &&
+      !air &&
+      !f.crouch &&
+      !f.cast &&
+      !f.look &&
+      f.mood !== 'wave' &&
+      stride < 0.001
+    if (resting && rest) return
+    resting = rest
+    if (rest || f.still) stride = 0
+    actor.wrap.dataset.state = button.dataset.state = state
+    button.style.translate = '0 ' + -f.height + 'px'
+    actor.wrap.style.setProperty(
+      '--contact',
+      String(Math.max(0.25, 1 - f.height / 130)),
+    )
+    const rate = moving && !f.still ? Math.abs(f.speed) : 0
+    phase += f.dt * rate * 0.085
+    stride += (Math.min(1, rate / 100) - stride) * (1 - Math.exp(-18 * f.dt))
+    const bounce = f.crouch ? 10 : -4 * stride * Math.sin(phase) ** 2
+    torso.setAttribute('transform', `translate(0 ${bounce})`)
+    const tilt = air
+      ? -f.velocity * 0.025
+      : f.cast || f.mood === 'wave'
+        ? -10
+        : 4 * stride * Math.sin(phase * 2) + 5 * f.look
+    head.setAttribute(
+      'transform',
+      `translate(0 ${bounce}) rotate(${tilt} 128 89)`,
+    )
+    limbs.forEach((limb, i) => {
+      const side = i === 0 || i === 3 ? 1 : -1
+      const x = stride * side * Math.sin(phase) * 16
+      const y = air ? -10 : -13 * stride * Math.max(0, side * Math.cos(phase))
+      limb.setAttribute('transform', `translate(${x + [12, 25, 0, 0][i]} ${y})`)
+    })
+  }
+}
+
 // Bind SVG nodes once. The independent world position stays on the wrapper
 // so both the cast marker and the foot shadow remain on the ground.
 function rig(button, person, index) {
@@ -36,7 +96,7 @@ function rig(button, person, index) {
     }
     if (actor.lift !== p.lift) {
       actor.lift = p.lift
-      actor.wrap.style.setProperty('--altitude', -p.lift + 'px')
+      button.style.translate = '0 ' + -p.lift + 'px'
       actor.wrap.style.setProperty(
         '--contact',
         Math.max(0.22, 1 - p.lift / 280),
@@ -72,7 +132,7 @@ function rig(button, person, index) {
       const baby = actor.passenger
       // Stay attached to the carrier through the bend, jump and landing.
       const dy = p.hipY - 184
-      baby.style.translate = `${round(actor.facing * (p.hipX - 80 + p.lean * 0.75) * 1.25)}% ${round(dy * 0.9)}%`
+      baby.style.translate = `${round(actor.facing * (p.hipX - 80 + p.lean * 0.75) * 1.25)}% calc(${round(dy * 0.9)}% - ${p.lift}px)`
       baby.style.rotate = round(actor.facing * p.lean * 0.65) + 'deg'
       baby.style.left = actor.facing > 0 ? '4%' : '46%'
     }
@@ -80,14 +140,19 @@ function rig(button, person, index) {
 }
 
 export function travelers(root, year, interact) {
-  const people = cast.map((p) => ({ ...p, size: sizeAt(p, year) }))
+  const people = cast.map((p) => ({ ...p, ...growthAt(p, year) }))
   const walkers = people.filter((p) => p.size > 0)
   const actors = people.map((p, i) => {
     const button = document.createElement('button')
-    button.className = p.size ? 'walker' : 'baby'
+    const crawler = p.movement?.mode === 'crawl'
+    button.className = crawler ? 'walker crawler' : p.size ? 'walker' : 'baby'
     button.dataset.style = p.prop
     button.dataset.traveler = p.id
-    button.innerHTML = p.size ? outfit(p, p.size < 0.75) : infant(p)
+    button.innerHTML = crawler
+      ? crawling(p)
+      : p.size
+        ? outfit(p, p.size < 0.75)
+        : infant(p)
     button.style.setProperty('--coat', p.coat)
     button.style.setProperty('--hair', p.hairColor)
     if (p.skin !== '#ffdaad')
@@ -104,7 +169,7 @@ export function travelers(root, year, interact) {
       wrap,
       button,
       index,
-      pose: p.size ? rig(button, p, i) : null,
+      pose: crawler ? crawlRig(button) : p.size ? rig(button, p, i) : null,
       facing: 1,
       wait: 1 + i * 1.5,
       reaction: 0,
@@ -138,7 +203,8 @@ export function travelers(root, year, interact) {
       const size = height * a.size * (a.height || 1)
       a.scale = size / 305
       a.wrap.style.height = size + 'px'
-      a.wrap.style.width = (size * 160) / 305 + 'px'
+      a.wrap.style.width =
+        (a.movement ? (size * 200) / 150 : (size * 160) / 305) + 'px'
       a.x ??= roster[a.id].hudsonX ?? start + a.slot
       a.wrap.style.top = (a.index % 2 ? 27 : 14) + 'px'
       a.wrap.style.zIndex = String(2 + (a.index % 2))
@@ -166,9 +232,11 @@ export function travelers(root, year, interact) {
         const art = pins.get(pin)?.layer
         if (art) {
           const parent = a.button.querySelector(a.size ? '.torso' : 'svg')
-          const pos = a.size
-            ? 'translate(103 141) scale(.73)'
-            : 'translate(50 101) scale(.86)'
+          const pos = a.movement
+            ? 'translate(80 92) scale(.70)'
+            : a.size
+              ? 'translate(103 141) scale(.73)'
+              : 'translate(50 101) scale(.86)'
           parent.insertAdjacentHTML(
             'beforeend',
             `<g class="equipped" transform="${pos}">${art('idle', 1, a.size)}</g>`,
