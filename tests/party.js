@@ -175,6 +175,32 @@ try {
     await p.waitForSelector('#debug[data-selected="pilot"]')
     assert.deepEqual(await positions(), stopped)
     assert.equal((await saved()).roster.runner.equipment.accessory1, 'compass')
+    // Place all four travelers across the parked cars. Both the face and
+    // torso must be in front, even for the small crawling pose.
+    await p.evaluate(() => {
+      const data = JSON.parse(localStorage['gao.save'])
+      data.current = { map: 'hudson', camera: 1340, x: 1190, y: 0 }
+      for (const [i, id] of ['pilot', 'runner', 'dreamer', 'star'].entries())
+        data.roster[id].hudsonX = 1190 + i * 100
+      localStorage['gao.save'] = JSON.stringify(data)
+    })
+    await p.reload()
+    await p.waitForSelector('.leader')
+    await p.waitForSelector('.car.x:visible')
+    const hits = await p.locator('.walker').evaluateAll((walkers) =>
+      walkers.map((walker) =>
+        ['.portrait', '.torso'].every((selector) => {
+          const box = walker.querySelector(selector).getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          )
+          return walker.contains(hit)
+        }),
+      ),
+    )
+    assert.deepEqual(hits, [true, true, true, true])
+    await p.screenshot({ path: '.preview/garage-party-' + width + '.png' })
     assert.deepEqual(errors, [])
     await p.close()
     console.log('Traveler controls, gear, casting and language passed', width)

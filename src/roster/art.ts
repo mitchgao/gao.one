@@ -111,6 +111,7 @@ export function outfit(p: CharacterDefinition, young: boolean) {
           ? '<path class="hem" fill="#b73151" d="M47 150L112 153Q122 192 146 208Q97 237 9 211Q37 187 47 150Z"/><path fill="#f47263" d="M53 164L84 172L65 218L29 209Z"/>'
           : '<rect x="19" y="110" width="48" height="65" rx="16" fill="var(--boot)"/>'
       }
+      <path fill="#ed9566" d="M65 84H96L98 113H63Z"/>
       <path fill="var(--coat)" d="M48 110L74 97L104 101Q125 105 121 135L116 154L123 188Q84 202 37 188L44 157Q32 130 48 110Z"/>
       <path stroke="none" fill="#172435" opacity=".26" d="M42 125L64 134L57 171L106 190Q67 196 39 185L44 158Z"/>
       <path fill="none" stroke="#fff6c3" stroke-width="3" d="M87 113L90 187"/>
