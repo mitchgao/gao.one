@@ -454,6 +454,30 @@ dialog .row,
   background: #215563;
   color: #fff4d8;
 }
+#settings section {
+  margin: 1.15em 0;
+  padding-top: 1.05em;
+  border-top: 1px solid #21556326;
+}
+#settings section:first-of-type {
+  margin-top: 0.3em;
+  padding-top: 0;
+  border-top: 0;
+}
+#settings h2 {
+  margin: 0 0 0.55em;
+  font-size: 0.76em;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #4c6a63;
+}
+#settings section .options {
+  margin: 0.55em 0;
+}
+#settings section > :last-child {
+  margin-bottom: 0;
+}
 #units {
   margin-top: 0.6em;
   font-size: 0.9em;
@@ -780,11 +804,6 @@ html.still *::after {
   #trips button {
     padding: 0 0.7em;
   }
-  #trips:not([hidden]) ~ #focus {
-    position: fixed;
-    right: var(--pad);
-    top: calc(env(safe-area-inset-top) + 75px);
-  }
 }
 @media (max-width: 320px) {
   #trips {
@@ -794,9 +813,6 @@ html.still *::after {
   }
   #trips button {
     padding: 0 0.62em;
-  }
-  #trips:not([hidden]) ~ #focus {
-    top: 48px;
   }
   #trips svg {
     display: none;

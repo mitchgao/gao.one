@@ -1,7 +1,6 @@
 import { stops, fixtures } from './hudson.ts'
 const $ = (s) => document.querySelector(s)
 export function layout({
-  button,
   layer,
   trip,
   drive,
@@ -12,7 +11,6 @@ export function layout({
   mechanisms,
   secrets,
 }) {
-  let close = 0
   let composed = ''
   return (camera, target, view, skyline) => {
     const width = view.width * view.scale,
@@ -35,10 +33,6 @@ export function layout({
     $('#driveY').hidden = $('#driveX').hidden = trip.active
     $('#park').hidden = !trip.active
     layer.inert = trip.active || skyline !== null
-    if (near !== Boolean(close)) {
-      close = Number(near)
-      button('focus', near ? 'wide' : 'focus', near ? 'return' : 'lens')
-    }
     for (const el of mechanisms)
       el.inert = Math.abs(houseActions[el.id][0] - camera) > w / 2 + 20
     for (const el of secrets)
@@ -57,6 +51,5 @@ export function layout({
       el.inert = Math.abs(camera - x) > w / 2 + 30
     }
     drive.hidden = !trip.active && Math.abs(camera - garage) > w / 2 + 530
-    return close
   }
 }

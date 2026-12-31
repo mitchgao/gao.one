@@ -215,7 +215,9 @@ try {
     await page.waitForFunction(
       () => document.querySelector('time').textContent === '12:00',
     )
-    for (const id of ['mill', 'lamp', 'door', 'focus']) await tap('#' + id)
+    for (const id of ['mill', 'lamp', 'door']) await tap('#' + id)
+    await tap('#menu')
+    await tap('#places button:nth-child(4)')
     await tap('.car.x')
     assert.equal(await page.getAttribute('.car.x', 'aria-pressed'), 'true')
     await page.waitForFunction(
@@ -280,6 +282,7 @@ try {
     if (width === 390) {
       const music = page.locator('#music')
       assert.equal(await music.evaluate((el) => el.paused && el.loop), true)
+      await tap('#menu')
       await tap('#sound')
       await page.waitForFunction(
         () => document.querySelector('#music').currentTime > 0.1,
@@ -302,6 +305,7 @@ try {
       await tap('#sound')
       await page.waitForSelector('#sound[aria-pressed=true]')
       await tap('#sound')
+      await tap('#close')
     }
     await tap('#menu')
     await tap('#lang')

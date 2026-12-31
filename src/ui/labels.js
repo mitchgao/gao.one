@@ -23,7 +23,7 @@ export function labels(t) {
       }),
     )
   }
-  function paintLabels({ party, playing, still, close }) {
+  function paintLabels({ party, playing, still }) {
     const badge = $('#home'),
       slider = $('#scrub'),
       modelX = $('.car.x'),
@@ -57,16 +57,20 @@ export function labels(t) {
     )
     button('west', 'west', 'left')
     button('east', 'east', 'right')
+    button('map', 'map')
     button('menu', 'menu')
     button('close', 'close')
     button('next', 'next', 'right')
     button('play', playing ? 'pause' : 'play')
     $('#play').setAttribute('aria-pressed', playing)
-    button(
-      'focus',
-      close > 0.5 ? 'wide' : 'focus',
-      close > 0.5 ? 'return' : 'lens',
-    )
+    for (const key of [
+      'secWeather',
+      'secTime',
+      'secPlaces',
+      'secPrefs',
+      'secJourney',
+    ])
+      $('#' + key).textContent = t(key)
     $('#motion').textContent = t(still ? 'animate' : 'motion')
     $('#now').textContent = t('now')
     $('#lang').textContent = t('lang')

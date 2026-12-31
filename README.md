@@ -24,7 +24,7 @@ The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and 
 - At the garage, tap the Model X for doors and lights or the Model Y to flash its lights. Choose **Drive X** or **Drive Y** for a lap along the river. **Park** or Escape returns early. Reduced motion keeps the camera at the garage for a short drive.
 - Choose **Skyline** in settings for a closer look at 18 New York landmarks. Drag, tap a building or use the arrows. Tap the name or press Escape to return home. The panorama compresses geography to fit the scene. At dusk the Empire State Building lights up according to the scene clock, without a live feed of special event colors.
 - Choose clear weather and daytime to see the kayaks and sailboat. After dark, watch for the torch, aircraft lights and blinking channel markers.
-- Tap the speaker to play or pause **Hudson Pinwheel**, the original instrumental theme. Playback requires a gesture. The offline cache includes the looping MP3. The motion control overrides the system's reduced motion preference.
+- Play or pause **Hudson Pinwheel**, the original instrumental theme, with the speaker button in **World settings**. Web screens also keep the map button in the header. Playback requires a gesture. The offline cache includes the looping MP3. The motion control overrides the system's reduced motion preference.
 
 ## Rendering and extension points
 
@@ -55,7 +55,7 @@ Read [PROJECT.md](PROJECT.md) for scope, decisions, release status and remaining
 | Climb or drop on compatible terrain | ↑/↓, ↓ + jump | Same D-pad combinations |
 | Select traveler | Tab from the scene, 1–9 for roster positions | Tap the traveler |
 | Trigger action | Z for selected traveler, X/C/V for the next three in order | Tap a family member directly |
-| World map | M | Settings → World map |
+| World map | M or the header button | Settings → World map |
 | Settings and exit | Esc closes a dialog, stops a drive or leaves the skyline. Otherwise it opens settings | Menu, close button, Park or the skyline title |
 
 Shift+Tab enters native keyboard focus traversal from the scene. Tab navigates focused controls, Enter activates them. In **World settings**, **Touch controls** remembers Auto, On or Off. Auto follows a coarse pointer or a viewport up to 800 CSS pixels wide. Watch-sized views below 320 × 300 on either axis keep direct scene taps without covering the world with the pad. Use the settings clock when touch controls are active. The D-pad and Jump are the only play controls. Double taps should leave the page scale unchanged. For a larger view, rotate the device or choose **Share → Add to Home Screen** and launch from the icon.

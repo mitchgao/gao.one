@@ -46,7 +46,6 @@ export async function start(maps, homeMap, save, version) {
     zh = settings.zh ?? navigator.language.startsWith('zh')
   let width,
     height,
-    close = 0,
     lightOverride = null
   let scene, hintTimer
 
@@ -206,7 +205,7 @@ export async function start(maps, homeMap, save, version) {
     document.documentElement.lang = zh ? 'zh' : 'en'
     document.documentElement.classList.toggle('still', still)
     journal.render()
-    paintLabels({ party, playing: timeline.playing, still, close })
+    paintLabels({ party, playing: timeline.playing, still })
     climate.render()
     selectLandmark(landmark)
     if (menu.open) show()
@@ -295,10 +294,12 @@ export async function start(maps, homeMap, save, version) {
   $('#east').onclick = () => step(1)
   badge.onclick = () => (outside() ? go(0) : ui.show(zh))
   $('#menu').onclick = show
-  $('#mapLabel').onclick = () => {
+  const openMap = () => {
     menu.close()
     ui.show(zh)
   }
+  $('#map').onclick = openMap
+  $('#mapLabel').onclick = openMap
   $('#close').onclick = () => menu.close()
   menu.onclick = (e) => {
     if (e.target !== menu) return
@@ -343,7 +344,6 @@ export async function start(maps, homeMap, save, version) {
     window.scrollTo(0, 0)
     update()
   }
-  $('#focus').onclick = () => go(close > 0.5 ? 0 : garage)
   const position = layout({
     button,
     layer,
@@ -357,7 +357,7 @@ export async function start(maps, homeMap, save, version) {
     secrets,
   })
   function compose() {
-    close = position(camera, target, view, skyline)
+    position(camera, target, view, skyline)
   }
   function update() {
     if (!view) return

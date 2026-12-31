@@ -54,7 +54,7 @@
           <div class="row">
             <button id="season" class="capsule"><i></i><span></span></button>
             <button id="weather" class="round"></button>
-            <button id="sound" class="round" aria-pressed="false"></button>
+            <button id="map" class="round" aria-haspopup="dialog"></button>
             <button id="menu" class="round" aria-haspopup="dialog"></button>
           </div>
         </header>
@@ -67,7 +67,6 @@
             <button class="capsule" id="driveX"></button>
             <button class="capsule" id="park" hidden></button>
           </div>
-          <button id="focus" class="round"></button>
         </footer>
         <div id="pad" hidden>
           <div id="arrows"></div>
@@ -82,43 +81,59 @@
       <button class="round" id="close" autofocus></button>
       <h1 id="panel-title"></h1>
       <div id="settings">
-        <p id="report"></p>
-        <div id="units" role="group" class="options">
-          <button value="imperial"></button>
-          <button value="metric"></button>
-        </div>
-        <div id="dial">
-          <button id="play" aria-pressed="false"></button>
-          <time>08:00</time>
-          <input
-            id="scrub"
-            type="range"
-            min="0"
-            max="1439"
-            step="1"
-            value="0"
-          />
-          <button id="next"></button>
-        </div>
-        <p id="controls"></p>
-        <div class="options" id="seasons"></div>
-        <div class="options" id="skies"></div>
-        <div class="options" id="places"></div>
-        <div class="row">
-          <button class="capsule" id="now"></button>
-          <button class="capsule" id="motion"></button>
-          <button class="capsule" id="lang"></button>
-        </div>
-        <div class="options"><button id="mapLabel"></button></div>
-        <details id="journal">
-          <summary></summary>
-          <div class="options"></div>
-          <button class="capsule" id="release" hidden></button>
-        </details>
-        <p id="touchLabel"></p>
-        <div class="options" id="touch" role="group" aria-labelledby="touchLabel">
-          <button value="auto"></button><button value="on"></button><button value="off"></button>
-        </div>
+        <section aria-labelledby="secWeather">
+          <h2 id="secWeather"></h2>
+          <p id="report"></p>
+          <div class="options" id="seasons"></div>
+          <div class="options" id="skies"></div>
+          <div id="units" role="group" class="options">
+            <button value="imperial"></button>
+            <button value="metric"></button>
+          </div>
+        </section>
+        <section aria-labelledby="secTime">
+          <h2 id="secTime"></h2>
+          <div id="dial">
+            <button id="play" aria-pressed="false"></button>
+            <time>08:00</time>
+            <input
+              id="scrub"
+              type="range"
+              min="0"
+              max="1439"
+              step="1"
+              value="0"
+            />
+            <button id="next"></button>
+          </div>
+          <div class="row"><button class="capsule" id="now"></button></div>
+        </section>
+        <section aria-labelledby="secPlaces">
+          <h2 id="secPlaces"></h2>
+          <div class="options" id="places"></div>
+          <div class="options"><button id="mapLabel"></button></div>
+        </section>
+        <section aria-labelledby="secPrefs">
+          <h2 id="secPrefs"></h2>
+          <p id="controls"></p>
+          <div class="row">
+            <button id="sound" class="round" aria-pressed="false"></button>
+            <button class="capsule" id="motion"></button>
+            <button class="capsule" id="lang"></button>
+          </div>
+          <p id="touchLabel"></p>
+          <div class="options" id="touch" role="group" aria-labelledby="touchLabel">
+            <button value="auto"></button><button value="on"></button><button value="off"></button>
+          </div>
+        </section>
+        <section aria-labelledby="secJourney">
+          <h2 id="secJourney"></h2>
+          <details id="journal">
+            <summary></summary>
+            <div class="options"></div>
+            <button class="capsule" id="release" hidden></button>
+          </details>
+        </section>
         <div class="meta"><button id="reset"><span id="resetLabel"></span></button><button id="build"></button></div>
         <a
           href="https://open-meteo.com/"

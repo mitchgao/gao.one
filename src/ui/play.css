@@ -36,8 +36,8 @@ dialog * {
   color: #fff9e9;
   background: radial-gradient(
     circle,
-    #163647a6 57%,
-    #fffbdbad 59%,
+    #1636474d 57%,
+    #fffbdb4d 59%,
     transparent 62%
   );
   display: grid;
@@ -49,11 +49,11 @@ dialog * {
 #pad button.held {
   background: radial-gradient(
     circle,
-    #ffdc87 58%,
-    #fff7dc 59%,
+    #ffdc874d 58%,
+    #fff7dc4d 59%,
     transparent 63%
   );
-  color: #183b48;
+  color: #fff3c3;
   transform: scale(0.94);
 }
 #pad svg {
@@ -98,24 +98,17 @@ dialog * {
   color: #fff3c3;
   background: radial-gradient(
     circle,
-    #215463d9 59%,
-    #ffe19c 60%,
-    #fffbdbb8 63%,
+    #2154634d 59%,
+    #ffe19c4d 60%,
+    #fffbdb4d 63%,
     transparent 65%
   );
 }
 #pad [data-action='jump'] svg {
   width: calc(var(--key) * 0.47);
 }
-#pad [data-action='jump'].held {
-  background: #e99e51;
-}
-.touch #focus,
-.touch #trips:not([hidden]) ~ #focus {
-  position: fixed;
-  top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 55px);
-  left: max(var(--pad), env(safe-area-inset-left));
-  right: auto;
+.touch #map {
+  display: none;
 }
 .touch header {
   left: max(var(--pad), env(safe-area-inset-left));
@@ -166,18 +159,8 @@ dialog * {
     top: auto;
     bottom: auto;
   }
-  .touch #focus {
-    top: auto;
-    left: auto;
-    position: static;
-  }
 }
 @media (max-height: 540px) and (min-width: 600px) {
-  .touch #focus,
-  .touch #trips:not([hidden]) ~ #focus {
-    top: max(9px, env(safe-area-inset-top));
-    left: calc(68px + max(var(--pad), env(safe-area-inset-left)));
-  }
   .touch #hint {
     top: 18%;
   }
@@ -224,9 +207,7 @@ dialog * {
   height: 100%;
 }
 #journal {
-  margin: 1em 0;
-  padding: 0.75em 0;
-  border-block: 1px solid #21556333;
+  margin: 0;
 }
 #journal summary {
   cursor: pointer;
@@ -277,7 +258,6 @@ summary:focus-visible {
     #west,
     #east,
     #trips,
-    #focus,
     #season,
     #weather
   ),
@@ -292,17 +272,14 @@ summary:focus-visible {
     #now,
     #report,
     #units,
+    #secWeather,
+    #secTime,
+    #secJourney,
     #credit
   ) {
   display: none;
 }
 
-@media (min-width: 320px) and (max-width: 1200px) and (min-height: 300px) {
-  .touch #menu {
-    width: 48px;
-    height: 48px;
-  }
-}
 @media (max-height: 540px) and (max-width: 940px) {
   .touch #weather span,
   .touch #season span {

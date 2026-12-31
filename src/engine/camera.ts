@@ -1,12 +1,20 @@
 export function viewport(width: number, height: number, dpr: number) {
-  const scale = Math.min(height / 900, width / 675)
+  // Portrait screens reserve the bottom of the stage for the touch keys, so
+  // lift the base above them and tighten the frame a little instead of
+  // crowding the family and the buttons into the same corner. The floor keeps
+  // very short screens clear of the header buttons.
+  const tall = height > width && height >= 420
+  const scale = Math.min(
+    height / (tall ? 870 : 900),
+    width / (tall ? 660 : 675),
+  )
   const w = width / scale,
     h = height / scale
   return {
     scale,
     width: w,
     height: h,
-    baseline: h * 0.81,
+    baseline: h * (tall ? 0.74 : 0.81),
     pixel: Math.min(3, scale * dpr, Math.sqrt(9000000 / (w * h))),
   }
 }

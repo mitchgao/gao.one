@@ -1,6 +1,24 @@
 # Changelog
 
-## v2.0.0-beta.2 · 2026-12-30
+## Unreleased
+
+### What's new / 新增
+
+- The world map now has a button in the web header. The phone overlay keeps its simplified shape.
+- 网页顶栏新增世界地图按钮，手机触控界面保持简化不变。
+- Background music starts and stops from the speaker button in World settings.
+- 背景音乐改在场景设置中以扬声器按钮开关。
+- World settings are organized into Weather, Time, Places, Preferences and Discoveries sections with headings and dividers.
+- 场景设置按天气、时间、地点、偏好设置和发现分组，配有标题与分隔线。
+
+### Fixes / 修复
+
+- Portrait screens lift the base above the touch keys and tighten the frame so the family and the buttons no longer crowd the bottom of the stage. Very short screens keep the house clear of the header.
+- 竖屏抬高地面基准线并略微拉近画面，家人与按键不再挤在屏幕底部，矮屏小屋避开顶栏。
+- The car shortcut button is retired. The touch menu button now matches the other round buttons, and the D-pad and Jump turn more transparent.
+- 移除车旁快捷按钮；触控菜单按钮与其他圆形按钮同尺寸，方向键和跳跃键更加通透。
+
+
 
 ### What's new / 新增
 
