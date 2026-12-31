@@ -1,6 +1,12 @@
 # GAO · Simply Us — project record
 
-Updated 2026-12-31, New York. **v2.0.0-beta.8** is the Phase 3.1–3.2 wardrobe playtest branch. The live release remains **v2.0.0-beta.7**. Save format **1** loads older characters in their original outfits. The owner prioritized character customization ahead of holidays. Review before release and wait for approval before Phase 3.3. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
+Updated 2026-12-31, New York. **v2.0.0-beta.8** completes Phases 3.1 and 3.2. Development is paused at the owner's request. Save format **1** loads older characters in their original outfits. Character customization takes priority over holidays. Read this file and [README](README.md) before changing scope. Update this record in the same commit as every plan, architecture, status or release change. If a past brief differs, flag the discrepancy and follow this newer record unless the owner gives new instructions.
+
+## Wardrobe checkpoint · 2026-12-31
+
+- **Completed in `995775a`.** Open the portrait or press P, choose a traveler and use Closet to preview styles. Wear outfit commits the look to this device. Closing the panel or switching travelers discards a draft. Gear applies stat bonuses independently. All four travelers can share a style, while each functional item has one wearer at a time.
+- **Verified.** The production build, 28 unit tests and the browser suite passed. Chrome and WebKit covered wardrobe interaction at 390 and 1200 px and face alignment at 2×. Physical phone performance and iPhone Home Screen behavior remain unverified.
+- **Resume only when requested.** Start Phase 3.3 from the latest `origin/main`. Use the existing slot IDs and per-traveler `look` for outfit presets. Preserve equipped gear and older saves. Presets, dyes, family outfits and bag sorting remain planned.
 
 ## Vision and boundaries
 
