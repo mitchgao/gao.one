@@ -23,7 +23,7 @@ function projection(f: Frame) {
   const cityScale = tour ? skylineZoom(f.height) : clamp(f.width / 994, 0.69, 1)
   const cityOffset =
     f.skyline === null
-      ? (1 - cityScale) * 135 - f.camera * 0.23
+      ? (1 - cityScale) * 135 - f.camera * f.parallax
       : -f.skyline * cityScale
   return { cityScale, cityOffset }
 }
@@ -116,9 +116,13 @@ export function sky(canvas: HTMLCanvasElement) {
     depthWrite: false,
   })
   scene.add(new Mesh(new PlaneGeometry(2, 2), material))
+  const skyInterval = matchMedia('(pointer: coarse)').matches
+    ? 1 / 20 - 0.001
+    : 1 / 30
   let last = -10
   return (f: Frame, force: boolean) => {
-    if (!force && f.time - last < 1 / 30) return
+    // Slow cloud drift and water need fewer full-screen shader passes on touch screens.
+    if (!force && f.time - last < skyInterval) return
     last = f.time
     const w = Math.round(f.width * f.pixel),
       h = Math.round(f.height * f.pixel)

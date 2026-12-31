@@ -1,12 +1,13 @@
 import { Brush, Frame, surface, mod, clamp } from './brush'
-import { cottage, drawHouse, mechanisms } from './house'
+import { cottage } from '../maps/hudson.ts'
+import { drawHouse, mechanisms } from './house'
 import { airTraffic, river } from './harbor'
 import { tree, ground, roadside, cluster, lampPost } from './garden'
 import { discoveries, sailboats } from './discover'
 import { constellation } from './wishes'
 import { sky } from './sky'
 
-function bird(b: Brush, t: number, facing: number) {
+export function bird(b: Brush, t: number, facing: number) {
   b.c.scale(facing, 1)
   const ink = '#493039'
   b.at(
@@ -69,7 +70,7 @@ export function world(
     layout = ''
   return function draw(
     f: Frame,
-    player: { x: number; y: number; facing: number },
+    player: { x: number; y: number; facing: number; crouched?: boolean },
     active: Set<string>,
   ) {
     const {
@@ -277,12 +278,20 @@ export function world(
       })
     }
     discoveries(a, f, active)
-    const bob = 5 * Math.sin(t * 3.6)
+    const bob = player.crouched ? 22 : 5 * Math.sin(t * 3.6)
     a.oval(player.x, 16, clamp(25 - player.y * 0.08, 9, 25), 5, '#2c213b46')
-    a.at(player.x, -51 - player.y + bob, () => bird(a, t, player.facing), 1.11)
+    a.at(
+      player.x,
+      -51 - player.y + bob,
+      () => {
+        if (player.crouched) a.c.scale(1.05, 0.76)
+        bird(a, t, player.facing)
+      },
+      1.11,
+    )
     if (night > 0.24)
       a.glow(player.x - 5, -39 - player.y + bob, 56, '#ffdc5337')
-    for (let i = 0; i < 37; i++) {
+    for (let i = 0; night > 0 && i < 37; i++) {
       const u = mod(i * 77.47 + t * 12, w + 90) - w / 2 - 45 + x,
         v = -56 - 95 * Math.sin(i * 351) ** 2 + 29 * Math.sin(t + i)
       const alpha = (0.55 + 0.45 * Math.sin(2.6 * t + i)) * night

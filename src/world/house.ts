@@ -6,15 +6,9 @@ const ink = '#452b34',
   brass = '#f1ac49',
   gold = '#ffdf86',
   ivory = '#fff0b6'
-export const rooms = [
-  { x: -119, y: -43 },
-  { x: 108, y: -43 },
-  { x: -111, y: -156 },
-  { x: 111, y: -156 },
-]
+import { rooms, cottage } from '../maps/hudson.ts'
 const panes: number[][] = []
-export const cottage = 356,
-  mill = [cottage - 150, -405],
+export const mill = [cottage - 150, -405],
   lamp = [cottage - 87, -172]
 function timber(b: Brush, x: number, y: number, w: number, h: number) {
   b.rect(x, y, w, h, b.grad(x, y, 0, h, brass, trim, dark), ink, 3)

@@ -137,6 +137,8 @@ export function atmosphere(canvas) {
 }
 
 const charms = {
+  lantern:
+    '<path fill="#ffc954" stroke="#a14623" d="M6 3Q26-4 46 4L41 47H11Z"/><path fill="#ff872b" d="M6 5L19 4L20 44H12ZM46 5L34 4L32 44H41Z"/><path fill="#fff6ad" d="M21 43Q16 33 27 20Q36 37 31 43Z"/><ellipse fill="#a84a24" cx="26" cy="46" rx="15" ry="3"/>',
   kite: '<path stroke="#fcf5d9" fill="none" d="M26 38q-19 14-11 39t-8 34"/><path fill="#dd4835" d="M5 17L26 1L46 17L26 46Z"/><path fill="#ffda65" d="M5 17L26 1V17H46L26 46V17Z"/><path fill="#e66535" d="M9 57L22 63L21 55L10 64ZM10 89L25 84L26 92L11 82Z"/>',
   bloom:
     '<path fill="#ffcd58" stroke="#af462e" stroke-width="2" d="M26 23Q-4-14 6 20L16 29Q2 39 15 43L26 32Q43 55 44 34L36 29Q63-14 26 23Z"/>',
@@ -144,19 +146,28 @@ const charms = {
     '<path fill="#fffacb" stroke="#ffb53d" stroke-width="2" d="M26 1L32 20L51 26L32 32L26 51L20 32L1 26L20 20Z"/>',
 }
 export function magic(kind, origin, still) {
-  const kite = kind === 'kite'
+  const lamp = kind === 'lantern',
+    kite = kind === 'kite'
   const r = origin.getBoundingClientRect()
-  for (let i = 0; i < (still || kite ? 1 : 8); i++) {
+  for (let i = 0; i < (still ? 1 : lamp ? 25 : kite ? 1 : 8); i++) {
     const element = document.createElement('div')
     element.className = 'magic ' + kind
     element.innerHTML = `<svg viewBox="0 0 52 52">${charms[kind]}</svg>`
-    const x = r.left + r.width * 0.5
-    const y = r.top + r.height * 0.28
+    const x = lamp ? Math.random() * innerWidth : r.left + r.width * 0.5
+    const y = lamp ? innerHeight + 60 : r.top + r.height * 0.28
     element.style.left = x + 'px'
     element.style.top = (still ? innerHeight * 0.45 : y) + 'px'
     document.body.append(element)
-    const dx = kite ? innerWidth * 0.18 : Math.random() * 220 - 110
-    const end = kite ? -innerHeight * 0.43 : -65 - Math.random() * 190
+    const dx = lamp
+      ? Math.random() * 120 - 60
+      : kite
+        ? innerWidth * 0.18
+        : Math.random() * 220 - 110
+    const end = lamp
+      ? -innerHeight - 150
+      : kite
+        ? -innerHeight * 0.43
+        : -65 - Math.random() * 190
     const pose = (x, y, s, a) => ({
       transform: `translate(${x}px,${y}px) scale(${s}) rotate(${a}deg)`,
     })
@@ -170,8 +181,14 @@ export function magic(kind, origin, still) {
             { ...pose(dx * 0.6, end, 0.56, -8), opacity: 0 },
           ],
       {
-        duration: still ? 900 : kite ? 4800 : 2300 + i * 170,
-        delay: still ? 0 : i * 50,
+        duration: still
+          ? 900
+          : lamp
+            ? 6300 + i * 121
+            : kite
+              ? 4800
+              : 2300 + i * 170,
+        delay: still ? 0 : i * (lamp ? 128 : 50),
         fill: 'both',
       },
     ).onfinish = () => element.remove()

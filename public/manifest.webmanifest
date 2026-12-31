@@ -1,0 +1,11 @@
+{
+ "name":"GAO · Simply Us",
+ "short_name":"GAO",
+ "start_url":"/",
+ "scope":"/",
+ "orientation":"landscape",
+ "display":"fullscreen",
+ "background_color":"#659fda",
+ "theme_color":"#15394b",
+ "icons":[{"src":"/seal.svg","type":"image/svg+xml","sizes":"any"}]
+}

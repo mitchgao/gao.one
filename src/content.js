@@ -32,6 +32,12 @@ export const icon = (name) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 
 export const words = {
+  release: ['Send up lanterns', '放天灯'],
+  startTouch: [
+    'Drag to explore · Tap the sky to fly',
+    '左右探索，轻点天空起飞',
+  ],
+  failed: ['Could not travel. Try again.', '暂时无法出发，请重试。'],
   skyline: ['Skyline', '天际线'],
   window: ['Window light', '窗灯'],
   driveX: ['Drive X', '开 X'],
@@ -41,8 +47,8 @@ export const words = {
   scope: ['Look for shooting stars', '看流星'],
   chimney: ['Send smoke rings into the sky', '吹烟圈'],
   controls: [
-    'Drag sideways to explore. Tap the sky to fly. Use A or D to move, Space to jump and E to interact. Try the house clock, windows, chimney and telescope.',
-    '左右拖动画面，轻点天空让小鸟起飞。键盘 A、D 移动，空格跳跃，E 与身旁的物件互动。试试点钟面、窗户、烟囱和望远镜。',
+    'Drag sideways to explore. Tap the sky to fly. Move with A / D, jump with Space and interact with F. Tab switches traveler, Z triggers their action and M opens the map.',
+    '左右拖动画面，轻点天空让小鸟起飞。A、D 移动，空格跳跃，F 互动。Tab 切换旅人，Z 触发动作，M 打开地图。',
   ],
   bell: ['Ring the harbor bell', '敲响码头的钟'],
   balloon: ['Launch the balloon', '放飞气球'],
@@ -112,10 +118,3 @@ export const words = {
 }
 export const seasons = ['spring', 'sun', 'autumn', 'snow']
 export const skies = ['auto', 'clear', 'wind', 'rain', 'flurry']
-export const destinations = {
-  pier: -2210,
-  meadow: -1130,
-  house: 0,
-  drive: 1340,
-  forest: 2380,
-}

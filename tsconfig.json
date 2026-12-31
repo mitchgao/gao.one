@@ -1,13 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "strict": true,
+    "allowImportingTsExtensions": true,
     "moduleResolution": "Bundler",
     "module": "ESNext",
     "noEmit": true,
     "types": ["vite/client"],
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/fixtures/*.ts"]
 }

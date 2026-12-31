@@ -1,10 +1,11 @@
+import { landing } from './maps/index.ts'
 // Fixed public location. No device location, credentials or referrer.
 const url =
   'https://api.open-meteo.com/v1/forecast?' +
   new URLSearchParams({
-    latitude: '40.7128',
-    longitude: '-74.006',
-    timezone: 'America/New_York',
+    latitude: landing.region.coordinates.y,
+    longitude: landing.region.coordinates.x,
+    timezone: landing.region.timezone,
     forecast_days: 1,
     current:
       'temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,snowfall',
@@ -27,7 +28,7 @@ export function formatWeather({ temp, speed }, units = 'imperial') {
 
 export function newYorkNow() {
   const fields = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
+    timeZone: landing.region.timezone,
     month: 'numeric',
     year: 'numeric',
     hourCycle: 'h23',

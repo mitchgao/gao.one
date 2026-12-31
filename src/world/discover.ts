@@ -1,10 +1,6 @@
 import { Brush, Frame, mod, tau } from './brush'
 
-export const stops = {
-  bell: { x: -2210, y: -243, size: 128 },
-  balloon: { x: -1130, y: -400, size: 283 },
-  treehouse: { x: 2380, y: -290, size: 270 },
-}
+import { stops } from '../maps/hudson.ts'
 const brown = '#532c29',
   brass = '#ed9741',
   cream = '#fff1b1',
@@ -129,7 +125,7 @@ export function discoveries(b: Brush, f: Frame, active: Set<string>) {
 export function sailboats(b: Brush, f: Frame) {
   for (let j = 0; j < 4; j++) {
     const p = mod(f.time * 0.058 + j * 0.25, 1)
-    const u = -2210 + (p - 0.5) * 1390
+    const u = stops.bell.x + (p - 0.5) * 1390
     b.at(
       u,
       -236 + 14 * j + Math.sin(f.time * 2 + j) * 2,

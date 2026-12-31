@@ -1,0 +1,346 @@
+#stage {
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch #stage,
+#pad button {
+  touch-action: none;
+}
+.touch:has(body:not(:has(dialog[open]))) {
+  overscroll-behavior: none;
+}
+#pad {
+  --key: clamp(48px, 7vmin, 62px);
+  --floor: max(10px, env(safe-area-inset-bottom));
+  --left: max(12px, env(safe-area-inset-left));
+  --right: max(12px, env(safe-area-inset-right));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#pad > div {
+  display: flex;
+  position: absolute;
+  align-items: center;
+}
+#pad button {
+  pointer-events: auto;
+  color: #fff9e9;
+  background: radial-gradient(
+    circle,
+    #163647a6 57%,
+    #fffbdbad 59%,
+    transparent 62%
+  );
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  border-radius: 50%;
+}
+#pad button.held {
+  background: radial-gradient(
+    circle,
+    #ffdc87 58%,
+    #fff7dc 59%,
+    transparent 63%
+  );
+  color: #183b48;
+  transform: scale(0.94);
+}
+#pad svg {
+  width: 41%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#pad #arrows {
+  display: grid;
+  left: var(--left);
+  bottom: var(--floor);
+  grid-template-areas: '. u .' 'l . r' '. d .';
+}
+[data-action='left'] {
+  grid-area: l;
+}
+[data-action='right'] {
+  grid-area: r;
+}
+[data-action='up'] {
+  grid-area: u;
+}
+[data-action='down'] {
+  grid-area: d;
+}
+#actions {
+  right: var(--right);
+  bottom: calc(var(--floor) + 1.16 * var(--key));
+  gap: 5px;
+}
+#pad [data-action='jump'] {
+  width: calc(1.55 * var(--key));
+  height: calc(1.55 * var(--key));
+  color: #fff3c3;
+  background: radial-gradient(
+    circle,
+    #215463d9 59%,
+    #ffe19c 60%,
+    #fffbdbb8 63%,
+    transparent 65%
+  );
+}
+#pad [data-action='jump'].held {
+  background: #e99e51;
+}
+#quick {
+  bottom: var(--floor);
+  right: var(--right);
+}
+#quick button[aria-pressed='true'] {
+  color: #ffdf93;
+  background: radial-gradient(
+    circle,
+    #1f4d60e6 55%,
+    #ffdf93 56%,
+    #ffdf93 61%,
+    transparent 64%
+  );
+}
+#tools {
+  right: var(--right);
+  top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 52px);
+}
+.touch #focus,
+.touch #trips:not([hidden]) ~ #focus {
+  position: fixed;
+  top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 55px);
+  left: max(var(--pad), env(safe-area-inset-left));
+  right: auto;
+}
+.touch header {
+  left: max(var(--pad), env(safe-area-inset-left));
+  right: max(var(--pad), env(safe-area-inset-right));
+}
+.touch #trips {
+  bottom: 0;
+}
+.touch #menu:before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 48px;
+  height: 48px;
+}
+.touch #menu {
+  position: relative;
+}
+.touch #hint {
+  white-space: normal;
+  width: max-content;
+  max-width: 78vw;
+  text-align: center;
+  top: max(19%, calc(116px + env(safe-area-inset-top)));
+}
+.skyline #pad > :not(#tools),
+.touring #pad > :not(#tools) {
+  display: none;
+}
+@media (max-width: 620px) {
+  .touch #trips {
+    position: fixed;
+    top: 54%;
+    bottom: auto;
+  }
+  .touch #trips:not([hidden]) {
+    z-index: 1;
+  }
+}
+@media (max-width: 370px) {
+  #pad {
+    --right: 4px;
+    --left: 4px;
+  }
+  #quick {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    width: 96px;
+  }
+  #actions {
+    bottom: calc(var(--floor) + 95px);
+  }
+}
+@media (max-width: 319px), (max-height: 299px) {
+  #pad,
+  .touch #menu:before {
+    display: none;
+  }
+  .touch #trips {
+    position: absolute;
+    top: auto;
+    bottom: auto;
+  }
+  .touch #focus {
+    top: auto;
+    left: auto;
+    position: static;
+  }
+}
+@media (max-height: 540px) and (min-width: 600px) {
+  #tools {
+    top: max(5px, env(safe-area-inset-top));
+    right: 50%;
+    translate: 50% 0;
+  }
+  .touch #focus,
+  .touch #trips:not([hidden]) ~ #focus {
+    top: max(9px, env(safe-area-inset-top));
+    left: calc(68px + max(var(--pad), env(safe-area-inset-left)));
+  }
+  .touch #hint {
+    top: 18%;
+  }
+}
+@media (min-width: 801px) and (max-width: 1200px) {
+  .touch header {
+    top: max(15px, env(safe-area-inset-top));
+  }
+}
+#atlasClose {
+  position: absolute;
+  top: 1.4em;
+  right: 1.4em;
+}
+#chart {
+  position: relative;
+  height: 14em;
+  border-radius: 1em;
+  margin: 0 0 1em;
+  background:
+    radial-gradient(#36625340 0.9px, transparent 1px) 0 0/14px 14px,
+    #e2ebe3;
+  overflow: hidden;
+}
+#chart button,
+#chart span {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 2em;
+  padding: 0.6em 0.9em;
+  background: #fff9e9;
+  white-space: nowrap;
+}
+#chart button[aria-current='true'] {
+  background: #215563;
+  color: #fff4d8;
+}
+#chart [aria-disabled='true'] {
+  color: #63777b;
+  background: #d4dcd9;
+}
+#chart svg {
+  width: 100%;
+  height: 100%;
+}
+#journal {
+  margin: 1em 0;
+  padding: 0.75em 0;
+  border-block: 1px solid #21556333;
+}
+#journal summary {
+  cursor: pointer;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  color: #486660;
+  font-size: 0.84em;
+}
+#debug {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  translate: -50% 0;
+  background: #102331cc;
+  color: white;
+  font: 12px monospace;
+  padding: 0.45em;
+  pointer-events: none;
+}
+#passage {
+  position: absolute;
+  inset: 0;
+  background: #143746e6;
+  color: #fff9e9;
+  display: grid;
+  place-items: center;
+  font: 2em var(--serif);
+}
+.magic.lantern {
+  filter: drop-shadow(0 0 15px #ffae27);
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #e68e3c;
+  outline-offset: 2px;
+}
+.away
+  #stage
+  :is(
+    #sky,
+    #garden,
+    #front,
+    #world,
+    #air,
+    #shade,
+    #west,
+    #east,
+    #trips,
+    #focus,
+    #season,
+    #weather
+  ),
+.away
+  #settings
+  :is(
+    #places,
+    #dial,
+    #skies,
+    #seasons,
+    #journal,
+    #now,
+    #report,
+    #units,
+    #credit
+  ) {
+  display: none;
+}
+
+@media (min-width: 320px) and (max-width: 1200px) and (min-height: 300px) {
+  .touch #menu {
+    width: 48px;
+    height: 48px;
+  }
+  .touch #tools {
+    top: calc(max(3.4vh, env(safe-area-inset-top), 16px) + 56px);
+  }
+}
+@media (max-height: 540px) and (min-width: 600px) {
+  .touch #tools {
+    top: max(8px, env(safe-area-inset-top));
+  }
+}
+@media (max-height: 540px) and (max-width: 940px) {
+  .touch #weather span,
+  .touch #season span {
+    display: none;
+  }
+  .touch #weather,
+  .touch #season {
+    width: var(--size);
+    padding: 0;
+  }
+}

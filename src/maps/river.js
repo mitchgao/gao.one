@@ -1,0 +1,687 @@
+import { dayClock } from '../ui/timeline.js'
+import { layout } from './layout.js'
+import { pan } from '../engine/pan.ts'
+import { monitor } from '../ui/monitor.js'
+import { labels } from '../ui/labels.js'
+import { weatherPanel } from '../ui/climate.js'
+import seal from '/seal.svg?raw'
+import { sites, skylineZoom } from '../world/landmarks.ts'
+import { world } from '../world/stage.ts'
+import { roadTrip } from '../drive.js'
+import { cars, setupCars } from '../cars.js'
+import { words } from '../content.js'
+import { atmosphere, flyPlane, magic } from '../effects.js'
+import { newYorkNow } from '../weather.js'
+import { travelers, cast } from '../travelers.js'
+import { cottage } from './hudson.ts'
+import { spawn, advance } from '../engine/physics.ts'
+import { viewport, follow } from '../engine/camera.ts'
+import { run } from '../engine/loop.ts'
+import { controls } from '../engine/input.ts'
+import { audio } from '../ui/audio.js'
+import { discoveries } from '../ui/journal.js'
+import { gamepad } from '../ui/gamepad.ts'
+import { points, nearestInteraction } from './points.js'
+import { daylight } from './daylight.js'
+import { navigation } from './navigation.js'
+export async function start(maps, homeMap, save, version) {
+  const { data } = save,
+    { settings } = data
+  const $ = (s) => document.querySelector(s)
+  const clamp = (n, l = 0, h = 1) => Math.max(l, Math.min(h, n))
+  const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+  const stage = $('#stage'),
+    layer = $('#world'),
+    drive = $('#driveway')
+  const menu = $('dialog')
+  const fromUs = location.hash === '#us'
+
+  const badge = $('#home')
+  badge.innerHTML = seal
+  badge.querySelector('svg').setAttribute('aria-hidden', 'true')
+  const rotor = badge.querySelector('#seal-rotor')
+  let today = newYorkNow()
+  let still =
+      settings.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches,
+    zh = settings.zh ?? navigator.language.startsWith('zh')
+  let width,
+    height,
+    close = 0,
+    lightOverride = null
+  let scene, hintTimer
+
+  const t = (k) => words[k][Number(zh)]
+  const { choices, button, symbol, label, paintLabels } = labels(t)
+  function hint(text) {
+    clearTimeout(hintTimer)
+    $('#hint').textContent = text
+    $('#hint').classList.add('on')
+    hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3600)
+  }
+  const timeline = dayClock(
+    button,
+    update,
+    () => today.hour,
+    () => scene,
+  )
+  const draw = world($('#sky'), $('#garden'), $('#front'))
+
+  const destinations = homeMap.zones
+  const player = spawn(homeMap.spawns.home)
+  const journal = discoveries(save, t, go, () => still)
+  const pad = gamepad(data, save.write, save.reset, cast, hint, version, t)
+  const nav = await navigation(
+    maps,
+    homeMap,
+    player,
+    save,
+    (p) => {
+      camera = target = p.x
+      walkTo = null
+      dirty = true
+      compose()
+    },
+    () => hint(t('failed')),
+  )
+  if (fromUs)
+    history.replaceState(null, '', location.pathname + location.search)
+  const { session, ui } = nav
+  const outside = () => session.map.id === homeMap.id
+  const blocked = () => menu.open || $('#atlas').open || session.busy
+  const input = controls($('#pad'), press, blocked)
+  const garage = destinations.drive
+  const skylineStops = Object.values(sites)
+  let skyline = null,
+    landmark = sites.empire
+  let camera = fromUs && !still ? homeMap.zones.pier + 260 : 0,
+    target = 0,
+    carScale = 1
+
+  let elapsed = 0,
+    wind = 0,
+    spin = 0,
+    boost = 0,
+    door = 0,
+    walkTo = null,
+    dirty = true
+  let view,
+    jumping = false
+  $('#door').onclick = () => {
+    const el = $('#door')
+    el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true')
+    party.notice(1)
+    dirty = true
+  }
+  // Positions share the world coordinates used by the cottage canvas.
+  let sighting = -10,
+    steam = -10
+
+  const switches = new Map()
+  function resetLights() {
+    switches.clear()
+    lightOverride = null
+  }
+  const { houseActions, mechanisms, active, secrets } = points(
+    layer,
+    () => still,
+    () => {
+      party.notice(1)
+      dirty = true
+    },
+    (id) => journal.find(id),
+    {
+      tower: () => {
+        resetLights()
+        timeline.tower(still)
+      },
+
+      chimney: (reset) => {
+        steam = reset ? -10 : elapsed
+      },
+      scope: (reset) => {
+        sighting = reset ? -10 : elapsed
+      },
+      window: (i) => {
+        switches.set(i, Number(scene.rooms[i] < 0.5))
+        update()
+      },
+    },
+  )
+  drive.innerHTML = cars
+  const modelX = $('.car.x'),
+    modelY = $('.car.y')
+  const trip = roadTrip(
+    stage,
+    setupCars(drive, () => still),
+  )
+  function startRide(car) {
+    if (trip.active) return
+    input.reset()
+    walkTo = null
+    player.vx = player.vy = 0
+    trip.start(car, still)
+    dirty = true
+  }
+  $('#driveX').onclick = () => startRide(modelX)
+  $('#driveY').onclick = () => startRide(modelY)
+  $('#park').onclick = () => go(garage)
+  const air = atmosphere($('#air'))
+  let party = travelers($('#cast'), today.year, interact)
+  for (const car of [modelX, modelY])
+    car.addEventListener('click', () => {
+      party.notice(1)
+      journal.find(car === modelX ? 'wings' : 'flash')
+    })
+  function interact(action, origin) {
+    const actor = party.actors.find((a) => a.action === action)
+    if (actor) selectActor(actor, false)
+    if (!origin.getClientRects().length) origin = badge
+    journal.find(action)
+    chime()
+    if (action === 'plane') flyPlane(still, origin)
+    else magic(action, origin, still)
+  }
+  $('#mill').onclick = () => {
+    journal.find('mill')
+    boost = 6
+    magic('spark', $('#mill'), still)
+  }
+  $('#lamp').onclick = () => {
+    journal.find('lamp')
+    switches.clear()
+    lightOverride = !(lightOverride ?? scene.night > 0.35)
+    update()
+    magic('spark', $('#lamp'), still)
+  }
+  const climate = weatherPanel(
+    stage,
+    today,
+    settings,
+    save.write,
+    { t, symbol, label, choices },
+    update,
+  )
+  function render() {
+    pad.render(zh)
+    document.documentElement.lang = zh ? 'zh' : 'en'
+    document.documentElement.classList.toggle('still', still)
+    journal.render()
+    paintLabels({ party, playing: timeline.playing, still, close })
+    climate.render()
+    selectLandmark(landmark)
+    if (menu.open) show()
+  }
+  function show() {
+    input.reset()
+    jumping = false
+    $('h1').textContent = t('menu')
+    choices(
+      '#places',
+      [...Object.keys(destinations), 'skyline'],
+      skyline === null ? null : 'skyline',
+      (key) => {
+        if (key === 'skyline') {
+          go(0)
+          input.reset()
+          skyline = sites.empire[0]
+          selectLandmark(sites.empire)
+          stage.classList.add('skyline')
+          $('#hint').classList.remove('on')
+          compose()
+        } else go(key === 'house' ? cottage : destinations[key])
+      },
+    )
+    if (!menu.open) menu.showModal()
+  }
+  const stop = timeline.stop
+  function selectLandmark(site) {
+    landmark = site
+    $('#landmark span').textContent = site[zh ? 2 : 1]
+    $('#landmark').setAttribute(
+      'aria-label',
+      site[zh ? 2 : 1] + ' · ' + t('home'),
+    )
+    dirty = true
+  }
+  function nearestSite(at) {
+    return skylineStops.reduce((best, item) =>
+      Math.abs(item[0] - at) < Math.abs(best[0] - at) ? item : best,
+    )
+  }
+  $('#landmark').onclick = () => go(0)
+  function go(x) {
+    if (!outside()) return
+    Object.assign(player, spawn(homeMap.spawns.home))
+    jumping = false
+    skyline = null
+    stage.classList.remove('skyline')
+    if (trip.active) {
+      trip.park()
+      player.y = 0
+      player.facing = 1
+    }
+    stop()
+    menu.close()
+    target = x === 0 ? home() : x
+    walkTo = null
+    player.x =
+      x === 0
+        ? homeBird()
+        : x === garage
+          ? garage - 669 * carScale - 75
+          : x - 150
+    dirty = true
+  }
+  function homeBird() {
+    return (view.width < 845 ? homeMap.spawns.portrait : homeMap.spawns.home).x
+  }
+  function home() {
+    return clamp(440 - view.width * 0.5, 0, 37)
+  }
+  function step(direction) {
+    if (skyline !== null) {
+      const n = skylineStops.length
+      const next = (skylineStops.indexOf(landmark) + direction + n) % n
+      selectLandmark(skylineStops[next])
+      // A tap can follow the key event before the next animation frame.
+      if (still) skyline = landmark[0]
+      return
+    }
+    const places = Object.values(destinations)
+    if (direction === -1) places.reverse()
+    go(places.find((n) => (n - target) * direction > 180) ?? places[0])
+  }
+  $('#west').onclick = () => step(-1)
+  $('#east').onclick = () => step(1)
+  badge.onclick = () => (outside() ? go(0) : ui.show(zh))
+  $('#menu').onclick = show
+  $('#mapLabel').onclick = () => {
+    menu.close()
+    ui.show(zh)
+  }
+  $('#close').onclick = () => menu.close()
+  menu.onclick = (e) => {
+    if (e.target !== menu) return
+    const rect = menu.getBoundingClientRect()
+    if (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    )
+      menu.close()
+  }
+  $('#lang').onclick = () => {
+    zh = !zh
+    settings.zh = zh
+    save.write()
+    render()
+  }
+  $('#motion').onclick = () => {
+    if (trip.active) {
+      trip.park()
+      player.y = 0
+      player.facing = 1
+      camera = target = garage
+    }
+    sighting = steam = -10
+    still = !still
+    settings.still = still
+    save.write()
+    stop()
+    render()
+    update()
+  }
+  const chime = audio(homeMap.music, settings, save.write, button, hint, t)
+  $('#now').onclick = () => {
+    menu.close()
+    stop()
+    today = newYorkNow()
+    resetLights()
+    timeline.sync()
+    climate.local(today.season)
+    window.scrollTo(0, 0)
+    update()
+  }
+  $('#focus').onclick = () => go(close > 0.5 ? 0 : garage)
+  const position = layout({
+    button,
+    layer,
+    trip,
+    drive,
+    garage,
+    modelX,
+    modelY,
+    houseActions,
+    mechanisms,
+    secrets,
+  })
+  function compose() {
+    close = position(camera, target, view, skyline)
+  }
+  function update() {
+    if (!view) return
+    dirty = true
+    const hour = timeline.hour()
+    scene = daylight({
+      hour,
+      today,
+      ...climate.state,
+      still,
+      close,
+      lightOverride,
+      switches,
+    })
+    compose()
+  }
+  function resize() {
+    width = stage.clientWidth
+    height = stage.clientHeight
+    const init = !view
+    const atHome =
+      !init &&
+      outside() &&
+      Math.abs(target - home()) < 1 &&
+      Math.abs(player.x - homeBird()) < 1
+    view = viewport(
+      width,
+      height,
+      matchMedia('(pointer: coarse)').matches
+        ? Math.min(2, devicePixelRatio)
+        : devicePixelRatio,
+    )
+    const w = view.width
+    if ((init || atHome) && outside()) {
+      player.x = homeBird()
+      target = home()
+      if (!fromUs || elapsed > 1) camera = target
+    }
+    if (init && !fromUs && data.current?.map === session.map.id) {
+      const p = data.current,
+        b = session.map.bounds
+      if (
+        p.x >= b.left &&
+        p.x <= b.right &&
+        p.y >= b.bottom &&
+        p.y <= b.top &&
+        Number.isFinite(p.camera)
+      ) {
+        Object.assign(player, spawn(p))
+        camera = target = clamp(p.camera, b.left, b.right)
+      }
+    }
+    timeline.resize(height)
+    air.resize(width, height)
+    party.layout(w)
+    carScale = Math.min(0.5, (w * 0.74) / 1338)
+    for (const [el, dx, lift, depth] of [
+      [modelY, -669, 51, 0.87],
+      [modelX, -219, 0, 1],
+    ]) {
+      const box = el.querySelector('svg').viewBox.baseVal
+      el.style.width = box.width * carScale * depth + 'px'
+      el.style.left = garage + dx * carScale + 'px'
+      el.style.top = 33 - carScale * (lift + (box.height - 10) * depth) + 'px'
+    }
+    update()
+  }
+  const gestures = pan(
+    stage,
+    () => blocked() || trip.active,
+    () => skyline ?? camera,
+    (start, dx) => {
+      walkTo = null
+      if (skyline !== null) {
+        skyline = clamp(
+          start - dx / (view.scale * skylineZoom(view.height)),
+          skylineStops[0][0],
+          skylineStops.at(-1)[0],
+        )
+        const site = nearestSite(skyline)
+        if (site !== landmark) selectLandmark(site)
+      } else
+        target = camera = clamp(
+          start - dx / view.scale,
+          session.map.bounds.left,
+          session.map.bounds.right,
+        )
+      dirty = true
+    },
+    (x, y) => {
+      const dx = (x - width / 2) / view.scale
+      if (skyline !== null) {
+        selectLandmark(nearestSite(skyline + dx / skylineZoom(view.height)))
+        return
+      }
+      if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
+      if (outside() && y / view.scale < view.baseline - 140)
+        player.vy = Math.sqrt(
+          2 *
+            homeMap.physics.gravity *
+            clamp(view.baseline - y / view.scale - 50, 0, view.baseline - 126),
+        )
+      walkTo = clamp(
+        camera + dx,
+        session.map.bounds.left,
+        session.map.bounds.right,
+      )
+    },
+  )
+  function use() {
+    if (ui.interact(zh)) return
+    if (!outside()) {
+      const npc = session.map.npcs.find(
+        (n) => Math.hypot(n.x - player.x, n.y - player.y) < 120,
+      )
+      if (npc) hint(npc.dialogue.map((line) => line[Number(zh)]).join(' '))
+      return
+    }
+    nearestInteraction(
+      [
+        ...secrets,
+        ...mechanisms,
+        modelX,
+        modelY,
+        $('#lamp'),
+        $('#mill'),
+        $('#door'),
+        ...party.actors.map((a) => a.button),
+      ],
+      width / 2 + (player.x - camera) * view.scale,
+      view.scale,
+    )
+  }
+  function selectActor(actor, notify = true) {
+    if (!actor || actor.id === data.selected) return
+    data.selected = actor.id
+    pad.render(zh)
+    save.write()
+    if (notify) hint(actor.name[Number(zh)] + ' · ' + t(actor.action))
+  }
+  function press(a) {
+    if (a === 'fullscreen') return pad.fullscreen()
+    if (a === 'menu') {
+      if (trip.active) return go(garage)
+      if (skyline !== null) return go(0)
+      return show()
+    }
+    if (a === 'map') {
+      input.reset()
+      ui.show(zh)
+      return
+    }
+    if (trip.active) return
+    if (skyline !== null) {
+      if (a === 'left' || a === 'right') step(a === 'left' ? -1 : 1)
+      return
+    }
+    const actors = party.actors
+    const selected = Math.max(
+      0,
+      actors.findIndex((member) => member.id === data.selected),
+    )
+    if (a === 'switch')
+      return selectActor(actors[(selected + 1) % actors.length])
+    if (a.startsWith('party')) return selectActor(actors[Number(a.slice(5))])
+    if (a.startsWith('skill')) {
+      const actor = actors[(selected + Number(a.slice(5))) % actors.length]
+      if (actor) actor.button.click()
+      return
+    }
+    if (a === 'jump') {
+      jumping = true
+      return
+    }
+    if (a === 'use' || a === 'up') return use()
+    if (a === 'left' || a === 'right') {
+      if (Math.abs(player.x - camera) > view.width / 2) player.x = camera
+      walkTo = null
+    }
+  }
+  window.addEventListener('blur', () => {
+    jumping = false
+  })
+  stage.addEventListener('contextmenu', (e) => e.preventDefault())
+  function simulateStep(dt, time) {
+    if (blocked() || trip.active || skyline !== null) return
+    const move = input.axis()
+    const oldX = player.x,
+      oldY = player.y,
+      crouched = player.crouched
+    const distance = walkTo === null ? 0 : walkTo - player.x
+    advance(
+      player,
+      session.map,
+      {
+        axis: move || Math.sign(distance),
+        vertical: input.vertical(),
+        jump: jumping,
+      },
+      time,
+      dt,
+    )
+    jumping = false
+    if (
+      walkTo !== null &&
+      (Math.abs(distance) < 1 || distance * (walkTo - player.x) <= 0)
+    ) {
+      player.x = walkTo
+      player.vx = 0
+      walkTo = null
+    }
+    if (crouched !== player.crouched) dirty = true
+    if (player.x !== oldX || player.y !== oldY) {
+      if (move || Math.abs(player.x - camera) > view.width * 0.36)
+        target = player.x
+      nav.check()
+      dirty = true
+    }
+  }
+  function loop(dt) {
+    timeline.tick(dt)
+    if (trip.active && !blocked()) {
+      camera = target = garage + trip.step(dt, carScale)
+      const flight = ease(trip.flight)
+      player.x = camera - (669 * carScale + 75) * (1 - flight) - 238 * flight
+      player.y = 240 * flight
+      player.facing = trip.active ? -1 : 1
+      dirty = true
+    }
+    if (Math.abs(target - camera) > 0.05 || dirty) {
+      camera = follow(camera, target, dt, still)
+      compose()
+      dirty = true
+    }
+    if (skyline !== null && !gestures.dragging && skyline !== landmark[0]) {
+      const gap = landmark[0] - skyline
+      skyline =
+        still || Math.abs(gap) < 0.1 || Math.abs(gap) > 1800
+          ? landmark[0]
+          : skyline + gap * (1 - Math.exp(-dt * 7))
+      dirty = true
+    }
+    if (still && !dirty) return
+    const delta = still ? 0 : dt
+    elapsed += delta
+    const { weather } = scene
+    wind -=
+      delta *
+      (7 + weather.speed * 0.8) *
+      Math.sin((weather.direction * Math.PI) / 180)
+    spin += delta * (0.17 + weather.speed * 0.019 + boost)
+    // The logo shares the house windmill's gusts, at twice its speed.
+    if (delta)
+      rotor.setAttribute(
+        'transform',
+        `rotate(${((spin * 360) / Math.PI) % 360})`,
+      )
+    boost = Math.max(0, boost - dt * 3)
+    const open = Number($('#door').getAttribute('aria-pressed') === 'true')
+    door = still ? open : door + clamp(open - door, -dt * 2.8, dt * 2.8)
+    if (!outside()) {
+      nav.paint(session.map, view, player, camera, elapsed)
+      dirty = false
+      return
+    }
+    draw(
+      {
+        parallax: homeMap.layers[0].parallax,
+        ...view,
+        ...scene,
+        time: elapsed,
+        wind,
+        camera: skyline === null ? camera : skyline / 0.48,
+        skyline,
+        baseline: skyline === null ? view.baseline : view.height * 0.665 + 255,
+        spin,
+        door,
+        watch: elapsed - sighting + (still ? 2 : 0),
+        puff: elapsed - steam + (still ? 1.6 : 0),
+      },
+      player,
+      active,
+    )
+    if (!$('#cast').hidden)
+      party.tick(delta, { ...scene, passing: trip.active })
+    air.draw(delta, scene)
+    dirty = false
+  }
+  window.addEventListener('resize', resize)
+  setInterval(() => {
+    const now = newYorkNow()
+    if (now.year !== today.year) {
+      $('#cast').replaceChildren()
+      party = travelers($('#cast'), now.year, interact)
+      party.layout(view.width)
+      render()
+    }
+    const before = today.season
+    today = now
+    climate.rollover(before, now.season)
+  }, 60000)
+  render()
+  climate.apply()
+  resize()
+  function persist() {
+    if (save.cleared || trip.active || skyline !== null) return
+    const p = { map: session.map.id, x: player.x, y: player.y, camera: target }
+    if (
+      !data.current &&
+      outside() &&
+      player.x === homeBird() &&
+      target === home() &&
+      !player.y
+    )
+      return
+    if (JSON.stringify(p) === JSON.stringify(data.current)) return
+    data.current = p
+    save.write()
+  }
+  setInterval(persist, 4000)
+  window.addEventListener('pagehide', persist)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persist()
+  })
+  monitor(run, simulateStep, loop, player, data, session)
+  if (width > 320) hint(t($('#pad').hidden ? 'welcome' : 'startTouch'))
+}

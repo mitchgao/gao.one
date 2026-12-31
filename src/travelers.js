@@ -1,86 +1,9 @@
-// Annual illustration stages, independent of the day a visitor opens the site.
-// Add a traveler here. A carried traveler has a separate action and graduates
-// to their own place on the path. All positions are assigned at runtime.
-export const cast = [
-  {
-    id: 'pilot',
-    coat: '#446e84',
-    hair: 'short',
-    prop: 'satchel',
-    action: 'plane',
-    silver: 2047,
-  },
-  {
-    id: 'runner',
-    coat: '#edac38',
-    hair: 'tuft',
-    prop: 'bag',
-    action: 'kite',
-    growth: [
-      [0, 0.56],
-      [2028, 0.64],
-      [2031, 0.74],
-      [2035, 0.87],
-      [2039, 1],
-    ],
-  },
-  {
-    id: 'dreamer',
-    coat: '#ca5541',
-    hair: 'long',
-    prop: 'ribbon',
-    height: 0.925,
-    action: 'bloom',
-    silver: 2051,
-  },
-  {
-    id: 'star',
-    coat: '#63a89a',
-    hair: 'tuft',
-    prop: 'bag',
-    action: 'spark',
-    carrier: 'dreamer',
-    growth: [
-      [0, 0],
-      [2028, 0.42],
-      [2030, 0.56],
-      [2032, 0.64],
-      [2035, 0.74],
-      [2039, 0.87],
-      [2043, 0.97],
-    ],
-  },
-]
+import { cast, portrait } from './roster/index.ts'
+export { cast }
 export function sizeAt(person, year) {
   return person.growth?.filter(([stage]) => year >= stage).at(-1)?.[1] ?? 1
 }
-function portrait(hair) {
-  const long = hair === 'long'
-  return `<g class="portrait">
- <path fill="var(--hair)" d="M52 34Q46 3 80 2Q117 2 107 41L94 50H63Z"/>
- <path fill="#ffc18e" d="M56 30Q47 25 50 37Q52 42 57 41Q63 54 79 54Q98 54 103 41Q111 42 110 32L105 30L100 16L58 14Z"/>
- <path fill="#ffdaad" stroke="none" d="M57 25Q54 52 81 51Q106 49 102 23Z"/>
- <path fill="var(--hair)" d="M54 33Q49 17 58 10Q67 -2 87 4Q109 4 106 34L99 29L98 21L95 24L90 15L90 22L86 20L83 15Q80 21 71 24L73 17L65 23L66 16L60 26L59 33Z"/>
- <path fill="#8c6861" opacity=".5" stroke="none" d="M58 17Q70 1 94 9L87 10L89 12L80 10L67 15L68 12Z"/>
- ${long ? '<path fill="var(--hair)" d="M57 19Q58 48 64 57L54 48L51 56L51 22ZM101 25Q106 39 95 55L106 49L109 58Q111 27 101 19Z"/>' : ''}
- <g class="gaze">
- ${[-1, 1]
-   .map(
-     (side) => `<g transform="translate(80 34) scale(${side} 1)">
- <path d="M7 -8Q11 -11 17 -8" fill="none"/>
- <ellipse cx="11" cy="0" rx="4.3" ry="6.2" fill="#382733"/>
- <ellipse cx="11" cy="2" rx="2.8" ry="3" fill="#945235" stroke="none"/>
- <circle cx="10" cy="-3" r="1.9" fill="white" stroke="none"/>
- </g>`,
-   )
-   .join('')}
- </g>
- <path stroke="#fa956f" stroke-width="3.5" d="M59 40H64M95 40H100"/>
- <path fill="#c55e47" d="M76 43Q80 45 84 43Q80 51 76 43Z"/>
- </g>`
-}
-
-function head(hair, young) {
+function head(hair, young, portrait) {
   const loose = hair === 'long'
   return `<g class="head" transform-origin="80 56">
  <g transform="translate(80 55) scale(${young ? 1.84 : 1.41}) translate(-80 -55)">
@@ -170,7 +93,7 @@ function outfit(person, young) {
  }
  <g class="scarf"><path class="stream" fill="#c43c29" d="M84 59Q98 45 138 66L173 68L162 75L167 79Q143 84 118 72L81 71Z"/>
  <path fill="#e55635" d="M52 54Q79 60 108 52L111 65Q79 76 49 65Z"/></g>
- ${head(person.hair, young)}
+ ${head(person.hair, young, person.portrait)}
  <g class="umbrella"><path stroke-width="4" stroke="#3c3642" d="M38 143L63-57"/>
  <path fill="var(--coat)" d="M-54 5Q-26-68 66-57Q161-47 180 33Q146 8 123 26Q94 3 62 18Q35-6 4 10Q-22-11-54 5Z"/>
  <path fill="#fff1c6" opacity=".65" d="M4 10Q12-41 66-57Q52-17 62 18Q35-6 4 10ZM123 26Q125-29 66-57Q159-31 180 33Q146 8 123 26Z"/>
@@ -202,6 +125,9 @@ export function travelers(root, year, interact) {
     button.dataset.style = p.prop
     button.innerHTML = p.size ? outfit(p, p.size < 0.75) : infant()
     button.style.setProperty('--coat', p.coat)
+    button.style.setProperty('--hair', p.hairColor)
+    if (p.skin !== '#ffdaad')
+      button.innerHTML = button.innerHTML.replaceAll('#ffdaad', p.skin)
     if (year >= p.silver) button.style.setProperty('--hair', '#888489')
     button.style.setProperty('--delay', -i * 1.46 + 's')
     const wrap = document.createElement('div')
@@ -270,10 +196,9 @@ export function travelers(root, year, interact) {
     root.classList.toggle('windy', weather.speed > 20)
     root.classList.toggle('rest', rest)
     root.classList.toggle('warm', !cold && !rain && season === 1)
-    root.style.setProperty(
-      '--drift',
-      Math.sin((weather.direction * Math.PI) / 180) > 0 ? -1 : 1,
-    )
+    const drift = Math.sin((weather.direction * Math.PI) / 180) > 0 ? '-1' : '1'
+    if (root.style.getPropertyValue('--drift') !== drift)
+      root.style.setProperty('--drift', drift)
     for (const a of actors) {
       a.wait -= dt
       a.look = Math.max(0, (a.look || 0) - dt)
@@ -328,17 +253,18 @@ export function travelers(root, year, interact) {
         a.button.dataset.state = state
       }
       if (a.size) {
-        a.wrap.style.translate = `${a.pos * 100}% 0`
-        a.wrap.style.setProperty(
-          '--lean',
+        const offset = `${a.pos * 100}% 0`
+        if (a.wrap.style.translate !== offset) a.wrap.style.translate = offset
+        const lean =
           (state === 'walk'
             ? Math.sign(distance) * -6
             : state === 'watch'
               ? a.look
                 ? (a.direction || 1) * 13
                 : -11
-              : 0) + 'deg',
-        )
+              : 0) + 'deg'
+        if (a.wrap.style.getPropertyValue('--lean') !== lean)
+          a.wrap.style.setProperty('--lean', lean)
       }
     }
   }

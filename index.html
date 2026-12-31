@@ -7,6 +7,10 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#15394b" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="GAO" />
     <title>GAO · Simply Us</title>
     <meta
       name="description"
@@ -28,7 +32,6 @@
       id="music"
       preload="none"
       loop
-      src="/audio/hudson-pinwheel.mp3?v=2"
     ></audio>
     <main>
       <div id="stage">
@@ -66,6 +69,14 @@
           </div>
           <button id="focus" class="round"></button>
         </footer>
+        <div id="pad" hidden>
+          <div id="arrows"></div>
+          <div id="actions"></div>
+          <div id="quick"></div>
+          <div id="tools"></div>
+        </div>
+        <output id="debug" hidden></output>
+        <div id="passage" hidden role="status"></div>
         <div id="hint" aria-live="polite"></div>
       </div>
     </main>
@@ -100,6 +111,17 @@
           <button class="capsule" id="motion"></button>
           <button class="capsule" id="lang"></button>
         </div>
+        <div class="options"><button id="mapLabel"></button></div>
+        <details id="journal">
+          <summary></summary>
+          <div class="options"></div>
+          <button class="capsule" id="release" hidden></button>
+        </details>
+        <p id="touchLabel"></p>
+        <div class="options" id="touch" role="group" aria-labelledby="touchLabel">
+          <button value="auto"></button><button value="on"></button><button value="off"></button>
+        </div>
+        <div class="meta"><button id="reset"><span id="resetLabel"></span></button><button id="build"></button></div>
         <a
           href="https://open-meteo.com/"
           target="_blank"
@@ -108,6 +130,13 @@
           >Weather by Open-Meteo ↗</a
         >
       </div>
+    </dialog>
+    <dialog id="atlas" aria-labelledby="atlas-title">
+      <button class="round" id="atlasClose">×</button>
+      <h1 id="atlas-title"></h1>
+      <div id="chart"></div>
+      <p id="itinerary" aria-live="polite"></p>
+      <div class="options" id="departures"></div>
     </dialog>
     <noscript>Please enable JavaScript to explore the river.</noscript>
     <script type="module" src="/src/main.js"></script>
