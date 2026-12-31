@@ -15,8 +15,8 @@
 
 - Portrait screens lift the base above the touch keys and tighten the frame so the family and the buttons no longer crowd the bottom of the stage. Very short screens keep the house clear of the header.
 - 竖屏抬高地面基准线并略微拉近画面，家人与按键不再挤在屏幕底部，矮屏小屋避开顶栏。
-- The resting family keeps a gentle sway and gaze drift through the night instead of standing posed.
-- 夜間歇息的旅人保持輕柔搖曳與目光流轉，不再一動不動。
+- The resting family sways, scans the river and swings its arms through the night instead of standing posed.
+- 夜間歇息的旅人會搖曳、遠望並擺動手臂，不再一動不動。
 - The car shortcut and Reduce motion buttons are retired. Reduced motion follows the system preference. The touch menu button now matches the other round buttons, and the D-pad and Jump turn more transparent.
 - 移除车旁快捷按钮与减少动态按钮，动态效果跟随系统偏好；触控菜单按钮与其他圆形按钮同尺寸，方向键和跳跃键更加通透。
 
