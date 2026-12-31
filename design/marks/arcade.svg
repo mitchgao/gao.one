@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>高 · 存档点</title>
+  <defs>
+    <path id="block" fill-rule="evenodd" d="M9 2H13V5H21V8H1V5H9ZM4 9H18V14H4ZM7 11V12H15V11ZM2 15H20V24H17V18H5V24H2ZM7 19H15V24H7ZM9 21V22H13V21Z"/>
+    <path id="wing" d="M0 0V-20H10V-15H15V-5H5V0Z"/>
+  </defs>
+  <g id="gao" transform="translate(7 0)">
+    <g transform="scale(4.75)" shape-rendering="crispEdges" stroke-linejoin="miter">
+      <use href="#block" y=".9" fill="#192b55" stroke="#192b55" stroke-width="3"/>
+      <use href="#block" fill="#20355d" stroke="#20355d" stroke-width="2.4"/>
+      <use href="#block" fill="#fffbdd"/>
+      <path d="M1 5H21V8H1ZM9 2H13V5H9Z" fill="#ffcb36"/>
+      <path d="M1 7H21V8H1ZM7 23H15V24H7Z" fill="#ff9737"/>
+      <path d="M4 13H18V14H4ZM2 23H5V24H2ZM17 23H20V24H17ZM5 17H17V18H5Z" fill="#79dee3"/>
+      <path d="M2 5H6V6H2ZM10 2H12V3H10Z" fill="#fff"/>
+    </g>
+    <g transform="translate(93 24) rotate(-5)" stroke="#142a50" stroke-width="3">
+      <g id="seal-rotor">
+        <use href="#wing" fill="#ff695a"/><use href="#wing" transform="rotate(90)" fill="#fffed6"/>
+        <use href="#wing" transform="rotate(180)" fill="#ff695a"/><use href="#wing" transform="rotate(270)" fill="#fffed6"/>
+        <rect x="-5" y="-5" width="10" height="10" fill="#ffda39"/>
+      </g>
+    </g>
+  </g>
+</svg>

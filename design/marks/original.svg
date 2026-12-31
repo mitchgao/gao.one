@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 132 128" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gao-coral" x2="0" y2="1">
+      <stop stop-color="#ff9a76"/><stop offset=".6" stop-color="#ff6357"/><stop offset="1" stop-color="#eb3845"/>
+    </linearGradient>
+    <linearGradient id="gao-cream" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".72" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd789"/>
+    </linearGradient>
+    <linearGradient id="gao-honey" x2="0" y2="1">
+      <stop stop-color="#fff78c"/><stop offset=".55" stop-color="#ffcc39"/><stop offset="1" stop-color="#ff8829"/>
+    </linearGradient>
+    <path id="gao-body" d="M35 27Q36 23 34 17Q32 13 39 12L45 11Q52 -2 59 11Q74 10 67 22L68 26L83 27Q97 27 96 36Q96 44 86 45L82 46Q88 61 81 67Q94 68 95 81L96 99Q96 114 84 114Q78 114 74 108H34Q22 120 13 111Q9 108 10 98L11 82Q11 70 24 68Q17 58 22 47Q8 48 8 37Q7 28 20 28Z"/>
+    <path id="gao-blade" d="M0 0Q-9 -6 -12 -14Q-12 -18 -2 -23Q3 -26 5 -21Q9 -11 0 0Z"/>
+    <g id="gao-wheel">
+      <use href="#gao-blade" fill="#ffcf3a"/>
+      <use href="#gao-blade" transform="rotate(90)" fill="#6be4d7"/>
+      <use href="#gao-blade" transform="rotate(180)" fill="#ff8275"/>
+      <use href="#gao-blade" transform="rotate(270)" fill="#fff8d9"/>
+    </g>
+  </defs>
+  <g id="gao" transform="rotate(-6 52 58)" fill="#302345" stroke="#302345">
+    <!-- A die-cut edge keeps the letter readable against the moving scenery. -->
+    <use href="#gao-body" stroke="#fffdf0" stroke-width="12"/>
+    <use href="#gao-body" stroke-width="5"/>
+    <path fill="url(#gao-coral)" stroke-width="3" d="M10 36Q10 31 17 30Q53 25 88 30C98 31 96 44 87 43Q52 40 17 44Q10 44 10 36Z"/>
+    <path fill="none" stroke="#ffcead" stroke-width="2.8" d="M17 35Q22 34 29 34M34 33.5L36 33.4"/>
+    <!-- The dot above 高 is a small lucky star. -->
+    <path fill="url(#gao-honey)" stroke-width="3.5" d="M48 9Q52 1 56 9L59 14L65 15Q71 16 66 21L62 25L62.5 30Q63 36 57 33L52 30L46 33Q40 35 41.5 29L42 25L37 20Q33 15 40 14L45 13Z"/>
+    <path fill="none" stroke="#fffacf" stroke-width="2.6" d="M51 12L48 17L44 18"/>
+    <!-- Upper counter and the little face. -->
+    <path fill="url(#gao-cream)" stroke-width="3.5" fill-rule="evenodd" d="M22 54Q22 44 32 44H72Q82 44 82 54V59Q82 68 73 68H31Q22 68 22 59ZM34 56Q34 50 41 50H63Q70 50 70 56Q70 62 63 62H41Q34 62 34 56Z"/>
+    <g id="gao-eyes" fill="#fffdf0" stroke="none">
+      <ellipse cx="43" cy="55.5" rx="2.2" ry="3.1"/><ellipse cx="61" cy="55.5" rx="2.2" ry="3.1"/>
+    </g>
+    <path fill="none" stroke="#fffdf0" stroke-width="1.8" d="M49.5 56.5Q52 60 54.5 56.5"/>
+    <path fill="none" stroke="#ff8c93" stroke-width="2" d="M37 58H39M65 58H67"/>
+    <!-- Rounded lower enclosure with a curled right stroke. -->
+    <path fill="url(#gao-cream)" stroke-width="4" d="M13 82Q13 70 26 70H79Q92 70 92 82L93 101Q93 111 84 111Q75 111 72 105Q70 101 78 99V85Q78 81 74 81H32Q27 81 27 86V103Q27 111 19 111Q11 111 12 102Z"/>
+    <path fill="url(#gao-honey)" stroke-width="3" fill-rule="evenodd" d="M32 92Q32 85 40 85H65Q73 85 73 92V98Q73 105 65 105H40Q32 105 32 98ZM45 95Q45 98 48 98H57Q60 98 60 95Q60 92 57 92H48Q45 92 45 95Z"/>
+    <path fill="none" stroke="#fff8bc" stroke-width="2.5" d="M37 92Q37 89 42 89H45"/>
+  </g>
+  <g transform="translate(102 32)" stroke="#302345" stroke-width="2.8">
+    <g id="seal-rotor">
+      <use href="#gao-wheel" stroke="#fffdf0" stroke-width="8"/>
+      <use href="#gao-wheel"/>
+      <path fill="#fff" opacity=".55" stroke="none" d="M0 -3L-10 -15L1 -21ZM3 0L15 -10L21 1ZM0 3L10 15L-1 21ZM-3 0L-15 10L-21 -1Z"/>
+    </g>
+    <circle r="7" fill="#ffb32d"/><circle r="3.3" fill="#fffbc0" stroke="none"/>
+  </g>
+  <path fill="#fff6a3" stroke="#fffef4" stroke-width="2" d="M114 63Q115 72 123 73Q115 75 114 83Q112 75 105 73Q112 72 114 63Z"/>
+</svg>

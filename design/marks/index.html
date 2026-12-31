@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GAO · Simply Us — 标志试戴</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #172e40;
+        background: #faf9f5;
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+      }
+      button {
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        font: inherit;
+        padding: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid #ea8531;
+        outline-offset: 3px;
+      }
+      main {
+        width: min(1140px, 93%);
+        margin: auto;
+        padding: 32px 0;
+      }
+      header,
+      nav,
+      footer,
+      .label,
+      .controls,
+      .tabs {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer,
+      .label {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      h1 {
+        font:
+          500 clamp(22px, 3vw, 35px)/1.18 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+      nav,
+      .tabs {
+        border-radius: 99px;
+        padding: 4px;
+        background: #e9eae4;
+        gap: 3px;
+      }
+      nav button,
+      .tabs button,
+      .back {
+        border-radius: 99px;
+        padding: 7px 18px;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      [aria-pressed='true'],
+      .back {
+        background: #18384a;
+        color: white;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px 18px;
+      }
+      .card {
+        border-radius: 18px;
+        text-align: left;
+      }
+      .scene {
+        isolation: isolate;
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1.57;
+        overflow: hidden;
+        border-radius: 18px;
+        background: linear-gradient(154deg, #387bbb 0%, #61acdf 55%, #8dd6ed);
+      }
+      .scene::before,
+      .scene::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(
+            ellipse 25% 34% at -6% 88%,
+            #fff 97%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 18% 22% at 19% 98%,
+            #fff 97%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 34% 26% at 39% 120%,
+            #fff 97%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 21% 25% at 108% 115%,
+            #fff 97%,
+            transparent 100%
+          );
+        opacity: 0.34;
+      }
+      .scene::after {
+        opacity: 0.43;
+        transform: translate(-5%, 9%) scale(1.18);
+      }
+      .night .scene {
+        background:
+          radial-gradient(ellipse at 80% 120%, #5374a0, transparent 55%),
+          linear-gradient(155deg, #0b1834, #203e6a);
+      }
+      .night .scene::before {
+        opacity: 0.07;
+      }
+      .night .scene::after {
+        opacity: 0.5;
+        background:
+          radial-gradient(1.3px 1.3px at 40% 70%, white, transparent),
+          radial-gradient(2px 2px at 7% 22%, white, transparent);
+        background-size:
+          73px 49px,
+          123px 93px;
+      }
+      .mark {
+        display: block;
+        width: 46px;
+        aspect-ratio: 1;
+        filter: drop-shadow(0 2px 5px #13283a63);
+      }
+      .scene .mark {
+        width: 43%;
+        transition: transform 0.28s ease;
+        filter: drop-shadow(0 6px 6px #16395034);
+      }
+      .card:hover .scene .mark {
+        transform: translateY(-3px) scale(1.04);
+      }
+      .label {
+        padding: 12px 10px 0 4px;
+      }
+      .name {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        font-size: 16px;
+      }
+      b {
+        font:
+          600 14px/27px Georgia,
+          serif;
+        display: inline-block;
+        width: 27px;
+        background: #e4eae7;
+        text-align: center;
+        border-radius: 50%;
+      }
+      .label small {
+        color: #647783;
+        font-size: 13px;
+      }
+      footer {
+        margin-top: 26px;
+        padding: 17px 2px 0;
+        border-top: 1px solid #dadeda;
+        font-size: 13px;
+        color: #58707c;
+      }
+      footer button {
+        color: #18384a;
+        text-decoration: underline;
+        text-underline-offset: 0.23em;
+      }
+      dialog {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        background: #244865;
+        color: #173749;
+      }
+      dialog::backdrop {
+        background: #153447;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .controls {
+        position: absolute;
+        bottom: 4vh;
+        left: 50%;
+        translate: -50% 0;
+        gap: 10px;
+        box-shadow: 0 8px 32px #00143644;
+        padding: 8px;
+        background: #faf9f5;
+        border-radius: 50px;
+        white-space: nowrap;
+        width: max-content;
+        max-width: 96%;
+      }
+      .tabs {
+        background: transparent;
+        gap: 3px;
+        padding: 0;
+      }
+      .tabs button {
+        padding: 0 8px;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        font: 600 14px Georgia;
+      }
+      .tabs .mark {
+        width: 36px;
+      }
+      #theme {
+        padding: 0 12px;
+        font-size: 14px;
+      }
+      @media (max-width: 750px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 18px 10px;
+        }
+        .scene {
+          aspect-ratio: 1.2;
+        }
+        .scene .mark {
+          width: 56%;
+        }
+        .label {
+          padding: 9px 0 0;
+        }
+        .name {
+          font-size: 14px;
+          gap: 6px;
+        }
+        .label small {
+          font-size: 11px;
+        }
+        b {
+          width: 20px;
+          font: 600 12px/20px Georgia;
+        }
+        nav button,
+        .back {
+          padding: 6px 12px;
+          font-size: 13px;
+        }
+        main {
+          padding-top: 22px;
+        }
+        header {
+          margin-bottom: 18px;
+        }
+        .controls {
+          gap: 4px;
+          padding: 5px;
+          bottom: 12vh;
+        }
+        .tabs button {
+          width: 29px;
+          height: 33px;
+          justify-content: center;
+          padding: 0;
+        }
+        .tabs .mark {
+          display: none;
+        }
+        #theme {
+          padding: 0 5px;
+          font-size: 12px;
+        }
+        footer {
+          margin-top: 16px;
+          font-size: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scene .mark {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>GAO <i>· Simply Us</i></h1>
+        <nav aria-label="背景">
+          <button id="day" aria-pressed="true">晴昼</button
+          ><button id="night" aria-pressed="false">星夜</button>
+        </nav>
+      </header>
+      <div class="grid"></div>
+      <footer>
+        <span>点击图标试用，按 ← → 切换款式</span
+        ><button id="original">查看原版</button>
+      </footer>
+    </main>
+    <dialog aria-label="首页预览">
+      <iframe title="GAO · Simply Us"></iframe>
+      <div class="controls">
+        <button class="back">返回</button>
+        <div class="tabs"></div>
+        <button id="theme">切到夜晚</button>
+      </div>
+    </dialog>
+    <script type="module">
+      const $ = (selector) => document.querySelector(selector)
+      const items = [
+        ['breeze', '风语', '轻盈手写'],
+        ['stamp', '朱砂', '现代印章'],
+        ['cottage', '风车屋', '童话建筑'],
+        ['orbit', '夜航', '星空徽章'],
+        ['arcade', '存档点', '像素冒险'],
+        ['mochi', '云朵', '软萌精灵'],
+        ['original', '原版', ''],
+      ]
+      const logos = await Promise.all(
+        items.map(async ([key]) => {
+          const response = await fetch(
+            key === 'cottage' ? '/seal.svg' : './' + key + '.svg',
+          )
+          if (!response.ok) throw new Error(key)
+          return response.text()
+        }),
+      )
+      const dialog = $('dialog')
+      const frame = $('iframe')
+      const letters = 'ABCDEF'
+      let chosen = 0
+      let dark = false
+      function mark(i) {
+        const m = document.createElement('span')
+        m.className = 'mark'
+        m.setAttribute('aria-hidden', 'true')
+        // Isolate each mark's local SVG definitions.
+        const shadow = m.attachShadow({ mode: 'open' })
+        shadow.innerHTML =
+          `<style>
+    svg{width:100%;height:100%;display:block;overflow:visible}
+    @media (prefers-reduced-motion:no-preference){
+      #seal-rotor{transform-origin:0 0;animation:turn 6s linear infinite}
+      @keyframes turn{to{transform:rotate(360deg)}}
+      #gao-eyes{transform-origin:center;transform-box:fill-box;animation:blink 5s infinite}
+      @keyframes blink{0%,84%,89%,100%{transform:scaleY(1)}87%{transform:scaleY(.1)}}
+    }
+  </style>` + logos[i]
+        return m
+      }
+      items.forEach(([, name, desc], i) => {
+        const tab = document.createElement('button')
+        tab.textContent = letters[i] || '原'
+        tab.setAttribute('aria-label', name)
+        tab.title = name
+        tab.onclick = () => choose(i)
+        tab.append(mark(i))
+        $('.tabs').append(tab)
+        if (i === 6) return
+        const card = document.createElement('button')
+        card.className = 'card'
+        card.innerHTML = `<span class="scene"></span><span class="label"><span class="name"><b>${letters[i]}</b>${name}</span><small>${desc}</small></span>`
+        card.querySelector('.scene').append(mark(i))
+        card.onclick = () => openScene(i)
+        $('.grid').append(card)
+      })
+      function choose(i) {
+        chosen = (i + items.length) % items.length
+        Array.from($('.tabs').children).forEach((tab, k) =>
+          tab.setAttribute('aria-pressed', k === chosen),
+        )
+        const home = frame.contentDocument?.querySelector('#home')
+        const rotor = home?.querySelector('#seal-rotor')
+        if (!rotor) return
+        // Keep the live game's wind and mill controls connected to the new sails.
+        home.innerHTML = logos[chosen]
+        const sails = home.querySelector('#seal-rotor')
+        for (const { name } of [...rotor.attributes]) {
+          if (!['id', 'transform'].includes(name)) rotor.removeAttribute(name)
+        }
+        for (const { name, value } of sails.attributes)
+          rotor.setAttribute(name, value)
+        rotor.replaceChildren(...sails.childNodes)
+        sails.replaceWith(rotor)
+        home.firstElementChild.setAttribute('aria-hidden', 'true')
+      }
+      function setTheme(night) {
+        dark = night
+        document.body.classList.toggle('night', dark)
+        $('#day').setAttribute('aria-pressed', !night)
+        $('#night').setAttribute('aria-pressed', night)
+        $('#theme').textContent = night ? '切到白天' : '切到夜晚'
+        const doc = frame.contentDocument
+        const scrub = doc?.querySelector('#scrub')
+        if (!scrub) return
+        doc.querySelectorAll('#skies button')[1]?.click()
+        scrub.value = night ? 1320 : 720
+        scrub.dispatchEvent(new Event('input'))
+        doc.querySelector('#hint').classList.remove('on')
+      }
+      function keys(e) {
+        if (
+          !dialog.open ||
+          e.target.matches('input') ||
+          frame.contentDocument?.querySelector('dialog[open]')
+        )
+          return
+        if (e.key === 'Escape') {
+          dialog.close()
+          return
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          e.stopPropagation()
+          choose(chosen + (e.key === 'ArrowRight' ? 1 : -1))
+        }
+      }
+      function openScene(i) {
+        dialog.showModal()
+        choose(i)
+        frame.src = '/'
+      }
+      frame.onload = () => {
+        if (!dialog.open || !frame.contentDocument?.querySelector('#home'))
+          return
+        choose(chosen)
+        setTheme(dark)
+        frame.contentWindow.addEventListener('keydown', keys, true)
+      }
+      window.addEventListener('keydown', keys)
+      dialog.onclose = () => frame.removeAttribute('src')
+      $('.back').onclick = () => dialog.close()
+      $('#theme').onclick = () => setTheme(!dark)
+      $('#day').onclick = () => setTheme(false)
+      $('#night').onclick = () => setTheme(true)
+      $('#original').onclick = () => openScene(6)
+    </script>
+  </body>
+</html>

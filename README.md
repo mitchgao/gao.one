@@ -13,6 +13,8 @@ npm run dev
 
 The default entrance starts at the house on New York time. Both entrances pair the 高 favicon with the tab title “GAO · Simply Us”. The optional `/#us` entrance pans from the pier when motion is enabled. The page reads and removes the fragment. This entrance depends on the redirect preserving the fragment.
 
+The 高 cottage logo in `public/seal.svg` shares the windmill speed changes and lantern switch with the house. Its four windows brighten after dusk. For a local comparison of the six design options and the previous logo, open `/design/marks/` on the development server. This gallery is excluded from the production build.
+
 ## Exploring
 
 - Drag horizontally or use the side arrows to travel. Tap the sky to fly. A/D and the arrow keys move the bird, Space makes it jump and E activates a nearby object.

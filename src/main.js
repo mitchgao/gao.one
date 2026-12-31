@@ -576,6 +576,7 @@ function update() {
   stage.style.setProperty('--people', 1 - night * 0.18 - weather.cover * 0.05)
   const lights = lightOverride ?? night > 0.35
   $('#lamp').setAttribute('aria-pressed', String(lights))
+  badge.dataset.lit = String(lights)
   const evening = hour < 6 ? hour + 24 : hour
   const levels = rooms.map((_, i) => {
     // The four windows warm up and go dark at slightly different times.
@@ -818,7 +819,7 @@ function loop(time) {
     (7 + weather.speed * 0.8) *
     Math.sin((weather.direction * Math.PI) / 180)
   spin += delta * (0.17 + weather.speed * 0.019 + boost)
-  // The little pinwheel shares the house windmill's gusts, at twice its speed.
+  // The logo shares the house windmill's gusts, at twice its speed.
   if (delta)
     rotor.setAttribute('transform', `rotate(${((spin * 360) / Math.PI) % 360})`)
   boost = Math.max(0, boost - dt * 3)

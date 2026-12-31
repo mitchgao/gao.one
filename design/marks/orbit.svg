@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>高 · 夜航</title>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#244b78"/><stop offset="1" stop-color="#14274c"/>
+    </linearGradient>
+    <path id="ray" d="M0 -1Q-6 -6 0 -18Q1 -11 7 -9Z"/>
+    <path id="sparkle" d="M0 -7Q1 -1 5 0Q1 1 0 7Q-1 1 -5 0Q-1 -1 0 -7"/>
+  </defs>
+  <g id="gao">
+    <circle cx="64" cy="64" r="58" fill="url(#night)" stroke="#fff2c4" stroke-width="4"/>
+    <path d="M34 22A52 52 0 0 0 15 48M94 22A52 52 0 0 1 113 48M15 81A52 52 0 0 0 113 81" stroke="#e9b765" stroke-width="2" fill="none"/>
+    <g fill="#ffdf83">
+      <use href="#sparkle" x="16" y="64"/><use href="#sparkle" x="112" y="64"/>
+      <g transform="translate(64 26) scale(.81)">
+        <g id="seal-rotor"><use href="#ray"/><use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(270)"/><circle r="2.8" fill="#fff6d8"/></g>
+      </g>
+    </g>
+    <g stroke="#fff4d2" stroke-width="7" fill="none">
+      <path d="M29 40L48 37M99 40L80 37"/>
+      <path d="M41 60V48Q64 45 87 48V60Z"/>
+      <path d="M32 90V70H96V90"/>
+      <path d="M48 81H80V93Q64 98 48 93Z"/>
+    </g>
+    <path d="M49 104Q64 109 79 104" stroke="#f4c365" stroke-width="3" fill="none"/>
+  </g>
+</svg>

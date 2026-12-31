@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>高 · 云朵</title>
+  <defs>
+    <path id="puff" d="M28 57C4 57 1 33 20 29C24 12 42 12 52 17C65 2 89 8 94 23C120 18 129 52 104 57C115 67 112 77 107 81C132 114 108 130 88 115C74 122 53 122 40 115C17 130 -4 112 20 81C14 71 18 61 28 57Z"/>
+    <path id="petal" d="M0 0C-12 -8 -8 -23 2 -22C12 -20 10 -6 0 0Z"/>
+    <linearGradient id="fluff" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".76" stop-color="#fffdf4"/><stop offset="1" stop-color="#e6f7f5"/></linearGradient>
+  </defs>
+  <g id="gao" transform="rotate(-4 64 66)">
+    <use href="#puff" y="3" fill="#76c7d3"/>
+    <use href="#puff" fill="url(#fluff)"/>
+    <g fill="none" stroke="#17445b" stroke-width="9">
+      <path d="M24 44Q63 39 104 44"/>
+      <path d="M28 104L29 94Q30 81 45 81H83Q99 81 99 96L100 104"/>
+    </g>
+    <rect x="33" y="51" width="62" height="22" rx="11" fill="#17445b"/>
+    <g id="gao-eyes" fill="white"><ellipse cx="53" cy="62" rx="3.5" ry="5"/><ellipse cx="75" cy="62" rx="3.5" ry="5"/></g>
+    <path d="M23 66H27M101 66H105" stroke="#ff9a8f" stroke-width="5.5"/>
+    <rect x="44" y="90" width="40" height="21" rx="10.5" fill="#17445b"/>
+    <rect x="54" y="97" width="20" height="7" rx="3.5" fill="#fffdf4"/>
+    <g transform="translate(64 22) rotate(22) scale(.82)" fill="#ffab20">
+      <g id="seal-rotor">
+        <use href="#petal"/><use href="#petal" transform="rotate(90)"/>
+        <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(270)"/>
+        <circle r="6" fill="#ff6241"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -70,7 +70,7 @@ try {
     assert.equal(await page.title(), 'GAO · Simply Us')
     assert.equal(
       await page.getAttribute('link[rel="icon"]', 'href'),
-      '/favicon.svg',
+      '/favicon.svg?v=windmill',
     )
     if (width === 1440) {
       // Cycle the same cached roadside tiles back to winter. Sample the garden
@@ -122,19 +122,20 @@ try {
     assert.equal(await page.locator('#dial').isVisible(), false)
     await tap('#menu')
     assert.equal(await page.locator('#settings #dial').isVisible(), true)
-    await page.locator('#scrub').evaluate((el) => {
-      el.value = 660
-      el.dispatchEvent(new Event('input'))
-    })
+    const selectTime = (minutes) =>
+      page.locator('#scrub').evaluate((el, value) => {
+        el.value = value
+        el.dispatchEvent(new Event('input'))
+      }, minutes)
+    await selectTime(1320)
+    assert.equal(await page.getAttribute('#home', 'data-lit'), 'true')
+    await selectTime(660)
+    assert.equal(await page.getAttribute('#home', 'data-lit'), 'false')
     assert.equal(await page.textContent('time'), '11:00')
     await tap('#close')
     assert.equal(await page.locator('#dial').isVisible(), false)
     const rotor = page.locator('#seal-rotor')
-    const eyes = page.locator('#home #gao-eyes')
-    assert.equal(
-      await eyes.evaluate((el) => getComputedStyle(el).animationName),
-      width === 390 ? 'none' : 'gao-blink',
-    )
+    assert.equal(await page.locator('#home #seal-windows rect').count(), 4)
     if (width === 390) {
       // The badge respects reduced motion.
       assert.equal(await rotor.getAttribute('transform'), null)

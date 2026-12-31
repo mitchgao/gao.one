@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>高 · 朱砂</title>
+  <defs>
+    <path id="fold" d="M1 -1V-14L13 -7Z"/>
+  </defs>
+  <g id="gao" transform="rotate(-5 64 64)">
+    <rect x="9" y="9" width="110" height="110" rx="26" fill="#ed4930" stroke="#fff5d9" stroke-width="6"/>
+    <g fill="#fff6db">
+      <path d="M22 36Q22 29 29 29H44V39H22ZM84 29H99Q106 29 106 36V39H84Z"/>
+      <path fill-rule="evenodd" d="M31 45H97V60Q97 67 90 67H38Q31 67 31 60ZM42 53V59H86V53Z"/>
+      <path d="M22 100V83Q22 73 32 73H96Q106 73 106 83V99Q106 106 99 106H95V83H33V106H29Q22 106 22 100Z"/>
+      <path fill-rule="evenodd" d="M39 89H89V106H39ZM49 95V100H79V95Z"/>
+      <g transform="translate(64 29) scale(.88)">
+        <g id="seal-rotor">
+          <use href="#fold"/><use href="#fold" transform="rotate(90)"/>
+          <use href="#fold" transform="rotate(180)"/><use href="#fold" transform="rotate(270)"/>
+          <circle r="3"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

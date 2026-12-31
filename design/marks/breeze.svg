@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>高 · 风语</title>
+  <defs>
+    <path id="ink" fill-rule="evenodd" d="M14 38C10 38 8 36 8 33Q8 28 15 28L43 27Q48 27 48 33Q48 38 42 38ZM86 38C79 38 79 27 85 27L112 28C122 28 121 38 113 38ZM45 45H83C103 45 103 70 83 70H45C25 70 25 45 45 45ZM46 54C40 54 40 61 46 61H82C88 61 88 54 82 54ZM17 112L18 95Q19 77 38 77H92Q112 77 111 96L110 107C109 125 90 121 92 114Q92 111 96 110Q99 110 99 105V96Q99 87 90 87H40Q30 87 30 97L29 113C28 122 16 121 17 112ZM53 94H76C93 94 93 118 76 118H53C36 118 36 94 53 94ZM54 102C49 102 49 110 54 110H75C80 110 80 102 75 102Z"/>
+    <path id="leaf" d="M0 -1C-1 -15 6 -21 17 -20C17 -10 13 -3 0 -1Z"/>
+  </defs>
+  <g id="gao" transform="translate(5) skewX(-4)">
+    <use href="#ink" y="3" fill="#13536e"/>
+    <use href="#ink" fill="#fffef6"/>
+    <g transform="translate(64 23) rotate(-19) scale(.72)">
+      <g id="seal-rotor">
+        <use href="#leaf" fill="#ffdc62"/>
+        <use href="#leaf" transform="rotate(90)" fill="#fff9db"/>
+        <use href="#leaf" transform="rotate(180)" fill="#ffdc62"/>
+        <use href="#leaf" transform="rotate(270)" fill="#fff9db"/>
+        <circle r="4" fill="#fff9db"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -295,21 +295,14 @@ i,
   width: 100%;
   overflow: visible;
 }
-#gao-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gao-blink 5.8s ease-in-out infinite;
+#seal-windows {
+  transition:
+    fill 0.6s,
+    filter 0.6s;
 }
-@keyframes gao-blink {
-  0%,
-  69%,
-  73%,
-  100% {
-    transform: scaleY(1);
-  }
-  71% {
-    transform: scaleY(0.12);
-  }
+#home[data-lit='true'] #seal-windows {
+  fill: #fff9bb;
+  filter: drop-shadow(0 0 4px #ff9b28);
 }
 .row svg,
 #dial svg,
