@@ -70,7 +70,7 @@ try {
     assert.equal(await page.title(), 'GAO · Simply Us')
     assert.equal(
       await page.getAttribute('link[rel="icon"]', 'href'),
-      '/favicon.svg?v=windmill2',
+      '/seal.svg',
     )
     if (width === 1440) {
       // Cycle the same cached roadside tiles back to winter. Sample the garden
