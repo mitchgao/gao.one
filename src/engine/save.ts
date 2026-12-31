@@ -1,9 +1,11 @@
+import { normalizeLook, type Look } from '../roster/wardrobe.ts'
 import { species, type Species } from '../pets/motion.ts'
 import type { Equipment, Point } from './schema.ts'
 export const key = 'gao.save'
 type Member = {
   level: number
   nickname?: string
+  look: Look
   hudsonX?: number
   hp?: number
   mp?: number
@@ -70,6 +72,7 @@ export function migrate(
       xp: Number.isSafeInteger(m?.xp) && m.xp >= 0 && m.xp < 100 ? m.xp : 0,
       points: Number.isSafeInteger(m?.points) && m.points > 0 ? m.points : 0,
       nickname: nickname(m?.nickname),
+      look: normalizeLook(m?.look),
       hudsonX: Number.isFinite(m?.hudsonX) ? m.hudsonX : undefined,
       hp: Number.isFinite(m?.hp) && m.hp! > 0 ? m.hp : undefined,
       mp: Number.isFinite(m?.mp) && m.mp! >= 0 ? m.mp : undefined,

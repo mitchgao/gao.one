@@ -1,3 +1,4 @@
+import { palette } from './roster/dress.ts'
 import { pins } from './roster/kits.ts'
 import { cast, growthAt } from './roster/index.ts'
 import { outfit, infant, crawling } from './roster/art.ts'
@@ -143,6 +144,45 @@ function rig(button, person, index) {
   }
 }
 
+export function attachPin(a, pin) {
+  a.button.querySelector('.equipped')?.remove()
+  const art = pins.get(pin)?.layer
+  if (art) {
+    const parent = a.button.querySelector(a.size ? '.torso' : 'svg')
+    const pos = a.movement
+      ? 'translate(80 92) scale(.70)'
+      : a.size
+        ? 'translate(103 141) scale(.73)'
+        : 'translate(50 101) scale(.86)'
+    parent.insertAdjacentHTML(
+      'beforeend',
+      `<g class="equipped" transform="${pos}">${art('idle', 1, a.size)}</g>`,
+    )
+  }
+}
+// Bind the same articulated artwork for the scene and fitting room. Only a
+// committed change of look replaces the scene nodes.
+export function mountFigure(a, look, year) {
+  const { button } = a
+  const crawler = a.movement?.mode === 'crawl'
+  a.clothes = look
+  const svg = crawler
+    ? crawling(a, look)
+    : a.size
+      ? outfit(a, a.size < 0.75, look)
+      : infant(a, look)
+  button.innerHTML =
+    a.skin === '#ffdaad' ? svg : svg.replaceAll('#ffdaad', a.skin)
+  const figure = button.firstElementChild
+  figure.style.cssText = palette(look, a)
+  if (year >= a.silver) figure.style.setProperty('--hair', '#888489')
+  a.pose = crawler
+    ? crawlRig(button)
+    : a.size
+      ? rig(button, a, a.positionIndex ?? 0)
+      : null
+}
+
 export function travelers(root, year, interact) {
   const people = cast.map((p) => ({ ...p, ...growthAt(p, year) }))
   const walkers = people.filter((p) => p.size > 0)
@@ -152,16 +192,6 @@ export function travelers(root, year, interact) {
     button.className = crawler ? 'walker crawler' : p.size ? 'walker' : 'baby'
     button.dataset.style = p.prop
     button.dataset.traveler = p.id
-    button.innerHTML = crawler
-      ? crawling(p)
-      : p.size
-        ? outfit(p, p.size < 0.75)
-        : infant(p)
-    button.style.setProperty('--coat', p.coat)
-    button.style.setProperty('--hair', p.hairColor)
-    if (p.skin !== '#ffdaad')
-      button.innerHTML = button.innerHTML.replaceAll('#ffdaad', p.skin)
-    if (year >= p.silver) button.style.setProperty('--hair', '#888489')
     button.style.setProperty('--delay', -i * 1.46 + 's')
     const wrap = document.createElement('div')
     wrap.className = 'actor'
@@ -173,7 +203,7 @@ export function travelers(root, year, interact) {
       wrap,
       button,
       index,
-      pose: crawler ? crawlRig(button) : p.size ? rig(button, p, i) : null,
+      positionIndex: i,
       facing: 1,
       wait: 1 + i * 1.5,
       reaction: 0,
@@ -232,23 +262,15 @@ export function travelers(root, year, interact) {
   ) {
     const lead = walker(data.selected)
     for (const a of actors) {
-      const pin = data.roster[a.id].equipment.accessory1
+      const record = data.roster[a.id]
+      const pin = record.equipment.accessory1
+      if (a.clothes !== record.look || !a.button.firstChild) {
+        mountFigure(a, record.look, year)
+        a.pin = undefined
+      }
       if (pin !== a.pin) {
         a.pin = pin
-        a.button.querySelector('.equipped')?.remove()
-        const art = pins.get(pin)?.layer
-        if (art) {
-          const parent = a.button.querySelector(a.size ? '.torso' : 'svg')
-          const pos = a.movement
-            ? 'translate(80 92) scale(.70)'
-            : a.size
-              ? 'translate(103 141) scale(.73)'
-              : 'translate(50 101) scale(.86)'
-          parent.insertAdjacentHTML(
-            'beforeend',
-            `<g class="equipped" transform="${pos}">${art('idle', 1, a.size)}</g>`,
-          )
-        }
+        attachPin(a, pin)
       }
       if (!a.size) continue
       const active = a === lead

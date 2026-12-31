@@ -1,6 +1,8 @@
+import { sockets } from './wardrobe.ts'
 import { items, skills } from '../engine/registry.ts'
 import type {
   ItemDefinition,
+  Slot,
   SkillDefinition,
   Stats,
   Text,
@@ -92,4 +94,54 @@ export const pins = items([
   pin('wing', ['Wind pin', '疾风徽章'], kite, '#c56b24', { speed: 40 }),
   pin('rose', ['Rose pin', '玫瑰徽章'], flower, '#b24258', { hp: 25 }),
   pin('moon', ['Wish pin', '星愿徽章'], star, '#307669', { jump: 45 }),
+])
+
+// Functional gear has one owner per item. Cosmetic choices live in the closet.
+type FieldSlot = Exclude<Slot, 'accessory1'>
+function fieldItem(
+  id: string,
+  slot: FieldSlot,
+  name: Text,
+  stats: Partial<Stats>,
+): ItemDefinition & { slot: Slot } {
+  const socket =
+    slot === 'bag'
+      ? 'back'
+      : slot === 'tool'
+        ? 'hand'
+        : slot === 'accessory2'
+          ? 'accessory'
+          : slot
+  return {
+    id,
+    slot,
+    name,
+    stats,
+    description: name,
+    icon: sockets[socket][2],
+    category: slot === 'accessory2' ? 'accessory' : slot,
+    source: 'starter',
+    rarity: 'common',
+    flags: [],
+    price: 0,
+    stackable: false,
+  }
+}
+export const supplies = [
+  fieldItem('trailHat', 'hat', ['Trail hat', '远足帽'], { hp: 5 }),
+  fieldItem('windbreaker', 'top', ['Windbreaker', '轻便风衣'], { hp: 10 }),
+  fieldItem('hikers', 'bottom', ['Hiking pants', '登山裤'], { speed: 8 }),
+  fieldItem('runners', 'shoes', ['Track shoes', '疾跑鞋'], { speed: 24 }),
+  fieldItem('springs', 'shoes', ['Spring boots', '弹跳靴'], { jump: 32 }),
+  fieldItem('flask', 'bag', ['Water pack', '水袋背包'], { mp: 10 }),
+  fieldItem('staff', 'tool', ['Hiking pole', '登山杖'], { jump: 12 }),
+  fieldItem('charm', 'accessory2', ['River charm', '河畔护符'], {
+    hp: 5,
+    mp: 5,
+  }),
+]
+export const gearItems = items([...pins.values(), ...supplies])
+export const gearSlots = new Map<string, Slot>([
+  ...Array.from(pins.keys(), (id) => [id, 'accessory1'] as const),
+  ...supplies.map((i) => [i.id, i.slot] as const),
 ])

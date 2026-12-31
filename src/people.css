@@ -54,7 +54,8 @@
 }
 
 .walker,
-.baby {
+.baby,
+.try-figure {
   --trim: #ffbd53;
   --pants: #263f59;
   --boot: #914c32;
@@ -84,17 +85,20 @@
     filter: brightness(calc(var(--people, 1) + 0.12));
   }
 }
-[data-traveler='runner'] {
+[data-traveler='runner'],
+[data-model='runner'] {
   --trim: #fff2bd;
   --pants: #264660;
   --boot: #ea4429;
 }
-[data-traveler='dreamer'] {
+[data-traveler='dreamer'],
+[data-model='dreamer'] {
   --trim: #ffdc91;
   --pants: #492d50;
   --boot: #a83649;
 }
-[data-traveler='star'] {
+[data-traveler='star'],
+[data-model='star'] {
   --trim: #ffdb75;
   --pants: #116b73;
   --boot: #e9912f;
@@ -210,5 +214,25 @@
 @keyframes gust-tail {
   to {
     translate: -3px -5px;
+  }
+}
+
+.restyled .original-style {
+  display: none;
+}
+.outfit-fx {
+  pointer-events: none;
+}
+html:not(.still) .outfit-fx {
+  animation: outfit-glimmer 1.65s ease-in-out infinite alternate;
+}
+@keyframes outfit-glimmer {
+  from {
+    opacity: 0.55;
+    translate: 0 3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 -8px;
   }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.0-beta.8 · 2026-12-31 · Playtest / 测试版
+
+- Tap the portrait or press P to try 22 styles across ten slots. Turn, walk or crawl in the preview and save each traveler's look separately.
+- 点击头像或按 P 打开衣柜。十个部位共 22 款外观，可以预览转身、走路或爬行，给每位家人单独保存搭配。
+- Equip eight new items alongside the four pins. Gear bonuses stay with the wearer when you change outfits.
+- 新增八件装备，能与原有的四枚徽章搭配使用。换装时保留角色的装备加成。
+
 ## v2.0.0-beta.7 · 2026-12-31 · Playtest / 测试版
 
 - Click or tap open scenery to walk to the star. Use Jump or Space to jump.

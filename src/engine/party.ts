@@ -1,7 +1,8 @@
+import { normalizeLook, type Look } from '../roster/wardrobe.ts'
 import { nickname, type Save } from './save.ts'
 import { startCast } from './registry.ts'
 import { cast, roster, growthAt } from '../roster/index.ts'
-import { abilities, pins } from '../roster/kits.ts'
+import { abilities, gearItems, gearSlots, supplies } from '../roster/kits.ts'
 import type { Stats } from './schema.ts'
 
 export function partyState(save: Save, year = new Date().getFullYear()) {
@@ -17,7 +18,8 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
     return {
       person,
       record,
-      movement: growthAt(person, year).movement,
+      year,
+      ...growthAt(person, year),
       hp: record.hp ?? Infinity,
       mp: record.mp ?? Infinity,
       busyUntil: 0,
@@ -27,6 +29,7 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
       stats: { ...person.stats },
     }
   })
+  for (const item of supplies) save.inventory[item.id] ??= 1
   save.starterGear = true
   type Member = (typeof members)[number]
   const active = () => members.find((m) => m.person.id === save.selected)!
@@ -42,8 +45,9 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
     }
     stats.hp += (m.record.level - 1) * 5
     stats.mp += (m.record.level - 1) * 3
-    for (const id of Object.values(m.record.equipment)) {
-      const bonus = pins.get(id)?.stats ?? {}
+    for (const [slot, id] of Object.entries(m.record.equipment)) {
+      if (gearSlots.get(id) !== slot) continue
+      const bonus = gearItems.get(id)?.stats ?? {}
       for (const key of Object.keys(bonus) as (keyof Stats)[])
         stats[key] += bonus[key]!
     }
@@ -52,7 +56,7 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
   }
   function updateYear(next: number) {
     for (const m of members) {
-      m.movement = growthAt(m.person, next).movement
+      Object.assign(m, { year: next }, growthAt(m.person, next))
       refresh(m)
     }
   }
@@ -64,16 +68,17 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
   }
   members.forEach(refresh)
   function owner(id: string) {
-    return members.find((m) => Object.values(m.record.equipment).includes(id))
+    const slot = gearSlots.get(id)
+    return slot && members.find((m) => m.record.equipment[slot] === id)
   }
   function equip(id: string) {
     const m = active()
-    if (!pins.has(id) || !(save.inventory[id] > 0)) return false
-    if (m.record.equipment.accessory1 === id)
-      delete m.record.equipment.accessory1
+    const slot = gearSlots.get(id)
+    if (!slot || !(save.inventory[id] > 0)) return false
+    if (m.record.equipment[slot] === id) delete m.record.equipment[slot]
     else {
       if (owner(id)) return false
-      m.record.equipment.accessory1 = id
+      m.record.equipment[slot] = id
     }
     refresh(m)
     return true
@@ -159,6 +164,9 @@ export function partyState(save: Save, year = new Date().getFullYear()) {
     active,
     displayName,
     rename,
+    wear(look: Look) {
+      active().record.look = normalizeLook(look)
+    },
     updateYear,
     members,
     owner,

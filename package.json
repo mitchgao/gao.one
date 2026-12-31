@@ -7,7 +7,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "test:browser": "npm run build && node tests/browser.js && node tests/play.js && node tests/party.js && node tests/face-render.js && node tests/family.js"
+    "test:browser": "npm run build && node tests/browser.js && node tests/play.js && node tests/party.js && node tests/face-render.js && node tests/family.js && node tests/wardrobe.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
@@ -20,5 +20,5 @@
     "typescript": "^5.9.3",
     "vite": "7.3.8"
   },
-  "version": "2.0.0-beta.7"
+  "version": "2.0.0-beta.8"
 }
